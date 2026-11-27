@@ -86,6 +86,19 @@ for (const b of ['b2']) run('PRO-3 ' + b, "tab3='요약';PRO3('" + b + "')");
   PP.cancelOpen(k); PP.cx1.why = '시험'; PP.cancelOK(); const b2 = PP.ledgerOf(k).bal.매출채권;
   const ok = p8.st === '완납' && p8.credit > 0 && b1 === b0 + p8.bill && nb && b2 === b0; if (!ok) fail = 1;
   console.log('② 선납 계약 발행 — 선납에서 바로 채움 · 취소하면 되돌림  ' + (ok ? 'OK' : '✗')); }
+/* 청구서 취소로 돌아온 과납은 남은 미납을 바로 채운다(확인요청_261126 답변 질문 2) · 감액이 있는 청구서는 취소 불가(확인 2) */
+{ const CX = new Function(stub + bare + '; seedJuly(); return {issue1,issueAdhoc,cancelOpen,cancelOK,cancelBlock,addCut,ledgerOf,overOf,paidNet,BILLS,CTRS,f1,TODAY_S,get cx1(){return cx1;}};')();
+  const k = 'b2본관801호', c = CX.CTRS.find(x => x.b === 'b2' && x.no === '본관801호'); CX.f1.b = 'b2'; CX.issue1([k]);
+  CX.issueAdhoc(k, '수선비', 50000, '세금계산서', '시험'); const ad = CX.BILLS[CX.BILLS.length - 1];
+  const b0 = CX.ledgerOf(k).bal.매출채권, unpaid0 = CX.paidNet(ad.id) === 0;
+  CX.cancelOpen(k); CX.cx1.why = '시험'; CX.cancelOK();
+  const filled = CX.paidNet(ad.id) === 50000, bal = CX.ledgerOf(k).bal.매출채권;
+  const CY = new Function(stub + bare + '; seedJuly(); return {issue1,cancelBlock,addCut,BILLS,CTRS,f1,TODAY_S};')();
+  CY.f1.b = 'b2'; CY.issue1(['b2본관501호']); const c5 = CY.CTRS.find(x => x.b === 'b2' && x.no === '본관501호');
+  const free = !CY.cancelBlock(c5, '2026-08'); const bl = CY.BILLS.find(i => i.k === 'b2본관501호' && i.ym === '2026-08');
+  CY.addCut(bl.id, 10000, CY.TODAY_S, '시험'); const cutBlock = /감액부터/.test(CY.cancelBlock(c5, '2026-08'));
+  const ok = unpaid0 && filled && bal < 0 && free && cutBlock; if (!ok) { fail = 1; console.log({unpaid0, filled, bal, b0, free, cutBlock}); }
+  console.log('② 청구서 취소 — 돌아온 과납이 남은 미납(청구 추가 5만원)을 바로 채움 · 감액이 있으면 취소 불가  ' + (ok ? 'OK' : '✗')); }
 /* 관리비 정산 건물 전환 — 뉴진스하우스는 자기 유닛 · 검침 · 배율로 계산한다. 옥상 중계기 3대(801~803호)는 전기 · 수도 모두 배율 기본값 1.0으로 다른 유닛과 똑같이 나눠 받는다 */
 { const NJ = new Function(stub + bare + '; return {calc,M,withB,PAY10,ISSUE,f1,BUILDINGS,ROOF,set f10b(v){f10b=v;}};')();
   NJ.f10b = 'b2'; const h2 = NJ.PAY10(); NJ.f10b = 'b1'; const h1 = NJ.PAY10();
