@@ -3639,7 +3639,7 @@ function dashItems(){
   add('settle','정산이 확정되지 않은 건물','이번 회차 청구서를 발행할 수 없습니다',
     Bs.filter(b=>bOp(b.id)==='운영중'&&PROG[b.id]&&PROG[b.id].settle!=='확정').map(b=>{const bd=dayRule(b.billDay,ym);
       return {n:b.name,d:`${+ym.slice(5)}월분 정산 ${PROG[b.id].settle}`,when:`청구일 ${d8(bd).slice(5)} · ${dLeft(bd)}`,age:-dday(bd),go:`f10b='${b.id}';go('pay-10')`};}));
-  add('wait','처리하지 않은 입금','임차인이 냈는데 미납으로 보입니다. 미매칭 · 무시 · 오납만 셉니다(자동 확정은 빼고)',
+  add('wait','처리하지 않은 입금','임차인이 냈는데 미납으로 보입니다. 미매칭만 셉니다(무시 · 오납은 처리한 것이라 빼고)',
     Bs.filter(b=>BANKS_BY[b.id]&&rcOpenB(b.id)).map(b=>{const ds=Object.values(BANKS_BY[b.id]).flatMap(P=>P.dep.filter(rcIsOpen)).sort((p,q)=>p.dt<q.dt?-1:1);
       return {n:b.name,d:(nm=>`${ds.length}건 · ${nm.slice(0,2).join(' · ')}${nm.length>2?' 외':''}`)([...new Set(ds.map(x=>x.name))]),when:`${d8(ds[0].dt.slice(0,10)).slice(5)} 입금 · ${dLeft(ds[0].dt.slice(0,10))}`,age:-dday(ds[0].dt.slice(0,10)),go:`suGo('${b.id}','pay-13')`};}));
   add('issue','발행하지 않은 청구서','정산은 끝났는데 청구일이 지나도록 발행하지 않았습니다. 그 달 수납이 모두 밀립니다',
