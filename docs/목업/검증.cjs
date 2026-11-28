@@ -86,6 +86,14 @@ for (const b of ['b2']) run('PRO-3 ' + b, "tab3='요약';PRO3('" + b + "')");
   PP.cancelOpen(k); PP.cx1.why = '시험'; PP.cancelOK(); const b2 = PP.ledgerOf(k).bal.매출채권;
   const ok = p8.st === '완납' && p8.credit > 0 && b1 === b0 + p8.bill && nb && b2 === b0; if (!ok) fail = 1;
   console.log('② 선납 계약 발행 — 선납에서 바로 채움 · 취소하면 되돌림  ' + (ok ? 'OK' : '✗')); }
+/* 월 마감 보고서 — 이메일이 있는 임대인에게만 · 없는 임대인은 패널에 이름 · 아무도 없으면 보내기 잠김 (확인요청_261127 답변 질문 11) */
+{ const RM = new Function(stub + bare + '; seedJuly(); return {repMail,repPanels,rpOpen,OWN_MAIL,BUILDINGS,TODAY_S,frb,set DRAWER(v){DRAWER=v;}};')();
+  const bd = RM.BUILDINGS.find(x => x.owners.length > 1) || RM.BUILDINGS[0], o0 = bd.owners[0].n, keep = {...RM.OWN_MAIL};
+  RM.frb.b = bd.id; delete RM.OWN_MAIL[o0]; RM.rpOpen('2026-07'); const h1 = RM.repPanels(), m1 = RM.repMail(bd.id, '2026-07', RM.TODAY_S + ' 10:00', '슈퍼관리자');
+  bd.owners.forEach(o => delete RM.OWN_MAIL[o.n]); const h2 = RM.repPanels(), m2 = RM.repMail(bd.id, '2026-07', RM.TODAY_S + ' 10:01', '슈퍼관리자');
+  const ok = new RegExp('받지 못하는 임대인: ' + o0).test(h1) && (bd.owners.length > 1 ? m1 && m1.to.every(x => x.mail) && m1.to.length === bd.owners.length - 1 : m1 === null)
+    && m2 === null && /disabled title="이메일이 있는 임대인이 없습니다"/.test(h2); Object.assign(RM.OWN_MAIL, keep); if (!ok) fail = 1;
+  console.log('② 월 마감 보고서 받는 사람 — 이메일 있는 임대인만 · 없는 임대인 이름 · 아무도 없으면 잠김  ' + (ok ? 'OK' : '✗')); }
 /* 미납 안내는 청구서 메일 받는 담당자에게 · 웰컴 메시지는 대표 담당자에게 (확인요청_261127 답변 질문 9) */
 { const DM = new Function(stub + bare + '; seedJuly(); return {dueMailOne,pplOf,CTRS,ckey,TODAY_S};')();
   const c = DM.CTRS.find(x => x.st === '진행중'), L = DM.pplOf(c); L.forEach(x => x.bill = false); const acc = {n:'경리담당', t:'', tel:'', mail:'pay@x.kr', bill:true}; L.push(acc);
