@@ -4027,7 +4027,7 @@ function issueHTML(){
   </div></div>`;
 }
 function cancelOpen(k){cx1={k,why:''};DRAWER='cancel';render(true);}
-function cancelOK(){if(!cx1||!cx1.why.trim()) return; ISS_LOG.push({k:cx1.k,ym:SETTLE.ym,why:cx1.why.trim(),at:TODAY_S});
+function cancelOK(){if(!cx1) return; ISS_LOG.push({k:cx1.k,ym:SETTLE.ym,why:cx1.why.trim(),at:TODAY_S});
   const z=ISS[cx1.k]; if(z&&z.feeAll&&FEE_CUT[cx1.k]===(termIn(cx1.k,SETTLE.ym)||dayBefore(z.at))){if(z.cut) FEE_CUT[cx1.k]=z.cut; else delete FEE_CUT[cx1.k];}
   /* 원장은 지우지 않는다 — 청구 건을 빼고 「청구 취소」 줄을 더한다 */
   if(z&&(z.bills||[]).length){let back=0;
@@ -4059,11 +4059,9 @@ function cancelHTML(){
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="c2" style="margin:-2px 0 12px;white-space:normal">원장에 <b>청구 취소</b>가 기록되고 이 계약은 <b>발행 대기</b>로 돌아갑니다. 고친 뒤 다시 발행하세요.</div>
-      <div class="fg"><div class="fl">취소 사유 (필수)</div>
-        <input type="text" value="${cx1.why}" placeholder="예: 임대료 약정액 오기" oninput="cx1.why=this.value;document.getElementById('cxok').disabled=!this.value.trim()" style="width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 9px;font:inherit"></div>
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button>
-      <button class="btn pri" id="cxok" ${cx1.why.trim()?'':'disabled'} onclick="cancelOK()">청구서 취소</button></div>
+      <button class="btn pri" id="cxok" onclick="cancelOK()">청구서 취소</button></div>
   </div></div>`;
 }
 /* 청구서에 넣을 항목 — 이번 회차 청구서에만, 계약마다 고른다. 기본은 모두 넣는다.
@@ -4463,7 +4461,7 @@ function addCut(id,amt,date,why,sup,vat){
   if(ex>0){rec.ex=ex; REL[id]=(REL[id]||0)+ex; const ev=PAYEV[id]||[];
     MOVES.push({id,k:i.k,ym:i.ym,n:i.n,amt:ex,date,dep:(ev[ev.length-1]||{}).dep||'',sq});}
   return true;}
-/* 취소 — 원장은 지우지 않는다. 비정기 청구 · 감액을 잘못 넣었으면 원장 더보기 › 취소로 취소 줄을 더한다(청구 취소 · 감액 취소). 사유 필수 → CTR-3
+/* 취소 — 원장은 지우지 않는다. 비정기 청구 · 감액을 잘못 넣었으면 원장 더보기 › 취소로 취소 줄을 더한다(청구 취소 · 감액 취소). 실수를 되돌리는 취소라 사유는 받지 않는다 → CTR-3 · 확인요청_261127 답변 질문 7
    막는 경우: 그 기록의 달을 마감했다 · 비정기 청구에 입금이 배분됐다 · 감액으로 생긴 과납을 이미 환불했거나 썼다.
    그때는 이번 달의 청구 추가 · 청구 감액으로 바로잡는다 */
 const CANCELS=[];   /* {kind:'adh'|'cut', rec, date, why} */
@@ -4497,7 +4495,7 @@ function cancelWhyNot(kind,rec){
   return '';
 }
 function cancelRec(kind,rec,why){
-  if(!why||!why.trim()||cancelWhyNot(kind,rec)) return false;
+  why=(why||'').trim(); if(cancelWhyNot(kind,rec)) return false;
   const sq0=++paySeq;
   if(kind==='adh'){const ix=BILLS.indexOf(rec); if(ix<0) return false; BILLS.splice(ix,1);}
   else if(kind==='rf'){const ix=REFUNDS.indexOf(rec); if(ix<0) return false; REFUNDS.splice(ix,1);}
@@ -6149,15 +6147,15 @@ function rnwLink(n){
   clog(k,'계약','등록',`재계약 등록 · 연장 계약 ${d8(n.base)} - ${d8(n.end)}${same?' · 금액 동결':''}`);
   clog(n.key,'계약','등록',`재계약으로 등록 · 이전 계약 ${d8(c.base)} - ${d8(c.end)}`);
 }
-/* 재계약 취소 — 시작 전인 연장 계약만. 사유 필수. 기존 계약은 바뀌지 않는다 */
+/* 재계약 취소 — 시작 전인 연장 계약만. 기존 계약은 바뀌지 않는다 */
 let rx=null;
 function rnxOpen(k){const c=CTRS.find(x=>ckey(x)===k); if(!c||!c.prev||c.st!=='준비중') return; rx={k,why:''};DRAWER='rnwx';render(true);}
 function rnxSave(){
-  if(!rx||!rx.why.trim()) return;
+  if(!rx) return;
   const n=CTRS.find(x=>ckey(x)===rx.k), pk=n.prev, p=CTRS.find(x=>ckey(x)===pk), d8=d=>d.replace(/-/g,'.');
   CTRS.splice(CTRS.indexOf(n),1); delete p.next;
   [CPPL,CPARK,CPARTY,CREF,CPROXY,CHVAC,CLOG].forEach(M=>delete M[rx.k]);
-  clog(pk,'계약','삭제',`재계약 취소 · 연장 계약 ${d8(n.base)} - ${d8(n.end)}`,rx.why.trim());
+  clog(pk,'계약','삭제',`재계약 취소 · 연장 계약 ${d8(n.base)} - ${d8(n.end)}`,'');
   DRAWER=null;rx=null;tab3c='요약';go('ctr-3/'+pk);
 }
 function rnxHTML(){
@@ -6168,11 +6166,10 @@ function rnxHTML(){
     <div class="dh"><div><div class="t">재계약 취소</div><div class="s">${cname(b.alias,n.no,n.ten)} · 연장 계약 ${d8(n.base)} - ${d8(n.end)}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
-      <div class="c2" style="white-space:normal;margin:0 0 12px">연장 계약을 지웁니다. 기존 계약은 종료일 ${d8(rnAdd(n.base,-1))} 그대로 진행중으로 남고, 이력에 취소 사유가 남습니다. 취소한 뒤 다시 재계약할 수 있습니다.</div>
-      <div class="fr"><span class="fk">취소 사유 (필수)</span><input type="text" value="${rx.why}" oninput="rx.why=this.value;document.getElementById('rxok').disabled=!this.value.trim()" style="${inp};flex:1;min-width:0"></div>
+      <div class="c2" style="white-space:normal;margin:0 0 12px">연장 계약을 지웁니다. 기존 계약은 종료일 ${d8(rnAdd(n.base,-1))} 그대로 진행중으로 남고, 계약 이력에 남습니다. 취소한 뒤 다시 재계약할 수 있습니다.</div>
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button>
-      <button class="btn pri" id="rxok" ${rx.why.trim()?'':'disabled'} onclick="rnxSave()">재계약 취소</button></div>
+      <button class="btn pri" id="rxok" onclick="rnxSave()">재계약 취소</button></div>
   </div></div>`;
 }
 /* 계약정보 카드의 더보기 — 요약 탭 카드는 모두 오른쪽 위 ⋮ 하나에 할 일을 넣는다 → 3.8 */
@@ -6468,7 +6465,7 @@ function termSave(mail){if(!tm.out||!tm.why.trim()) return;
   /* 해지일 뒤로는 연체료를 세지 않는다 → 18-5 · 질문 3-2 */
   FEE_END[k]=out;
   DRAWER=null;tm=null;render(true);}
-/* ═══ 해지 취소 — 잘못 넣은 해지 처리를 되돌린다. 계약 더보기(⋮) › 해지 취소 · 사유 필수 → 명세변경_261108 31
+/* ═══ 해지 취소 — 잘못 넣은 해지 처리를 되돌린다. 계약 더보기(⋮) › 해지 취소 · 사유는 받지 않는다 → 명세변경_261108 31 · 확인요청_261127 답변 질문 7
    해지 처리가 기록한 것만 되돌린다. 원장은 지우지 않는다 — 청구 · 감액은 원래 줄을 「취소됨」으로 남기고 취소 줄을 더한다
      reg   (청구일 전 · 아직 청구서 없음) 해지 정보만 지운다. 그 달 정기 청구서는 원래 금액(일할 · 퇴거 예상분 없음)으로 돌아간다
      now   해지 처리로 바로 발행한 마지막 청구서를 청구 취소한다. 그 계약은 발행 대기로 돌아간다
@@ -6485,7 +6482,7 @@ function tcxWhyNot(k){const R=tcxRecs(k), t=R.t, c=CTRS.find(x=>ckey(x)===k); if
   if(R.cuts.some(x=>x.ex&&overOf(k)<x.ex)) return '해지 일할 감액으로 생긴 과납을 이미 환불했거나 다음 청구에 썼습니다';
   if(DEP_RET.some(r=>r.k===k&&dnum(r.date)>=dnum(t.at.slice(0,10)))) return '해지 뒤 보증금을 반환했습니다. 보증금 반환을 먼저 취소합니다';
   return '';}
-function tcxConfirm(){if(!tcx||!tcx.why.trim()) return; const k=tcx.k, why=tcx.why.trim(); if(tcxWhyNot(k)) return;
+function tcxConfirm(){if(!tcx) return; const k=tcx.k, why=''; if(tcxWhyNot(k)) return;
   const R=tcxRecs(k), t=R.t, M=t.made||{};
   if(R.inv.length){R.inv.forEach(b=>{const ix=BILLS.indexOf(b); if(ix>=0) BILLS.splice(ix,1);});
     CANCELS.push({kind:'reg',rec:{k,ym:SETTLE.ym,bills:R.inv},date:TODAY_S,why,sq:++paySeq}); delete ISS[k];}
@@ -6514,11 +6511,9 @@ function tcxHTML(){
       <div class="fg"><div class="fl">되돌리는 것</div>${L.map(x=>`<div class="c2" style="margin:0 0 6px;white-space:normal;color:var(--ink)">· ${x}</div>`).join('')}
         <div class="c2" style="margin:4px 0 0;white-space:normal">원장의 원래 줄은 「취소됨」으로 남고 취소 줄이 오늘 날짜로 더해집니다. 연체료 정리일도 해지 처리 전으로 돌아가, 해지일 뒤로 세지 않던 연체료가 다시 쌓입니다. 해지일만 잘못 넣었으면 취소한 뒤 다시 해지 처리합니다.</div></div>
       ${no?`<div class="fnd wa3" style="margin:0 0 12px"><span class="h">취소할 수 없습니다</span>${no}</div>`:''}
-      <div class="fg"><div class="fl">취소 사유 (필수)</div>
-        <input type="text" value="${tcx.why}" placeholder="예: 해지일 잘못 넣음" oninput="tcx.why=this.value;document.getElementById('tcxok').disabled=!this.value.trim()||${!!no}" style="width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 9px;font:inherit"></div>
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button>
-      <button class="btn pri" id="tcxok" ${tcx.why.trim()&&!no?'':'disabled'} onclick="tcxConfirm()">해지 취소</button></div>
+      <button class="btn pri" id="tcxok" ${no?'disabled':''} onclick="tcxConfirm()">해지 취소</button></div>
   </div></div>`;}
 function termHTML(){
   if(DRAWER!=='term'||!tm) return '';
@@ -7152,12 +7147,10 @@ function lcxHTML(){
     <div class="db">
       <div class="fg"><div class="fl">취소할 거래</div>
         ${F('날짜',x.date.replace(/-/g,'.'))}${F('거래유형',x.type)}${F('내용',x.title)}${F('금액',`<b>${won(x.dr||x.cr)}</b>`)}${r0.why?F('원래 사유',r0.why):''}</div>
-      <div class="fg"><div class="fl">취소</div>
-        ${F('취소 사유',`<input type="text" value="${lcx.why}" placeholder="필수. 예: 금액 잘못 입력" oninput="lcx.why=this.value;document.getElementById('lcxok').disabled=!this.value.trim()">`)}</div>
       <div class="prev"><div class="pt">취소 확정하면</div>원장에 <b>${nm} ${won(x.dr||x.cr)}</b>이 오늘(${TODAY_S.slice(5).replace('-','.')}) 날짜로 더해지고, 원래 줄은 「취소됨」으로 남습니다. 잔액은 처음으로 돌아갑니다.${adh?' 청구·수납 탭에서 이 청구는 빠집니다.':''}${pay?R.dd?' 이 상계로 채웠던 수납도 함께 취소되어(수납 취소) 그 청구는 다시 미납이 되고, 보증금 잔액이 돌아옵니다.':` 이 돈으로 채웠던 청구는 다시 미납이 됩니다.${R.rec.md?' 보증금 상계도 함께 취소되어 보증금 잔액이 돌아옵니다.':''}`:''}${pay&&R.rec.fee.length?' 함께 받은 연체료 청구도 취소되어 그 연체료는 다시 청구 전으로 돌아갑니다.':''}</div>
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button>
-      <button class="btn pri" id="lcxok" ${lcx.why.trim()?'':'disabled'} onclick="lcxConfirm()">취소 확정</button></div>
+      <button class="btn pri" id="lcxok" onclick="lcxConfirm()">취소 확정</button></div>
   </div></div>`;
 }
 function ledOpen(key){ldk=key;DRAWER='ldet';render(true);}

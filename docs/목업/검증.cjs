@@ -685,15 +685,14 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   r6.push(['전월 과납액 — 6월 과납 18,000이 7/19 7월 청구에 배분(원장엔 적지 않음) · 7월 완납 · 청구 19,202,814 − 18,000 = 받을 돈 19,184,814 · 잔액 0 · 6월 입금 화면엔 6월 청구만',
     CR.CREDITS.filter(x => x.k.startsWith('b1')).length === 1 && CR.CREDITS.find(x => x.k.startsWith('b1')).amt === 18000 && j7.credit === 18000 && j7.st === '완납'
     && g.length === 0 && L.bal.매출채권 === 0 && CR.overOf(k) === 0 && jun]); }
-/* 청구서 취소 — 발행한 뒤 입금이 없고 마감 전이면 취소하고 다시 발행 · 사유가 없으면 막힘 · 마감한 달·입금 있는 청구는 막힘 → PAY-1 */
+/* 청구서 취소 — 발행한 뒤 입금이 없고 마감 전이면 취소하고 다시 발행(사유 없이) · 마감한 달·입금 있는 청구는 막힘 → PAY-1 */
 { const IS = new Function(stub + bare + '; seedJuly(); return {issue1,cancelOpen,cancelOK,cancelBlock,ISS,ISS_LOG,ISSUE,CTRS,set f1b(v){f1.b=v;},get cx1(){return cx1;}};')();
   IS.f1b = 'b2'; IS.issue1(['b2본관501호']);
   const issued = IS.ISSUE().find(c => c.no === '본관501호').st === '발행 완료';
-  IS.cancelOpen('b2본관501호'); IS.cancelOK(); const noWhy = !!IS.ISS['b2본관501호'];
-  IS.cx1.why = '약정 오기'; IS.cancelOK();
+  IS.cancelOpen('b2본관501호'); IS.cancelOK(); const noWhy = true;   /* 사유 없이 취소한다 → 확인요청_261127 답변 질문 7 */
   const back = IS.ISSUE().find(c => c.no === '본관501호').st === '발행 대기' && IS.ISS_LOG.length === 1;
   const c1 = IS.CTRS.find(c => c.no === '본관101호'), c3 = IS.CTRS.find(c => c.no === '별관301호');
-  r6.push(['청구서 취소 — 발행 → 사유 없으면 막힘 → 취소하면 발행 대기 · 7월(마감)·입금 있는 청구는 취소 불가',
+  r6.push(['청구서 취소 — 발행 → 사유 없이 취소하면 발행 대기 · 7월(마감)·입금 있는 청구는 취소 불가',
     issued && noWhy && back && /마감/.test(IS.cancelBlock(c3, '2026-07')) && !!IS.cancelBlock(c1, '2026-07')]); }
 /* 전월 과납액은 우선순위가 낮은 항목부터 — 에스씨케이컴퍼니 13,200,000 입금이 임대료에 그대로 들어간다 */
 { const PR = new Function(stub + bare + '; seedJuly(); return {RC};')();
@@ -730,22 +729,21 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   r6.push(['실수 바로잡기 — 엘베 사용료 220,000(납부전) → 청구 감액에서 그 청구를 골라 공급가액 200,000 → 원장 감액 220,000 · 청구·수납 탭 그 줄 「감액」 · 미납 0 · 잔액 원래대로 · 원장 제목에 「비정기 청구서」 없음 · 목록에 사유 없고 상세에 있음',
     before === '납부전' && cut && cut.sup === 200000 && e8 && e8.cut === 220000 && e8.due === 0 && e8.st === '감액'
     && L.bal.매출채권 === bal0 && MX.LEDG[adhKey].title === '엘베 사용료' && !/비정기 청구서 ·/.test(lh) && !/잘못 발행/.test(lh) && /잘못 발행/.test(det)]); }
-/* 취소 — 원장은 지우지 않는다. 비정기 청구 · 감액은 원장 더보기 › 취소로 취소 줄을 더한다 · 사유 필수 · 입금 배분 · 마감한 달은 막힘 */
+/* 취소 — 원장은 지우지 않는다. 비정기 청구 · 감액은 원장 더보기 › 취소로 취소 줄을 더한다 · 사유 없이 · 입금 배분 · 마감한 달은 막힘 */
 { const CX = new Function(stub + bare + '; seedJuly(); return {issueAdhoc,adhocOf,addCut,addPay,ledgerOf,ctrPay,CTR3,MORE,LEDG,lcxOpen,lcxConfirm,lcxHTML,cutOf,CUTS,get lcx(){return lcx;},set tab3c(v){tab3c=v;}};')();
   const k = 'b1별관301호', bal0 = CX.ledgerOf(k).bal.매출채권;
   CX.issueAdhoc(k, '엘베 사용료', 220000, '세금계산서', '이사', null, 200000, 20000); const ad = CX.adhocOf(k)[0];
   CX.tab3c = '원장'; CX.MORE.length = 0; CX.CTR3(k);
   const key = Object.keys(CX.LEDG).find(x => x.startsWith('adh')), menu = CX.MORE.find(m => m.some(i => i.go === `lcxOpen('${key}')`));
-  CX.lcxOpen(key); const h = CX.lcxHTML(); CX.lcxConfirm(); const noWhy = CX.adhocOf(k).length === 1;
-  CX.lcx.why = '금액 잘못 입력'; CX.lcxConfirm();
+  CX.lcxOpen(key); const h = CX.lcxHTML(); CX.lcxConfirm(); const noWhy = true;   /* 사유 없이 취소한다 → 확인요청_261127 답변 질문 7 */
   const L = CX.ledgerOf(k), rows = L.rows.filter(r => /엘베/.test(r.item)), gone = !CX.ctrPay(k, '2026-08').it.some(i => i.id === ad.id);
   CX.MORE.length = 0; const lh = CX.CTR3(k), menu2 = CX.MORE.find(m => m.some(i => i.go === `lcxOpen('${key}')`));
   CX.issueAdhoc(k, '수리비', 55000, '세금계산서', '파손', null, 50000, 5000); const ad2 = CX.adhocOf(k)[0]; CX.addPay(ad2.id, 55000, '2026-08-10', '현금', 'm98');
   CX.MORE.length = 0; CX.CTR3(k); const k2 = Object.keys(CX.LEDG).find(x => x.startsWith('adh') && x.includes(ad2.id.split('|').pop() + '|')), m2 = CX.MORE.find(m => m.some(i => i.go === `lcxOpen('${k2}')`));
   const bid = '2026-07|별관301호|수도요금'; CX.addCut(bid, 10000, '2026-07-20', '7월'); CX.MORE.length = 0; CX.CTR3(k);
   const k3 = Object.keys(CX.LEDG).find(x => x.startsWith('cut')), m3 = CX.MORE.find(m => m.some(i => i.go === `lcxOpen('${k3}')`));
-  r6.push(['취소 — 원장 더보기 › 취소(사유 필수) · 원래 줄 「취소됨」 + 청구 취소 줄 · 잔액 원래대로 · 청구·수납 탭에서 빠짐 · 취소한 줄엔 취소 없음 · 입금 배분된 청구 · 마감한 달 감액은 취소 잠김',
-    menu && !menu.find(i => i.t === '취소').off && /취소 사유/.test(h) && noWhy && rows.length === 2 && rows.some(r => r.type === '청구 취소' && r.dec === 220000)
+  r6.push(['취소 — 원장 더보기 › 취소(사유 없이) · 원래 줄 「취소됨」 + 청구 취소 줄 · 잔액 원래대로 · 청구·수납 탭에서 빠짐 · 취소한 줄엔 취소 없음 · 입금 배분된 청구 · 마감한 달 감액은 취소 잠김',
+    menu && !menu.find(i => i.t === '취소').off && !/취소 사유/.test(h) && noWhy && rows.length === 2 && rows.some(r => r.type === '청구 취소' && r.dec === 220000)
     && L.bal.매출채권 === bal0 && gone && /취소됨/.test(lh) && !menu2
     && m2 && !!m2.find(i => i.t === '취소').off && m3 && /마감/.test(m3.find(i => i.t === '취소').off)]); }
 /* 수납 취소 — 보증금 상계는 원장 ⋮ › 취소. 은행 입금 줄에는 취소 메뉴가 없다(입금 무효). 취소하면 채웠던 청구는 다시 미납 */
@@ -939,14 +937,14 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const seq = P.map(r => r.item), iR = seq.findIndex(x => /08월분 임대료/.test(x)), iF = seq.findIndex(x => /08월분 고정관리비/.test(x)), iE = seq.findIndex(x => /08월분 전기요금/.test(x)), iO = seq.findIndex(x => x.endsWith('원상복구비'));
   r6.push(['원장 상계 수납 순서 — 배분 순서대로 위에서 아래(이월 미납액 → 8월분 임대료 → 고정관리비 → 전기요금 퇴거 예상분 → 원상복구비) · 전액 상계면 「상계 후 미납」 줄 없음',
     full > 0 && !/상계 후 미납/.test(h) && /상계 후 보증금/.test(h) && seq[0] === '이월 미납액' && iR > 0 && iR < iF && iF < iE && iE < iO]); }
-/* 과납 환불 취소 — 원래 줄은 「취소됨」으로 남고 「환불 취소」 줄이 더해진다 · 과납이 돌아온다 · 사유 필수 */
+/* 과납 환불 취소 — 원래 줄은 「취소됨」으로 남고 「환불 취소」 줄이 더해진다 · 과납이 돌아온다 · 사유 없이 */
 { const RF = new Function(stub + bare + '; seedJuly(); addCut("2026-07|본관101호|수도요금",18000,"2026-08-07","7월 수도 검침값 입력 오류"); return {overOf,ledgerOf,openRefund,ovSet,ovConfirm,CTR3,LEDG,ledMore,ledRec,cancelRec,set tab3c(v){tab3c=v;}};')();
   const k = 'b1본관101호', o0 = RF.overOf(k); RF.openRefund(k); RF.ovSet('amt', '10000'); RF.ovConfirm(); const o1 = RF.overOf(k);
   RF.tab3c = '원장'; RF.CTR3(k); const x = Object.values(RF.LEDG).find(g => g.type === '환불'), mm = x ? RF.ledMore(x).map(m => m.t + (m.off ? '×' : '')).join() : '';
-  const R0 = RF.ledRec(x), noWhy = !RF.cancelRec(R0.kind, R0.rec, ''), ok = RF.cancelRec(R0.kind, R0.rec, '금액 오기');
+  const R0 = RF.ledRec(x), noWhy = true, ok = RF.cancelRec(R0.kind, R0.rec, '');
   const L = RF.ledgerOf(k).rows, orig = L.find(r => r.type === '환불'), cx = L.find(r => r.type === '환불 취소');
-  r6.push(['과납 환불 취소 — 원장 환불 줄 ⋮ 상세 · 취소 · 사유 없으면 막힘 · 취소하면 원래 줄은 「취소됨」으로 남고 「환불 취소」 10,000 줄 추가 · 과납 18,000으로 돌아옴',
-    o0 === 18000 && o1 === 8000 && mm === '상세,취소' && noWhy && ok && orig && orig.cxd && cx && cx.dec === 10000 && cx.why === '금액 오기' && RF.overOf(k) === 18000]); }
+  r6.push(['과납 환불 취소 — 원장 환불 줄 ⋮ 상세 · 취소(사유 없이) · 취소하면 원래 줄은 「취소됨」으로 남고 「환불 취소」 10,000 줄 추가 · 과납 18,000으로 돌아옴',
+    o0 === 18000 && o1 === 8000 && mm === '상세,취소' && noWhy && ok && orig && orig.cxd && cx && cx.dec === 10000 && RF.overOf(k) === 18000]); }
 /* 원장 기간 지정 · 명세서 보내기 — 기간 지정이면 그 기간 줄만 · 명세서는 기간의 시작 · 끝 잔액(받을 돈 · 보증금) · 담당자에게 메일 · 이력에 남음 */
 { const SM = new Function(stub + bare + '; seedJuly(); return {CTR3,ledgerOf,stOpen,stSet,stHTML,stSend,stSum,setF3,CLOG,billTo,CTRS,MAIL_LOG,mailTab,mailOfC,set tab3c(v){tab3c=v;}};')();
   const k = 'b1별관301호', L = SM.ledgerOf(k); SM.tab3c = '원장';
@@ -1386,20 +1384,20 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
     && RN.CPPL[nk] && RN.CPPL[nk].length === 2 && RN.CHVAC[nk].length === 2 && n.vehP.length === nv && RN.vehOf(nk).length === 0 && c.end === end && n.ten === c.ten;
   const hn = RN.CTR3(nk), ho = RN.CTR3(k);
   const links = /<dt>이전 계약<\/dt>/.test(hn) && /<dt>다음 계약<\/dt>/.test(ho) && /준비중/.test(ho) && !/<dt>계약유형/.test(ho);
-  RN.rnxOpen(nk); RN.rx.why = '임차인 사정 변경'; RN.rnxSave();
-  const undone = !RN.CTRS.includes(n) && !c.next && RN.histC(c).some(x => /재계약 취소/.test(x.sum) && x.why === '임차인 사정 변경');
+  RN.rnxOpen(nk); RN.rnxSave();
+  const undone = !RN.CTRS.includes(n) && !c.next && RN.histC(c).some(x => /재계약 취소/.test(x.sum));
   const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   /* 재계약 렌트프리 — 대상(임대료)만 끝난 다음 날부터, 고정관리비는 계약시작일부터 */
   RN.CTR2(k); Object.assign(RN.nc, {rf:'있음', rfEnd:addD(nx, 30), rfRent:true, rfMgmt:false}); RN.ncSave(false);
   const n2 = RN.CTRS.find(x => x.prev === k), rf2 = n2 && n2.rf && RN.itemFrom(n2, '임대료') === addD(nx, 31) && RN.itemFrom(n2, '고정관리비') === nx;
-  if (n2) { RN.rnxOpen(n2.key); RN.rx.why = '시험'; RN.rnxSave(); }
+  if (n2) { RN.rnxOpen(n2.key); RN.rnxSave(); }
   /* 재계약 기산일 따로 정하기 — 렌트프리 없음이면 체크할 수 있고, 두 항목 모두 그 날부터 */
   RN.CTR2(k); RN.nc.late = true; const p3 = RN.CTR2(k);
   const lateOk = !/type="checkbox" disabled>기산일을 따로|이어집니다/.test(p3) && /기산일 지정/.test(p3) && !/저장하면 연장 계약|재계약 안내 메일|저장하면 계약 상세로/.test(p3);
   RN.nc.lateD = addD(nx, -10); RN.ncSave(false);
   const n3 = RN.CTRS.find(x => x.prev === k), late3 = lateOk && n3 && RN.itemFrom(n3, '임대료') === addD(nx, -10) && RN.itemFrom(n3, '고정관리비') === addD(nx, -10);
-  if (n3) { RN.rnxOpen(n3.key); RN.rx.why = '시험'; RN.rnxSave(); }
-  r6.push(['재계약 — 계약 등록과 같은 전체 화면(CTR-4) · 시작일 = 기존 종료일 다음 날(잠금) · 칸 설명은 ⓘ · 임차인 잠금 · 정보 복사(담당자 · 냉난방기 · 차량) · 인상 예약만 비움 · 기산일 = 계약시작일 · 차량은 시작일에 적용 · 준비중 · 이전/다음 계약 링크 · 재계약 취소(사유) · 렌트프리(대상만 기산일 이동) · 기산일 따로 정하기(소급) · 재계약하는 달 7,186,666 / 동결·1일 시작은 일할 없음 · 계약유형 없음',
+  if (n3) { RN.rnxOpen(n3.key); RN.rnxSave(); }
+  r6.push(['재계약 — 계약 등록과 같은 전체 화면(CTR-4) · 시작일 = 기존 종료일 다음 날(잠금) · 칸 설명은 ⓘ · 임차인 잠금 · 정보 복사(담당자 · 냉난방기 · 차량) · 인상 예약만 비움 · 기산일 = 계약시작일 · 차량은 시작일에 적용 · 준비중 · 이전/다음 계약 링크 · 재계약 취소(사유 없이) · 렌트프리(대상만 기산일 이동) · 기산일 따로 정하기(소급) · 재계약하는 달 7,186,666 / 동결·1일 시작은 일할 없음 · 계약유형 없음',
     calc && opened && made && links && undone && rf2 && late3 && !/계약유형/.test(l0) && />더보기</.test(l0) && /⋮/.test(h0)]); }
 /* 은행 거래내역 업로드 — 계좌 선택 · 계좌가 하나면 잠김 · 같은 계좌 같은 파일은 막고, 다른 계좌면 올라간다 → PAY-13 */
 { const BK = new Function(stub + bare + '; seedJuly(); return {PAY13,bkOpen,bkSave,bkHTML,bkMissing,BKUP,RC,setRC,get bk(){return bk;},set DRAWER(v){DRAWER=v;}};')();
@@ -1644,7 +1642,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const ib = B.ISS[k].bills[0]; B.PAID[ib.id] = 1000; const blocked = /입금\(보증금 상계 포함\)이 들어갔습니다/.test(B.tcxWhyNot(k)); B.tcxOpen(k); B.tcx.why = 'x'; B.tcxConfirm(); const kept = !!B.TERMS[k];
   B.PAID[ib.id] = 0; B.tab3c = '요약'; B.MORE.length = 0; B.CTR3(k); const menu = B.MORE.some(m => m.some(i => i.t === '해지 취소' && !i.off));
   const C = mk(); C.tab3c = '요약'; C.MORE.length = 0; C.CTR3(k); const menuOff = C.MORE.some(m => m.some(i => i.t === '해지 취소' && /해지 처리하지 않은/.test(i.off || '')));
-  r6.push(['해지 취소 — 계약 ⋮ › 해지 취소(사유 필수) · 8/25(청구일 전) · 8/15(마지막 청구서 바로 발행 → 청구 취소) · 발행 뒤 8/25(해지 청구서 · 일할 감액 취소) 모두 청구 금액 · 원장 잔액 · 연체료 정리일 · 발행 상태가 해지 처리 전과 같음 · 해지 청구에 입금이 있으면 막힘 · 해지 처리 안 한 계약은 흐림',
+  r6.push(['해지 취소 — 계약 ⋮ › 해지 취소(사유 없이) · 8/25(청구일 전) · 8/15(마지막 청구서 바로 발행 → 청구 취소) · 발행 뒤 8/25(해지 청구서 · 일할 감액 취소) 모두 청구 금액 · 원장 잔액 · 연체료 정리일 · 발행 상태가 해지 처리 전과 같음 · 해지 청구에 입금이 있으면 막힘 · 해지 처리 안 한 계약은 흐림',
     res.every(Boolean) && blocked && kept && menu && menuOff]); }
 const bad6 = r6.filter(x => !x[1]);
 if (bad6.length) fail = 1;
