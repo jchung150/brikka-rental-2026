@@ -3102,9 +3102,11 @@ function billMail(keys,ym,at,by,kind){
     to:to.map(x=>({n:x.n,mail:x.mail})),how:'수동',by,
     ...mailText(kd,{bd,who:`${c.ten} ${to[0].n}`,ym,nos,due:dueStr(ym,c.b)}),
     att:[{n:`청구서_${ym}_${cs.map(x=>x.no).join('_')}.pdf`,go:`billView('${keys[0]}','${ym}')`}]});}
-function dueMailOne(k,at,by){const c=CTRS.find(x=>ckey(x)===k), bd=BUILDINGS.find(x=>x.id===c.b)||BUILDINGS[0], p=pplOf(c)[0], a=arrears(c);
-  return mailAdd({at,kind:'미납 안내',b:c.b,ks:[k],rel:cname(bd.alias,c.no,c.ten),to:[{n:p.n,mail:p.mail}],how:'수동',by,
-    ...mailText('미납 안내',{bd,who:`${c.ten} ${p.n}`,nos:c.no,due:a.due,fee:a.fee,on:at.slice(0,10)}),
+/* 미납 안내는 청구서 메일 받는 담당자에게 — 돈을 내는 사람이 받는다. 받는 사람이 없으면 보내지 않는다 → 확인요청_261127 답변 질문 9 */
+function dueMailOne(k,at,by){const c=CTRS.find(x=>ckey(x)===k), bd=BUILDINGS.find(x=>x.id===c.b)||BUILDINGS[0], to=billTo(c), a=arrears(c);
+  if(!to.length) return null;
+  return mailAdd({at,kind:'미납 안내',b:c.b,ks:[k],rel:cname(bd.alias,c.no,c.ten),to:to.map(x=>({n:x.n,mail:x.mail})),how:'수동',by,
+    ...mailText('미납 안내',{bd,who:`${c.ten} ${to[0].n}`,nos:c.no,due:a.due,fee:a.fee,on:at.slice(0,10)}),
     att:[{n:`미납안내_${c.no}.pdf`,go:`pvDueOpen(['${k}'])`}]});}
 /* 미납 관리에서 고른 계약에 미납 안내를 보낸다 */
 function dueMail(keys){keys.forEach(k=>dueMailOne(k,`${TODAY_S} ${new Date().toTimeString().slice(0,5)}`,'슈퍼관리자'));
@@ -3137,7 +3139,7 @@ function mailSeed(){if(mailSeeded) return; mailSeeded=true;
 const mailRows=()=>{mailSeed(); return MAIL_LOG;};
 /* 다시 보내기 — 새 줄. 계약 메일은 지금 담당자 주소로 보낸다(발송 당시 주소가 틀렸으면 담당자 정보를 먼저 고친다). 원래 줄은 고치지 않고 「다시 보냄」만 표시 */
 function mailNowTo(m){const c=m.ks&&CTRS.find(x=>ckey(x)===m.ks[0]); if(!c) return m.to;
-  const L=m.kind==='미납 안내'||m.kind==='웰컴 메시지'?[pplOf(c)[0]]:billTo(c); return L.map(x=>({n:x.n,mail:x.mail}));}
+  const L=m.kind==='웰컴 메시지'?[pplOf(c)[0]]:billTo(c); return L.map(x=>({n:x.n,mail:x.mail}));}
 function mailResend(){const m=MAIL_LOG.find(x=>x.id===mv.id); if(!m) return; const to=mailNowTo(m); if(!to.length) return;
   const n=mailAdd({...m,id:undefined,at:`${TODAY_S} ${new Date().toTimeString().slice(0,5)}`,to,how:'수동',by:'슈퍼관리자',st:'성공',why:'',of:m.id,re:null});
   n.id=++mailSeq; m.re=n.id; mv={id:n.id,re:false}; render(true);}
@@ -3602,7 +3604,7 @@ function TMPMAIL(){
   const L=[
     ['청구서','수동 · 청구서 발행에서 「메일 보내고 발행」','청구서 메일 받는 담당자','청구서 PDF',{bd,who:ten,ym:'{청구년월}',nos:'{유닛}',due:'{납부마감일}'}],
     ['청구서 재발송','수동 · 청구서를 취소하고 다시 발행할 때','청구서 메일 받는 담당자','청구서 PDF',{bd,who:ten,ym:'{청구년월}',nos:'{유닛}',due:'{납부마감일}'}],
-    ['미납 안내','수동 · 미납 관리에서 골라 보냄','대표 담당자','미납 안내 PDF',{bd,who:ten,nos:'{유닛}',due:'{미납액}',fee:'{연체료}',on:'{보낸 날}'}],
+    ['미납 안내','수동 · 미납 관리에서 골라 보냄','청구서 메일 받는 담당자','미납 안내 PDF',{bd,who:ten,nos:'{유닛}',due:'{미납액}',fee:'{연체료}',on:'{보낸 날}'}],
     ['원장 명세서','수동 · 계약 원장 탭 「명세서 보내기」','청구서 메일 받는 담당자','거래 명세서 PDF',{bd,who:ten,nos:'{유닛}',from:'{시작일}',to:'{끝일}',memo:'({메모} — 담당자가 넣었을 때만)'}],
     ['웰컴 메시지','수동 · 계약 등록에서 「저장 및 웰컴 메일 보내기」','대표 담당자','없음',{bd,who:ten,ten:'{임차인}',nos:'{유닛}',from:'{계약시작일}',to:'{계약종료일}'}],
     ['월 마감 보고서','수동 · 월 마감 보고서 「메일 발송」','임대인','보고서 PDF',{bd,who:'{임대인}',ym:'{청구년월}',bill:'{청구액}',paid:'{수납액}',unpaid:'{미납액}',vac:'{공실 유닛 수}',unit:'{전체 유닛 수}'}],

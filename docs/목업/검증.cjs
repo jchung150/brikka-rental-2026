@@ -86,6 +86,12 @@ for (const b of ['b2']) run('PRO-3 ' + b, "tab3='요약';PRO3('" + b + "')");
   PP.cancelOpen(k); PP.cx1.why = '시험'; PP.cancelOK(); const b2 = PP.ledgerOf(k).bal.매출채권;
   const ok = p8.st === '완납' && p8.credit > 0 && b1 === b0 + p8.bill && nb && b2 === b0; if (!ok) fail = 1;
   console.log('② 선납 계약 발행 — 선납에서 바로 채움 · 취소하면 되돌림  ' + (ok ? 'OK' : '✗')); }
+/* 미납 안내는 청구서 메일 받는 담당자에게 · 웰컴 메시지는 대표 담당자에게 (확인요청_261127 답변 질문 9) */
+{ const DM = new Function(stub + bare + '; seedJuly(); return {dueMailOne,pplOf,CTRS,ckey,TODAY_S};')();
+  const c = DM.CTRS.find(x => x.st === '진행중'), L = DM.pplOf(c); L.forEach(x => x.bill = false); const acc = {n:'경리담당', t:'', tel:'', mail:'pay@x.kr', bill:true}; L.push(acc);
+  const m = DM.dueMailOne(DM.ckey(c), DM.TODAY_S + ' 10:00', '슈퍼관리자'); acc.bill = false; const none = DM.dueMailOne(DM.ckey(c), DM.TODAY_S + ' 10:01', '슈퍼관리자');
+  const ok = m && m.to.length === 1 && m.to[0].n === '경리담당' && none === null; if (!ok) fail = 1;
+  console.log('② 미납 안내 받는 사람 — 청구서 메일 받는 담당자(경리담당) · 아무도 없으면 보내지 않음  ' + (ok ? 'OK' : '✗')); }
 /* 청구서 취소로 돌아온 과납은 남은 미납을 바로 채운다(확인요청_261126 답변 질문 2) · 감액이 있는 청구서는 취소 불가(확인 2) */
 { const CX = new Function(stub + bare + '; seedJuly(); return {issue1,issueAdhoc,cancelOpen,cancelOK,cancelBlock,addCut,ledgerOf,overOf,paidNet,BILLS,CTRS,f1,TODAY_S,get cx1(){return cx1;}};')();
   const k = 'b2본관801호', c = CX.CTRS.find(x => x.b === 'b2' && x.no === '본관801호'); CX.f1.b = 'b2'; CX.issue1([k]);
