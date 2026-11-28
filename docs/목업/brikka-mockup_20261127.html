@@ -3413,17 +3413,24 @@ function cnEdit(){const {k,id}=cv;
   if(k==='임차인'){const I=tenInfo(id), tx=ttaxOf(id); cv.f={name:id,kind:I.kind,ceo:I.ceo,addr:I.addr,item:I.item,al:tenAliases(id),na:'',merge:!!MERGE_PDF[id],m1:tx.mail[0]||'',m2:tx.mail[1]||'',sub:tx.sub||''};}
   if(k==='임대인'){const o=ownList().find(x=>x.biz===id); cv.f={addr:o.addr,tel:o.tel,mail:o.mail};}
   cv.edit=true;render(true);}
-const cnBad=()=>{const f=cv.f||{}; if(cv.k==='임차인') return !f.name.trim()?'상호를 넣으세요':f.name.trim()!==cv.id&&CTRS.some(c=>c.ten===f.name.trim())?'같은 상호의 임차인이 이미 있습니다':!f.ceo.trim()?'대표자명을 넣으세요':f.sub&&!/^\d{4}$/.test(f.sub)?'종사업장번호는 숫자 4자리입니다':'';
+/* 같은 상호 — 입금자명과 같은 방법(공백 · (주) · 주식회사 등을 뺌)으로 비교한다. 등록 · 상호 변경 모두 → 확인요청_261127 답변 질문 12 */
+const sameTen=(nm,self)=>{const k=normName(nm); return !!k&&CTRS.some(c=>c.ten!==self&&normName(c.ten)===k);};
+const cnBad=()=>{const f=cv.f||{}; if(cv.k==='임차인') return !f.name.trim()?'상호를 넣으세요':sameTen(f.name,cv.id)?'같은 상호의 임차인이 이미 있습니다':!f.ceo.trim()?'대표자명을 넣으세요':f.sub&&!/^\d{4}$/.test(f.sub)?'종사업장번호는 숫자 4자리입니다':'';
   if(cv.k==='임대인') return f.mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.mail)?'이메일 형식이 아닙니다':''; return '';};
 /* 상호 바꾸기 — 슈퍼관리자만(그 회사의 모든 계약고유이름이 바뀐다). 사업자등록번호 · 계약 · 원장은 그대로.
    은행 입금자명이 옛 상호로 들어올 수 있어 옛 상호를 입금자명 별칭으로 남긴다. 계약마다 변경 이력에 남는다 */
+const aliasTaken=(old,nw)=>!!RC.alias[old]&&RC.alias[old]!==normName(old)&&RC.alias[old]!==normName(nw);
 function tenRename(old,nw){
   const ok=normName(old), nk=normName(nw);
   tenCtrs(old).forEach(c=>{c.ten=nw; clog(ckey(c),'계약','수정',`임차인 상호 변경 — ${old} → ${nw}`,'',[['상호',old,nw]]);});
   [TINFO,TTAX,MERGE_PDF].forEach(M=>{if(old in M){M[nw]=M[old];delete M[old];}});
   Object.values(BIZ).forEach(v=>{if(v.ten===old) v.ten=nw;});
-  Object.keys(RC.alias).forEach(nm=>{if(RC.alias[nm]===ok) RC.alias[nm]=nk;}); RC.alias[old]=nk;
-  if(cv&&cv.id===old) cv.id=nw;}
+  Object.keys(RC.alias).forEach(nm=>{if(RC.alias[nm]===ok) RC.alias[nm]=nk;});
+  /* 옛 상호가 다른 임차인의 입금자명이면 상호만 바꾸고 별칭은 남기지 않는다 → 확인요청_261127 답변 질문 12-3 */
+  const taken=aliasTaken(old,nw);
+  if(taken) say(`옛 상호 ${old}은 다른 임차인의 입금자명이라 별칭으로 남기지 않았습니다`); else RC.alias[old]=nk;
+  if(cv&&cv.id===old) cv.id=nw;
+  return !taken;}
 /* 연락처 수정 기록 — 대상 종류 임차인 · 임대인(명세변경_261126 43). 바뀐 칸만 전 · 후로 남긴다 */
 const CON_LOG=[];
 const nowAt=()=>`${TODAY_S} ${new Date().toTimeString().slice(0,5)}`;
@@ -3432,12 +3439,12 @@ function cnSave(){if(cnBad()) return; const {k,id,f}=cv;
   /* 바뀐 칸 — 저장 전 값과 비교 */
   if(k==='임차인'){const I=tenInfo(id), tx=ttaxOf(id), al=tenAliases(id), D=[], ch=(n,a,b)=>{if(String(a||'')!==String(b||'')) D.push([n,a||'—',b||'—']);};
     ch('상호',id,f.name.trim()); ch('사업자구분',I.kind,f.kind); ch('대표자명',I.ceo,f.ceo.trim()); ch('사업장 주소',I.addr,f.addr.trim()); ch('업태 · 종목',I.item,f.item.trim());
-    ch('입금자명 별칭',al.join(', '),[...f.al,...(f.name.trim()!==id&&!f.al.includes(id)?[id]:[])].sort().join(', ')); ch('청구서 한 장으로 받기',MERGE_PDF[id]?'예':'아니오',f.merge?'예':'아니오');
+    ch('입금자명 별칭',al.join(', '),[...f.al,...(f.name.trim()!==id&&!f.al.includes(id)&&!aliasTaken(id,f.name.trim())?[id]:[])].sort().join(', ')); ch('청구서 한 장으로 받기',MERGE_PDF[id]?'예':'아니오',f.merge?'예':'아니오');
     ch('세금계산서 이메일',tx.mail.join(', '),[f.m1.trim(),f.m2.trim()].filter(Boolean).join(', ')); ch('종사업장번호',tx.sub,f.sub);
     cnLog('임차인',f.name.trim(),[...new Set(tenCtrs(id).map(c=>c.b))],D);}
   if(k==='임대인'){const o=ownList().find(x=>x.biz===id), D=[], ch=(n,a,b)=>{if(String(a||'')!==String(b||'')) D.push([n,a||'—',b||'—']);};
     ch('주소',o.addr,f.addr.trim()); ch('연락처',o.tel,f.tel.trim()); ch('이메일',o.mail,f.mail.trim()); cnLog('임대인',o.n,o.bs.map(x=>x.b.id),D);}
-  if(k==='임차인'&&f.name.trim()!==id){tenRename(id,f.name.trim()); if(!f.al.includes(id)) f.al.push(id);}
+  if(k==='임차인'&&f.name.trim()!==id){if(tenRename(id,f.name.trim())&&!f.al.includes(id)) f.al.push(id);}
   if(k==='임차인'){const id2=cv.id; Object.assign(tenInfo(id2),{kind:f.kind,ceo:f.ceo.trim(),addr:f.addr.trim(),item:f.item.trim()}); const nk=normName(id2); const id=id2;
     Object.keys(RC.alias).filter(nm=>RC.alias[nm]===nk&&!f.al.includes(nm)).forEach(nm=>delete RC.alias[nm]); f.al.forEach(nm=>{RC.alias[nm]=nk;});
     MERGE_PDF[id]=f.merge; TTAX[id]={mail:[f.m1.trim(),f.m2.trim()].filter(Boolean),sub:f.sub};}
@@ -5766,7 +5773,7 @@ function ncClash(){
 function ncMissing(){
   const m=[];
   if(!nc.no) m.push('유닛'); if(!nc.start) m.push('계약시작일');
-  if(!nc.rnw){if(!nc.biz.trim()) m.push('사업자등록번호'); if(!nc.ten.trim()) m.push('상호');}
+  if(!nc.rnw){if(!nc.biz.trim()) m.push('사업자등록번호'); if(!nc.ten.trim()) m.push('상호'); else if(nc.found!=='기존'&&sameTen(nc.ten)) m.push('상호(같은 상호의 임차인이 이미 있습니다)');}
   if(nc.rnw&&!(nc.end&&dnum(nc.end)>dnum(nc.start))) m.push('계약종료일');
   if(!nc.pmail.trim()) m.push('담당자 이메일');
   if(!nc.rnw&&txSubBad(nc.sub)) m.push('종사업장번호(숫자 4자리)');

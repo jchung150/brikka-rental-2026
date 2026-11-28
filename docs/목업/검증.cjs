@@ -94,6 +94,15 @@ for (const b of ['b2']) run('PRO-3 ' + b, "tab3='요약';PRO3('" + b + "')");
   const ok = new RegExp('받지 못하는 임대인: ' + o0).test(h1) && (bd.owners.length > 1 ? m1 && m1.to.every(x => x.mail) && m1.to.length === bd.owners.length - 1 : m1 === null)
     && m2 === null && /disabled title="이메일이 있는 임대인이 없습니다"/.test(h2); Object.assign(RM.OWN_MAIL, keep); if (!ok) fail = 1;
   console.log('② 월 마감 보고서 받는 사람 — 이메일 있는 임대인만 · 없는 임대인 이름 · 아무도 없으면 잠김  ' + (ok ? 'OK' : '✗')); }
+/* 같은 상호 — (주) · 주식회사 · 띄어쓰기를 빼고 비교 · 등록 때도 막음 · 옛 상호가 다른 임차인의 입금자명이면 상호만 바꾸고 별칭은 남기지 않음 (확인요청_261127 답변 질문 12) */
+{ const SN = new Function(stub + bare + '; seedJuly(); return {sameTen,tenRename,normName,CTRS,RC,ncMissing,get nc(){return nc;},set nc(v){nc=v;},CTR2};')();
+  const t = SN.CTRS.find(c => /\(주\)|㈜|주식회사/.test(c.ten)) || SN.CTRS[0], core = SN.normName(t.ten);
+  const same = SN.sameTen('주식회사 ' + core) && SN.sameTen(core + ' (주)') && !SN.sameTen(core, t.ten);
+  const other = SN.CTRS.find(c => c.ten !== t.ten).ten, old = t.ten; SN.RC.alias[old] = SN.normName(other);
+  const kept = SN.tenRename(old, core + '컴퍼니') === false && SN.RC.alias[old] === SN.normName(other) && SN.CTRS.some(c => c.ten === core + '컴퍼니');
+  SN.CTR2(); Object.assign(SN.nc, {ten: '(주) ' + SN.normName(other), biz: '999-99-99999', found: '신규'}); const reg = SN.ncMissing().some(x => /같은 상호/.test(x));
+  const ok = same && kept && reg; if (!ok) fail = 1;
+  console.log('② 같은 상호 — 표기가 달라도 같은 상호 · 등록 때도 막음 · 옛 상호가 다른 임차인 입금자명이면 별칭 안 남김  ' + (ok ? 'OK' : '✗')); }
 /* 미납 안내는 청구서 메일 받는 담당자에게 · 웰컴 메시지는 대표 담당자에게 (확인요청_261127 답변 질문 9) */
 { const DM = new Function(stub + bare + '; seedJuly(); return {dueMailOne,pplOf,CTRS,ckey,TODAY_S};')();
   const c = DM.CTRS.find(x => x.st === '진행중'), L = DM.pplOf(c); L.forEach(x => x.bill = false); const acc = {n:'경리담당', t:'', tel:'', mail:'pay@x.kr', bill:true}; L.push(acc);
