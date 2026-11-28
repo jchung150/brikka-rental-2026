@@ -103,6 +103,11 @@ for (const b of ['b2']) run('PRO-3 ' + b, "tab3='요약';PRO3('" + b + "')");
   SN.CTR2(); Object.assign(SN.nc, {ten: '(주) ' + SN.normName(other), biz: '999-99-99999', found: '신규'}); const reg = SN.ncMissing().some(x => /같은 상호/.test(x));
   const ok = same && kept && reg; if (!ok) fail = 1;
   console.log('② 같은 상호 — 표기가 달라도 같은 상호 · 등록 때도 막음 · 옛 상호가 다른 임차인 입금자명이면 별칭 안 남김  ' + (ok ? 'OK' : '✗')); }
+/* 이달의 메모 — 보낸 달도 고칠 수 있고 건물 이력에 남는다 (확인요청_261127 답변 확인 2) */
+{ const MM = new Function(stub + bare + '; seedJuly(); return {rpMemo,REP_MEMO,BLOG,frb};')();
+  MM.frb.b = 'b1'; MM.frb.ym = '2026-07'; MM.rpMemo('엘리베이터 검사 8/21 → 8/28로 변경');
+  const ok = MM.REP_MEMO['b1|2026-07'] === '엘리베이터 검사 8/21 → 8/28로 변경' && MM.BLOG.b1[0].what === '월 마감 보고서' && /메모 수정/.test(MM.BLOG.b1[0].det); if (!ok) fail = 1;
+  console.log('② 이달의 메모 — 마감 · 보낸 뒤에도 고침 · 건물 이력에 남음  ' + (ok ? 'OK' : '✗')); }
 /* 미납 안내는 청구서 메일 받는 담당자에게 · 웰컴 메시지는 대표 담당자에게 (확인요청_261127 답변 질문 9) */
 { const DM = new Function(stub + bare + '; seedJuly(); return {dueMailOne,pplOf,CTRS,ckey,TODAY_S};')();
   const c = DM.CTRS.find(x => x.st === '진행중'), L = DM.pplOf(c); L.forEach(x => x.bill = false); const acc = {n:'경리담당', t:'', tel:'', mail:'pay@x.kr', bill:true}; L.push(acc);

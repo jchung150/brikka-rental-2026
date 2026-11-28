@@ -3331,7 +3331,9 @@ function t보고서(bdx){
       「이달의 메모」는 담당자가 쓰는 특이사항(수리 · 점검 · 공지)으로 보고서 맨 위에 실립니다. 비어 있으면 싣지 않습니다.</div>`;
 }
 function rpOpen(ym){frb.ym=ym;DRAWER='repview';render(true);}
-const rpMemo=v=>{const k=repKey(frb.b,frb.ym); if(v.trim()) REP_MEMO[k]=v.trim(); else delete REP_MEMO[k]; render(true);};
+/* 이달의 메모 — 마감 뒤 · 보낸 뒤에도 고칠 수 있다. 고치면 건물 이력에 남는다 → 확인요청_261127 답변 확인 2 */
+const rpMemo=v=>{const k=repKey(frb.b,frb.ym), was=REP_MEMO[k]||''; if(v.trim()) REP_MEMO[k]=v.trim(); else delete REP_MEMO[k];
+  if((REP_MEMO[k]||'')!==was) blog(frb.b,'월 마감 보고서',`${ymKo(frb.ym)} 이달의 메모 ${was?(v.trim()?'수정':'삭제'):'작성'}`); render(true);};
 function repPanels(){
   if(DRAWER!=='repview') return '';
   const {b,ym}=frb, bd=BUILDINGS.find(x=>x.id===b), closed=!!closeOn(b,ym), sent=(REPS[b]||{})[ym];
