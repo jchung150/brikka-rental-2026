@@ -1177,10 +1177,20 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
     /항목을 고르세요/.test(h0) && ord0 === '엘리베이터 사용료,원상복구비,파손 수리비,위약금' && /<option >직접 입력<\/option>|<option>직접 입력<\/option>/.test(h0)
     && nm === '위약금' && doc === '세금계산서' && /placeholder="예: 7월 전기요금 정정"/.test(h1) && NM.BILLS.some(i => i.adhoc && i.n === '7월 전기요금 정정')
     && ord1 === '원상복구비,엘리베이터 사용료,파손 수리비,위약금']); }
+/* 유닛 번호 자동 채움(B-40) · 층별로 한 번에 만들기(B-39) */
+{ const UA = new Function(stub + bare + '; return {unOpen,unSet,ubOpen,ubList,ubSave,BUILDINGS,get un(){return un;},get ub(){return ub;}};')();
+  const b = UA.BUILDINGS[1]; UA.unOpen(b.id); UA.unSet('fl','5'); const a5 = /^.*5\d\d호$/.test(UA.un.no);
+  UA.unSet('fk','옥상'); const roof = UA.un.fl !== '' && /호$/.test(UA.un.no);
+  UA.unSet('no','직접'); UA.unSet('fl','3'); const keep = UA.un.no === '직접';
+  const nb = b, n0 = nb.units.length, ups = (nb.dong||[{up:nb.up}]).reduce((a,g)=>a+g.up,0);
+  UA.ubOpen(nb.id); const L0 = UA.ubList(); const def = L0.length === ups && L0.every(x => !nb.units.some(u => u.no === x.no));
+  UA.ubSave(); const blockedA = nb.units.length === n0; UA.ubList().forEach(x => x.r.area = '100'); UA.ubSave();
+  r6.push(['유닛 번호 자동 채움 · 층별로 한 번에 만들기 — 층을 고르면 번호 · 옥상도 숫자 · 직접 고친 번호는 그대로 · 지상 층마다 1개 미리 보기(있는 번호는 건너뜀) · 면적 없으면 막힘 · 한 번에 만듦',
+    a5 && roof && keep && def && blockedA && nb.units.length === n0 + ups && nb.units.at(-1).st === '공실']); }
 /* 유닛 등록 — 필수 빠지면 막힘 · 번호 중복 막힘 · 전용면적 > 임대면적 막힘 · 지하층 · 카드에 생김 */
 { const UN = new Function(stub + bare + '; return {unOpen,unSave,unMissing,unHTML,BUILDINGS,PRO3,setFu,get un(){return un;},set tab3(v){tab3=v;}};')();
   const b = UN.BUILDINGS[0], n0 = b.units.length;
-  UN.unOpen('b1'); UN.unSave(); const blocked = b.units.length === n0 && UN.unMissing().includes('유닛고유번호');
+  UN.unOpen('b1'); UN.unSave(); const blocked = b.units.length === n0 && UN.unMissing().includes('유닛번호');
   Object.assign(UN.un, {no:'본관801호', fl:'8', use:'사무실', area:'330'}); const dup = UN.unMissing().some(x => /이미 있음/.test(x));
   Object.assign(UN.un, {no:'별관B1', dong:'별관', fk:'지하', fl:'1', area:'120', net:'130'}); const big = UN.unMissing().some(x => /임대면적보다/.test(x));
   UN.un.net = '96'; const h = UN.unHTML(); UN.unSave(); const u = b.units.at(-1); UN.tab3 = '유닛'; UN.setFu('q', '별관B1'); const t = UN.PRO3('b1'); UN.setFu('q', '');
