@@ -196,7 +196,7 @@ tr.vacr td{background:var(--warn-bg)}
   padding-bottom:7px;margin-bottom:10px;border-bottom:1px solid var(--line)}
 .fr{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12.5px}
 .fr .fk{width:104px;color:var(--muted);flex:none}
-.fr select,.fr input[type=text],.fr input[type=date]{flex:1;border:1px solid var(--line);
+.fr select,.fr input[type=text],.fr input[type=date],.fr input[type=email]{flex:1;color:inherit;border:1px solid var(--line);
   background:var(--bg);padding:6px 9px;border-radius:var(--r-sm);font-size:12.5px;font-family:inherit}
 .fr .fv{flex:1}
 .fr input:disabled,.fr select:disabled{background:var(--side-hov);color:var(--ink-2);cursor:not-allowed;opacity:1}
@@ -1662,7 +1662,7 @@ function nbLookup(i){const o=nb.owners[i], biz=o.biz.trim();
   o.found=biz?(f?'기존':'신규'):null; if(f) o.n=f.n; render(true);}
 const nbBill=()=>`${nb.bm} ${nb.bd}`, nbDue=()=>`${nb.dm} ${nb.dd}`;
 const nbShare=()=>nb.owners.reduce((a,o)=>a+(parseFloat(o.share)||0),0);
-const nbPark=()=>['pkUp','pkDown','pkMech'].reduce((a,f)=>a+(parseInt(nb[f])||0),0);
+const nbPark=()=>['pkUp','pkDown','pkMech'].reduce((a,f)=>a+(numOf(nb[f])),0);
 /* 저장을 막는 오류 — 칸마다(C-14). 키는 칸, 값은 칸 아래 한 줄(C-19) */
 function nbErrs(){const e={};
   if(!nb.name.trim()) e.name='건물명을 입력하세요';
@@ -1691,13 +1691,13 @@ function nbSave(){
     if(e.share) say('지분 합계가 100%가 아닙니다. 지금 '+nbShare()+'%입니다.\n(실제 화면에서는 경고 창으로 띄웁니다)');
     return;}
   const id='b'+(BUILDINGS.length+10);
-  const dong=nb.dong.map(g=>({n:g.n.trim(),up:parseInt(g.up)||0,down:parseInt(g.down)||0}));
+  const dong=nb.dong.map(g=>({n:g.n.trim(),up:numOf(g.up),down:numOf(g.down)}));
   const own=nb.owners.map(o=>({n:o.n.trim(),biz:o.biz.trim(),share:parseFloat(o.share)||0,kind:o.kind,email:o.email.trim(),tel:o.tel.trim()}));
   const acct=`${nb.rb.trim()} ${nb.ra.trim()}`;
   BUILDINGS.push({id,name:nb.name.trim(),alias:nb.alias.trim(),kind:nb.kind,addr:[nb.addr.trim(),nb.addr3.trim()].filter(Boolean).join(' '),addr2:nb.addr2.trim(),
     owner:own[0].n,ownerBiz:own[0].biz,owners:own,built:nb.built||'—',approved:nb.approved||'—',mgrs:[...nb.mgrs],mgr:nb.mgrs[0]||'',
-    area:numOf(nb.area),gross:numOf(nb.gross),up:Math.max(...dong.map(g=>g.up)),down:Math.max(...dong.map(g=>g.down)),
-    dong:dong.length>1||dong[0].n?dong:undefined,pk:{up:parseInt(nb.pkUp)||0,down:parseInt(nb.pkDown)||0,mech:parseInt(nb.pkMech)||0},park:nbPark(),
+    area:areaOf(nb.area),gross:areaOf(nb.gross),up:Math.max(...dong.map(g=>g.up)),down:Math.max(...dong.map(g=>g.down)),
+    dong:dong.length>1||dong[0].n?dong:undefined,pk:{up:numOf(nb.pkUp),down:numOf(nb.pkDown),mech:numOf(nb.pkMech)},park:nbPark(),
     hvac:[...nb.hvac],unitCnt:0,vacCnt:0,opCnt:0,vac:0,
     acct,acctName:nb.rn.trim(),feeAcct:nb.same?acct:`${nb.fb.trim()} ${nb.fa.trim()}`,feeAcctName:nb.same?nb.rn.trim():nb.fn.trim(),
     mgmtStart:nb.mg?nb.ms:'',mgmtEnd:nb.mg?nb.me:'',fee:nb.mg&&nb.fv?(nb.fk==='요율'?`임대료의 ${nb.fv}%`:`월 ${numOf(nb.fv).toLocaleString('ko-KR')}원`):'—',mode:'임대인 직수취',
@@ -1717,6 +1717,7 @@ function PRO2(){
   const D=f=>`<input type="date" value="${nb[f]}" onchange="nbSet('${f}',this.value)">`;
   const N=(f,u)=>`<input type="text" class="ws" inputmode="numeric" value="${nb[f]?numOf(nb[f]).toLocaleString('ko-KR'):''}"
     oninput="kwLive(this)" onchange="nbSet('${f}',this.value)" style="text-align:right">${u?`<span class="c2">${u}</span>`:`<span class="kw">${korWon(numOf(nb[f]))}</span>`}`;
+  const A=f=>`<input type="text" class="ws" inputmode="decimal" value="${areaTx(nb[f])}" onchange="nbSet('${f}',this.value)" style="text-align:right"><span class="c2">㎡</span>`;
   const S=(f,opts,ph,cls)=>`<select class="${cls||'wm'}" onchange="nbSet('${f}',this.value)">${ph?`<option value="">${ph}</option>`:''}${opts.map(o=>`<option ${nb[f]===o?'selected':''}>${o}</option>`).join('')}</select>`;
   /* 칸 한 줄 — 칸 이름 · ⓘ · 필수 표시 · 오류(빨간 테두리 + 아래 한 줄) */
   const R=(k,body,req,ek,tip)=>`<div class="fr${ek&&E[ek]?' err':''}"><label class="fk">${k}${req?' <b style="color:var(--danger)">*</b>':''}${tipI(tip)}</label>${body}</div>${ek&&E[ek]?`<div class="ferr">${E[ek]}</div>`:''}`;
@@ -1736,13 +1737,13 @@ function PRO2(){
           <button class="btn sm" onclick="bphPick('new')">사진 바꾸기</button><button class="btn sm" onclick="delete BPHOTO.new;render(true)">삭제</button>`
         :`<button class="btn sm" onclick="bphPick('new')">사진 올리기</button>`,0,'',BTIP.photo)}`);
   const spec=card('건물 제원',
-      R('연면적',N('gross','㎡'))+R('임대가능면적',N('area','㎡'))
+      R('연면적',A('gross'))+R('임대가능면적',A('area'))
       +nb.dong.map((g,i)=>R(i?'':'층수',`<input type="text" value="${g.n}" placeholder="동 이름" onchange="nbRow('dong',${i},'n',this.value)" style="max-width:120px">
           <span class="c2">지상</span><input type="text" inputmode="numeric" value="${g.up}" onchange="nbRow('dong',${i},'up',this.value)" style="max-width:64px;text-align:right">
           <span class="c2">지하</span><input type="text" inputmode="numeric" value="${g.down}" onchange="nbRow('dong',${i},'down',this.value)" style="max-width:64px;text-align:right">
           ${i?`<button class="btn sm" onclick="nb.dong.splice(${i},1);render(true)">삭제</button>`:''}`,0,'',i?'':BTIP.floors)).join('')
       +R('',`<button class="btn sm" onclick="nb.dong.push({n:'',up:'',down:''});render(true)">+ 동 추가</button>`)
-      +R('주차면수',`${pk('pkUp','지상 자주식')}${pk('pkDown','지하 자주식')}${pk('pkMech','기계식')}<span class="c2" style="margin-left:6px">= 합계 <b style="color:var(--ink)">${nbPark()}면</b></span>`)
+      +R('주차면수',`${pk('pkUp','지상 자주식')}${pk('pkDown','지하 자주식')}${pk('pkMech','기계식')}<span class="c2" style="margin-left:6px">= 합계 <b style="color:var(--ink)">${nbPark().toLocaleString('ko-KR')}면</b></span>`)
       +R('냉난방방식',`<div style="display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center">${BHVAC.map(v=>`<label class="ck"><input type="checkbox" ${nb.hvac.includes(v)?'checked':''}
           onchange="nb.hvac=this.checked?[...nb.hvac,'${v}']:nb.hvac.filter(x=>x!=='${v}');render(true)">${v}</label>`).join('')}</div>`,0,'',BTIP.hvac));
   const owner=card('임대인 정보',
@@ -2148,9 +2149,9 @@ function beMissing(){const b=BUILDINGS.find(x=>x.id===be.id), f=be.f, m=[];
 function beSave(){be.tried=true; if(beMissing().length){render(true);return;}
   const b=BUILDINGS.find(x=>x.id===be.id), f=be.f;
   if(be.card==='basic') Object.assign(b,{name:f.name.trim(),alias:f.alias.trim(),kind:f.kind,addr:f.addr.trim(),addr2:f.addr2.trim(),built:f.built,approved:f.approved});
-  if(be.card==='spec'){const dong=f.dong.map(g=>({n:g.n.trim(),up:parseInt(g.up)||0,down:parseInt(g.down)||0}));
-    Object.assign(b,{gross:numOf(f.gross),area:numOf(f.area),dong:dong.length>1||dong[0].n?dong:undefined,up:Math.max(...dong.map(g=>g.up)),down:Math.max(...dong.map(g=>g.down)),
-      pk:{up:parseInt(f.up)||0,down:parseInt(f.down)||0,mech:parseInt(f.mech)||0},hvac:[...f.hvac]});
+  if(be.card==='spec'){const dong=f.dong.map(g=>({n:g.n.trim(),up:numOf(g.up),down:numOf(g.down)}));
+    Object.assign(b,{gross:areaOf(f.gross),area:areaOf(f.area),dong:dong.length>1||dong[0].n?dong:undefined,up:Math.max(...dong.map(g=>g.up)),down:Math.max(...dong.map(g=>g.down)),
+      pk:{up:numOf(f.up),down:numOf(f.down),mech:numOf(f.mech)},hvac:[...f.hvac]});
     b.park=b.pk.up+b.pk.down+b.pk.mech;}
   if(be.card==='owner'){b.owners=f.owners.map(o=>({n:o.n.trim(),biz:o.biz.trim(),share:parseFloat(o.share)||0,kind:o.kind,email:(o.email||'').trim(),tel:(o.tel||'').trim()}));b.owner=b.owners[0].n;b.ownerBiz=b.owners[0].biz;
     b.acct=`${f.rb.trim()} ${f.ra.trim()}`;b.acctName=f.an.trim();b.feeAcct=f.same?b.acct:`${f.fb.trim()} ${f.fa.trim()}`;b.feeAcctName=f.same?b.acctName:f.fn.trim();}
@@ -2186,7 +2187,7 @@ function beHTML(){
         <div style="display:flex;gap:6px;align-items:center">${U('지상 자주식')}${sm('up')}${U('면')}</div>
         <div style="display:flex;gap:6px;align-items:center">${U('지하 자주식')}${sm('down')}${U('면')}</div>
         <div style="display:flex;gap:6px;align-items:center">${U('기계식')}${sm('mech')}${U('면')}</div>
-        <div>${U(`= 합계 <b style="color:var(--ink)">${(parseInt(f.up)||0)+(parseInt(f.down)||0)+(parseInt(f.mech)||0)}면</b>`)}</div></div>`)
+        <div>${U(`= 합계 <b style="color:var(--ink)">${(numOf(f.up)+numOf(f.down)+numOf(f.mech)).toLocaleString('ko-KR')}면</b>`)}</div></div>`)
     +R('냉난방방식',`<div style="display:flex;flex-wrap:wrap;gap:6px 12px">${BHVAC.map(v=>`<label class="ck"><input type="checkbox" ${f.hvac.includes(v)?'checked':''}
         onchange="be.f.hvac=this.checked?[...be.f.hvac,'${v}']:be.f.hvac.filter(x=>x!=='${v}')">${v}</label>`).join('')}</div>`,0,BTIP.hvac);
   /* 임대인 — 이미 있는 임대인은 이름 · 번호를 여기서 고치지 않는다(임대인 상세에서). 지분만 고친다. 새로 추가하는 임대인은 등록 화면과 같은 칸 */
@@ -2249,7 +2250,7 @@ function t요약(b){
       <dt>임대가능면적</dt><dd>${m2(b.area)}</dd>
       ${b.dong?b.dong.map((g,i)=>`<dt>${i?'':'층수'}</dt><dd>${g.n?`<b>${g.n}</b> `:''}지상 ${g.up}층${g.down?` · 지하 ${g.down}층`:''}</dd>`).join('')
         :`<dt>층수</dt><dd>지상 ${b.up}층 · 지하 ${b.down}층</dd>`}
-      <dt>총 주차면수</dt><dd>${b.park}면 · 지상 자주식 ${b.pk.up}면 · 지하 자주식 ${b.pk.down}면 · 기계식 ${b.pk.mech}면</dd>
+      <dt>총 주차면수</dt><dd>${[b.park,b.pk.up,b.pk.down,b.pk.mech].map(n=>n.toLocaleString('ko-KR')).reduce((a,n,i)=>a+(i?` · ${['','지상 자주식','지하 자주식','기계식'][i]} ${n}면`:`${n}면`),'')}</dd>
       <dt>냉난방방식</dt><dd>${b.hvac.length?b.hvac.join(' · '):'—'}</dd>
     </dl></div></div>
     <div class="card"><div class="ct">임대인 정보
@@ -5332,6 +5333,9 @@ function openOffset(k){
   DRAWER='pay';render(true);
 }
 const numOf=v=>Math.max(0,parseInt(String(v).replace(/[^0-9]/g,''))||0);
+/* 면적 — 소수점 둘째 자리까지 받는다(numOf는 소수점을 지워 100배가 된다) */
+const areaOf=v=>Math.max(0,Math.round((parseFloat(String(v).replace(/[^0-9.]/g,''))||0)*100)/100);
+const areaTx=v=>v===''||v==null?'':areaOf(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
 function setPm(f,v){
   if(f==='amt') pm.amt=numOf(v); else pm[f]=v;
   /* 연체료 포함을 바꾸면 받을 금액을 정리할 돈에 다시 맞춘다 */
@@ -7353,7 +7357,25 @@ function ledHTML(){
 }
 
 /* ═══ 라우터 ═══ */
+/* 칸을 고치고 곧바로 다른 칸 · 버튼을 누르면, 칸 저장(onchange → render)이 화면을 다시 그려 누른 것이 사라진다(클릭이 먹히지 않음).
+   버튼 · 체크박스를 눌렀으면 다시 그리기를 클릭 뒤로 미루고, 입력 칸 · 드롭다운을 눌렀으면 다시 그린 뒤 같은 자리의 칸을 다시 잡아 준다.
+   Tab으로 옮길 때도 다시 그린 뒤 다음 칸으로 간다 */
+const PRESS={on:false,idx:-1,pend:null};
+const fieldsOf=()=>[...document.querySelectorAll('#view input,#view select,#view textarea,#view button')].filter(x=>!x.disabled&&x.type!=='hidden'&&x.type!=='file'&&x.offsetParent!==null);
+document.addEventListener('mousedown',e=>{const c=e.target.closest&&e.target.closest('input,select,textarea');
+  PRESS.on=true; PRESS.idx=c&&!['checkbox','radio'].includes(c.type)?fieldsOf().indexOf(c):-1;
+  /* 입력 칸은 누르는 순간(앞 칸 저장 → 다시 그리기)만 챙기면 된다. 드롭다운은 목록이 떠 mouseup이 오지 않을 수 있다 */
+  if(PRESS.idx>=0) setTimeout(()=>{PRESS.on=false;PRESS.idx=-1;},0);},true);
+document.addEventListener('mouseup',()=>{if(!PRESS.on) return; PRESS.on=false;
+  if(PRESS.pend!==null){const k=PRESS.pend;PRESS.pend=null;setTimeout(()=>render(k),0);}},true);
+document.addEventListener('keydown',e=>{const a=document.activeElement;
+  if(e.key!=='Tab'||!a||!a.closest('#view')||!a.matches('input,select,textarea')) return;
+  const before=fieldsOf(),i=before.indexOf(a); if(i<0) return; e.preventDefault();
+  a.blur(); const n=fieldsOf()[i+(e.shiftKey?-1:1)]; if(n) n.focus();},true);
 function render(keep){
+  if(PRESS.on&&PRESS.idx<0){PRESS.pend=keep;return;}
+  /* 체크박스 · 버튼을 키보드로 눌러 다시 그려도 그 자리에 머문다 */
+  const ae=document.activeElement, aIdx=keep&&ae&&ae.closest&&ae.closest('#view')?fieldsOf().indexOf(ae):-1;
   const y=window.scrollY||0;
   MORE.length=0; moreClose();
   const h=(location.hash||'#/dash-1').replace(/^#\//,'');
@@ -7400,6 +7422,9 @@ function render(keep){
   /* 목업 버전 · 날짜를 그 화면 제목 줄 오른쪽 끝으로 */
   {const ph=document.querySelector('#view .ph'), tp=document.querySelector('header.top'); if(ph&&tp&&ph.insertAdjacentHTML) ph.insertAdjacentHTML('beforeend',`<div class="pver">${tp.innerHTML}</div>`);}
   if(keep) window.scrollTo(0,y); else if(!DRAWER) window.scrollTo(0,0);
+  if(aIdx>=0&&!(PRESS.on&&PRESS.idx>=0)){const c=fieldsOf()[aIdx]; if(c) c.focus({preventScroll:true});}
+  if(PRESS.on&&PRESS.idx>=0){const c=fieldsOf()[PRESS.idx]; PRESS.idx=-1;
+    if(c){c.focus(); if(c.tagName==='SELECT'||c.type==='date') try{c.showPicker();}catch(_){}}}
 }
 /* 화면을 옮기면 맨 위부터 보인다 — 이벤트 객체가 keep으로 들어가지 않게 감싼다 */
 addEventListener('hashchange',()=>render());
