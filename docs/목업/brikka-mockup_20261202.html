@@ -1597,9 +1597,9 @@ const BTIP={
   photo:'한 장 · JPG · PNG. 세로로 긴 사진이 좋습니다(가로:세로 3:4)',
   floors:'건물이 한 동이면 동 이름은 비워 두세요. 본관 · 별관처럼 여러 동이면 [+ 동 추가]로 한 줄씩 넣으세요.',
   hvac:'해당하는 것을 모두 고르세요. 예: 복도는 중앙공조, 사무실은 시스템에어컨',
-  owner:'임대인가 여러 명이면 모두 넣고, 지분을 합쳐 100%가 되게 하세요.',
+  owner:'임대인이 여러 명이면 모두 넣고, 지분을 합쳐 100%가 되게 하세요.',
   tax1:'세금계산서에 찍힐 공급자 정보입니다. 임대인이 한 명이면 자동으로 채워집니다.',
-  taxN:'임대인가 여러 명이면 비워 두세요. 공동사업자 번호로 발행할 때만 넣습니다.',
+  taxN:'임대인이 여러 명이면 함께 쓰는 공동사업자 등록증의 정보를 넣으세요.',
   sub:'숫자 4자리. 지점 번호로 발행할 때만 넣습니다.',
   bond:'등기부등본에 근저당이 있으면 그대로 옮겨 적으세요. 없으면 비워 두세요.',
   bill:'바꾸면 이 건물의 모든 계약에 적용되고, 이미 발행한 청구서의 날짜는 바뀌지 않습니다.',
@@ -2100,7 +2100,7 @@ function bOpsCards(b){
   const card=(t,body,act,st)=>`<div class="card" ${st?`style="${st}"`:''}><div class="ct">${t}${act?`<span class="ca">${act}</span>`:''}</div><div class="cc">${body}</div></div>`;
   const fac=card('공용시설',`<div style="padding-top:8px">${b.fac.map(f=>`<span class="tag">${f}<span class="x" style="cursor:pointer" title="삭제" onclick="facDel('${b.id}','${f}')">✕</span></span>`).join('')||'<span style="color:var(--muted)">등록된 공용시설이 없습니다.</span>'}</div>`,
     moreCell([{t:'추가',go:`beOpen('${b.id}','fac')`}]));
-  const mgmt=!b.mgmtEnd?card('위탁운영계약','<div style="padding:6px 0;color:var(--muted)">위탁운영계약이 없습니다. 임대인가 직접 관리합니다.</div>',moreCell([{t:'수정',go:`beOpen('${b.id}','mgmt')`}]))
+  const mgmt=!b.mgmtEnd?card('위탁운영계약','<div style="padding:6px 0;color:var(--muted)">위탁운영계약이 없습니다. 임대인이 직접 관리합니다.</div>',moreCell([{t:'수정',go:`beOpen('${b.id}','mgmt')`}]))
     :card('위탁운영계약',`<dl class="dl"><dt>기간</dt><dd>${b.mgmtStart} ~ ${b.mgmtEnd}<span class="lock">${dday(b.mgmtEnd)>=0?`${num(dday(b.mgmtEnd))}일 남음`:'만료됨'}</span></dd>
         <dt>위탁운영계약서</dt><dd>${b.docs.some(x=>/위탁운영계약서/.test(x.t))?'<span style="color:var(--pri);cursor:pointer">위탁운영계약서_카리나빌딩_2025.pdf</span>':'<span style="color:var(--muted)">자료 탭에 없음</span>'}</dd>
         <dt>임대인</dt><dd>${b.owners[0].n}${b.owners.length>1?` 외 ${b.owners.length-1}`:''}</dd></dl>
@@ -2367,7 +2367,7 @@ function unSave(){un.tried=true; if(unMissing().length){render(true);return;}
   b.unitCnt=b.units.length; b.vacCnt=b.units.filter(u=>u.st==='공실').length;
   DRAWER=null;un=null;render(true);say('유닛을 등록했습니다');}
 /* 유닛 ⓘ 문구(B-43) */
-const UTIP={st:'임대인가 직접 쓰거나 공사 중일 때만 비운영중으로 바꾸세요. 계약을 등록하면 사용중이 됩니다.',
+const UTIP={st:'임대인이 직접 쓰거나 공사 중일 때만 비운영중으로 바꾸세요. 계약을 등록하면 사용중이 됩니다.',
   area:'계약서에 적힌 면적입니다. 관리비를 나누는 기준이 됩니다.',
   mt:'나중에 계량기를 달거나 떼면 유닛 상세에서 바꿉니다.',
   no:'동 · 층을 고르면 자동으로 채워집니다. 고칠 수 있고, 이 건물 안에서 겹칠 수 없습니다.'};
@@ -2455,7 +2455,7 @@ function udEdit(){const u=BUILDINGS.find(x=>x.id===ud.bid).units.find(x=>x.no===
   const b0=BUILDINGS.find(x=>x.id===ud.bid);
   Object.assign(ud,{edit:true,del:false,mt:Object.fromEntries(meterItems(b0).map(c=>[c,(METER[c]||[]).includes(u.no)])),f:{no:u.no,dong:u.dong||'',fk:flKind(u.fl),fl:u.fl===ROOF?'':String(Math.abs(u.fl)),use:u.use,area:String(u.area),net:String(u.net),st:u.st,memo:u.memo||''}});render(true);}
 function udMissing(){const b=BUILDINGS.find(x=>x.id===ud.bid), f=ud.f, m=[];
-  if(!f.no.trim()) m.push('유닛고유번호'); else if(f.no.trim()!==ud.no&&b.units.some(u=>u.no===f.no.trim())) m.push('유닛고유번호(이 건물에 이미 있음)');
+  if(!f.no.trim()) m.push('유닛번호'); else if(f.no.trim()!==ud.no&&b.units.some(u=>u.no===f.no.trim())) m.push('유닛번호(이 건물에 이미 있음)');
   if(f.fk!=='옥상'&&!f.fl) m.push('층'); if(!(parseFloat(f.area)>0)) m.push('임대면적');
   if(parseFloat(f.net)>parseFloat(f.area)) m.push('전용면적(임대면적보다 클 수 없음)');
   return m;}
@@ -2484,7 +2484,7 @@ function udHTML(){
     body=`<div class="fg"><div class="fl">유닛 정보</div>
       ${b.dong?R('동',S('dong',b.dong.map(g=>g.n))):''}
       ${R('층',S('fk',['지상','지하','옥상'])+(f.fk==='옥상'?'':`<input type="text" inputmode="numeric" value="${f.fl}" oninput="ud.f.fl=this.value" style="${inp};max-width:60px"><span class="c2" style="margin:0">층</span>`))}
-      ${R('유닛고유번호',had?`<span class="fv">${u.no} <span class="lock">계약이 있었던 유닛은 바꿀 수 없음</span></span>`:T('no',160))}
+      ${R('유닛번호',had?`<span class="fv">${u.no} <span class="lock">계약이 있었던 유닛은 바꿀 수 없음</span></span>`:T('no',160))}
       ${R('유닛용도',S('use',UNIT_USE))}
       ${R('임대면적',T('area',110)+'<span class="c2" style="margin:0">㎡</span>')}
       ${R('전용면적',T('net',110)+'<span class="c2" style="margin:0">㎡</span>')}
