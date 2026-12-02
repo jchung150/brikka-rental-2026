@@ -2224,7 +2224,7 @@ function facDel(id,n){const b=BUILDINGS.find(x=>x.id===id); b.fac=b.fac.filter(x
 const vqN=s=>(s||'').replace(/[\s|-]/g,'').toLowerCase();
 const qHit=(q,xs)=>{const n=vqN(q); return !n||xs.some(x=>vqN(x).includes(n));};
 function qFocus(id){const e=document.getElementById(id);if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}}
-const qBox=(id,val,set)=>`<span class="fqw">${ic('srch',14)}<input id="${id}" class="fq" type="text" value="${(val||'').replace(/"/g,'&quot;')}" oninput="if(!event.isComposing){${set}('q',this.value);qFocus('${id}')}" oncompositionend="${set}('q',this.value);qFocus('${id}')"></span>`;
+const qBox=(id,val,set,ph)=>`<span class="fqw">${ic('srch',14)}<input id="${id}" class="fq" type="text" ${ph?`placeholder="${ph}"`:''} value="${(val||'').replace(/"/g,'&quot;')}" oninput="if(!event.isComposing){${set}('q',this.value);qFocus('${id}')}" oncompositionend="${set}('q',this.value);qFocus('${id}')"></span>`;
 const tabBar=(left,right)=>`<div class="fbar">${left||''}<span style="margin-left:auto;display:flex;gap:6px">${right||''}</span></div>`;
 /* 사업자구분 표시 — 개인사업자 · 법인사업자(B-02) */
 const kindTx=k=>k==='개인'?'개인사업자':k==='법인'?'법인사업자':(k||'—');
@@ -5838,17 +5838,20 @@ function ctrRowsOf(f,b){
 }
 function ctrFbar(f,set,withB,right){
   return `<div class="fbar">
-    ${qBox('cq',f.q,set)}
+    ${qBox('cq',f.q,set,withB?'건물 · 유닛 · 임차인':'유닛 · 임차인')}
     ${withB?`<select onchange="${set}('b',this.value)"><option value="">전체 건물</option>
       ${BUILDINGS.map(b=>`<option value="${b.id}" ${f.b===b.id?'selected':''}>${b.name}</option>`).join('')}</select>`:''}
     <select onchange="${set}('st',this.value)">
       ${[['','전체 계약상태'],['준비중','준비중'],['진행중','진행중'],['종료됨','종료됨'],['파기됨','파기됨'],['미정산','종료 · 미정산']].map(([v,t])=>`<option value="${v}" ${f.st===v?'selected':''}>${t}</option>`).join('')}</select>
     <select onchange="${set}('dd',this.value)">
-      ${[['','만료 남은 일수 전체'],['0','만료됨'],['30','30일 이하'],['90','90일 이하'],['180','180일 이하']].map(([v,t])=>`<option value="${v}" ${f.dd===v?'selected':''}>${t}</option>`).join('')}</select>
+      ${[['','만료까지 전체'],['30','30일 이내'],['90','90일 이내'],['180','180일 이내'],['0','이미 만료']].map(([v,t])=>`<option value="${v}" ${f.dd===v?'selected':''}>${t}</option>`).join('')}</select>
     ${right?`<span style="margin-left:auto;display:flex;gap:6px">${right}</span>`:''}
   </div>`;
 }
-function ctrTbl(all,key,per,sig){
+/* 빈 목록 문구 — 필터가 걸려 있으면 그 조건을 말한다(C-35). 표는 그대로 두고 표 안에 한 줄(C-36) */
+const CST_TX={준비중:'준비중인',진행중:'진행중인',종료됨:'종료된',파기됨:'파기된',미정산:'정산 전에 종료된'};
+const ctrEmpty=f=>f.q||f.dd||(f.b&&f.st)?'조건에 맞는 계약이 없습니다':f.st?`${CST_TX[f.st]||f.st} 계약이 없습니다`:'등록된 계약이 없습니다';
+function ctrTbl(all,key,per,sig,emp){
   const PG=paged(key,all,per,sig), rows=PG.rows;
   const BA=id=>(BUILDINGS.find(x=>x.id===id)||{}).alias||'';
   const d8=d=>d.replace(/-/g,'.');
@@ -5862,14 +5865,14 @@ function ctrTbl(all,key,per,sig){
       <td class="c">${moreCell([{t:'계약 상세',go:`tab3c='요약';go('ctr-3/${ckey(c)}')`},
         {t:`재계약`,go:`rnwOpen('${ckey(c)}')`,off:c.st!=='진행중'?'진행중인 계약만 재계약할 수 있습니다':c.next?'이미 재계약을 등록했습니다':''},
         {t:'해지',go:`tab3c='요약';go('ctr-3/${ckey(c)}');termOpen('${ckey(c)}')`,off:c.st==='진행중'||c.st==='종료됨'&&!TERMS[ckey(c)]&&!c.next?'':'진행중인 계약 · 해지 처리 전에 끝난 계약만 해지할 수 있습니다'}])}</td></tr>`).join('')}
-      ${rows.length?'':'<tr><td colspan="5"><div class="empty">조건에 맞는 계약이 없습니다</div></td></tr>'}
+      ${rows.length?'':`<tr><td colspan="5"><div class="empty">${emp||'조건에 맞는 계약이 없습니다'}</div></td></tr>`}
     </tbody></table></div>${PG.pager}</div>`;
 }
 function CTR1(){
   return `
   <div class="ph"><h1>계약 목록</h1><span class="sid">CTR-1</span></div>
   ${ctrFbar(f1c,'setF1c',true,`<button class="btn pri" onclick="nc=null;go('ctr-2')">+ 새로운 계약 등록</button>`)}
-  ${ctrTbl(ctrRowsOf(f1c,f1c.b),'ctr1',HMAIN,JSON.stringify(f1c))}
+  ${ctrTbl(ctrRowsOf(f1c,f1c.b),'ctr1',HMAIN,JSON.stringify(f1c),ctrEmpty(f1c))}
   <div class="hint">행을 누르면 계약 상세로 들어갑니다. 원장은 계약 상세의 원장 탭에 있습니다.<br>
     임대료·관리비는 부가세를 포함한 월 금액입니다. 보증금에는 부가세가 없습니다.<br>
     목업의 계약 종료일·보증금은 예시값입니다.</div>`;
@@ -5879,7 +5882,7 @@ let fbc={st:'진행중',dd:'',q:''};
 const setFbc=(k,v)=>{fbc[k]=v;render(true);};
 function t계약(b){
   return `${ctrFbar(fbc,'setFbc',false,`<button class="btn pri" ${bOp(b.id)==='비운영중'?'disabled title="비운영중인 건물은 계약을 등록할 수 없습니다"':''} onclick="nc=null;ncInit();nc.b='${b.id}';go('ctr-2')">+ 새로운 계약 등록</button>`)}
-  ${ctrTbl(ctrRowsOf(fbc,b.id),'bc'+b.id,HPER,JSON.stringify(fbc))}
+  ${ctrTbl(ctrRowsOf(fbc,b.id),'bc'+b.id,HPER,JSON.stringify(fbc),ctrEmpty(fbc))}
   <div class="hint">이 건물의 계약만 보입니다. 표와 필터는 계약 목록(CTR-1)과 같습니다.</div>`;
 }
 
@@ -6119,10 +6122,10 @@ function CTR2(rk){
   <div class="two" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">${'<div>'+left+'</div><div>'+right+'</div>'}</div>
   ${miss.length||(nc.tried&&cl&&cl.block)?`<div class="fnd wa3" style="margin-bottom:12px"><span class="h">저장할 수 없습니다</span>
     ${miss.length?`아래 칸을 채우거나 고쳐 주세요: <b>${miss.join(' · ')}</b>`:''}${cl&&cl.block?`${miss.length?'<br>':''}같은 유닛의 진행중 계약과 기간이 겹칩니다.`:''}</div>`:''}
-  <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:14px 0;border-top:1px solid var(--line)">
-    ${RW?`<button class="btn" onclick="tab3c='요약';go('ctr-3/${nc.rnw}');nc=null">취소</button>
+  <div class="actbar">
+    ${RW?`<button class="btn" onclick="tab3c='요약';go('ctr-3/${nc.rnw}');nc=null">돌아가기</button>
     <button class="btn pri" onclick="ncSave(false)">재계약 등록</button></div>`
-    :`<button class="btn" onclick="nc=null;go('ctr-1')">취소</button>
+    :`<button class="btn" onclick="nc=null;go('ctr-1')">돌아가기</button>
     <button class="btn" onclick="ncSave(false)">저장 (웰컴 메일 안 보냄)</button>
     <button class="btn pri" onclick="ncSave(true)">저장 및 웰컴 메일 보내기</button>`}</div>
   ${RW?'':`<div class="hint">
