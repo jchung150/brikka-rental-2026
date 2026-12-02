@@ -1103,11 +1103,11 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
     def && /청구서 메일/.test(ph) && /받기/.test(ph) && none && /받는 담당자가 없어/.test(ask) && CQ.ISS[k] && CQ.ISS[k].mail === false]); }
 /* 건물 등록 — 빠진 필수 항목은 막힘 · 지분 합계 100% · 별칭 중복 막힘 · 저장하면 목록에 생기고 상세가 열림 */
 { const NB = new Function(stub + bare + '; return {PRO2,PRO3,nbSave,nbMissing,BUILDINGS,get nb(){return nb;},set tab3(v){tab3=v;}};')();
-  NB.PRO2(); NB.nbSave(); const blocked = NB.BUILDINGS.length === 2 && NB.nbMissing().includes('건물명');
+  NB.PRO2(); NB.nbSave(); const blocked = NB.BUILDINGS.length === 2 && NB.nbMissing().some(m => /건물명/.test(m)) && /class="ferr"/.test(NB.PRO2());
   Object.assign(NB.nb, {name:'윈터타워', alias:'카리나', kind:'오피스빌딩', addr:'서울특별시 마포구 독막로 1', bm:'전월', bd:'25일', dm:'당월', dd:'1일', rb:'하나은행', ra:'123-456', rn:'윈터'});
-  Object.assign(NB.nb.owners[0], {biz:'214-07-63390', n:'윈터', share:'60'});
-  const dup = NB.nbMissing().some(m => /이미 쓰는 별칭/.test(m)), share = NB.nbMissing().some(m => /지분 합계 100%/.test(m));
-  NB.nb.alias = '윈터'; NB.nb.owners.push({biz:'105-81-42117', n:'카리나', share:'40'}); NB.nb.dong = [{n:'본관',up:'10',down:'2'},{n:'별관',up:'3',down:''}]; NB.nb.pkUp = '5'; NB.nb.pkDown = '20';
+  Object.assign(NB.nb.owners[0], {biz:'214-07-63390', n:'윈터', kind:'개인사업자', email:'winter@example.com', tel:'010-0000-0000', share:'60'});
+  const dup = NB.nbMissing().some(m => /이미 쓰는 별칭/.test(m)), share = NB.nbMissing().some(m => /100%/.test(m));
+  NB.nb.alias = '윈터'; NB.nb.owners.push({biz:'105-81-42117', n:'카리나', kind:'개인사업자', email:'karina@example.com', tel:'010-0000-0001', share:'40'}); NB.nb.dong = [{n:'본관',up:'10',down:'2'},{n:'별관',up:'3',down:''}]; NB.nb.pkUp = '5'; NB.nb.pkDown = '20';
   NB.nbSave(); const b = NB.BUILDINGS.at(-1); NB.tab3 = '요약'; const h = NB.PRO3(b.id);
   r6.push(['건물 등록 — 필수 빠지면 막힘 · 별칭 중복 · 지분 100% · 저장 → 동 2개 · 주차 25면 · 관리비 계좌 = 임대료 계좌 · 상세 열림(위탁운영계약 없음)',
     blocked && dup && share && NB.BUILDINGS.length === 3 && b.alias === '윈터' && b.dong.length === 2 && b.park === 25
@@ -1612,8 +1612,8 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   TX.beOpen('b2', 'tax'); const blank = TX.be.f.biz === '' && !TX.be.f.dflt;
   TX.be.f.n = '뉴진스하우스 공동사업자'; TX.be.f.sub = '12'; TX.beSave(); const subBad = TX.be !== null;
   TX.be.f.sub = '0001'; TX.beSave(); const saved = TX.be === null && TX.BTAX.b2.sub === '0001' && !/세금계산서 발행 명의 미입력/.test(TX.t요약(bd('b2')));
-  TX.nbInit(); TX.nb.owners[0].biz = '123-45-67890'; TX.nb.owners[0].n = '홍길동'; TX.nb.addr = '서울 어딘가 1';
-  const d1 = TX.nbTx('biz') === '123-45-67890' && TX.nbTx('ceo') === '홍길동' && TX.nbTx('addr') === '서울 어딘가 1' && /세금계산서 발행 명의/.test(TX.PRO2());
+  TX.nbInit(); TX.nb.owners[0].biz = '123-45-67890'; TX.nb.owners[0].n = '홍길동'; TX.nb.owners[0].kind = '개인사업자'; TX.nb.addr = '서울 어딘가 1';
+  const d1 = TX.nbTx('biz') === '123-45-67890' && TX.nbTx('ceo') === '홍길동' && TX.nbTx('addr') === '서울 어딘가 1' && /세금계산서 정보/.test(TX.PRO2());
   TX.nb.owners.push({biz: '999-99-99999', n: '둘째', kind: '개인', share: '50'}); const d2 = TX.nbTx('biz') === '';
   TX.nbTxSet('jong', '비주거용 건물 임대업'); TX.nb.owners.pop(); const d3 = TX.nbTx('biz') === '' && TX.nbTx('jong') === '비주거용 건물 임대업';
   TX.ncInit(); TX.nc.biz = '211-86-40519'; TX.ncLookup(); const ct = TX.nc.tm1 === 'account@bcagency.kr' && /세금계산서 받는 이메일/.test(TX.CTR2()) && /종사업장번호/.test(TX.CTR2());
