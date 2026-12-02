@@ -1836,7 +1836,7 @@ function PRO2(){
   <div class="c2" style="margin:-6px 0 14px;font-size:13px"><b style="color:var(--danger)">*</b> 표시는 필수입니다. 나머지는 나중에 건물 상세에서 채울 수 있습니다.</div>
   ${errs.length?`<div class="fnd wa3" style="margin-bottom:14px"><span class="h">저장할 수 없습니다</span>아래 칸을 채우거나 고쳐 주세요: <b>${[...new Set(errs.map(k=>ERRLB[k]||({ob:'사업자등록번호',on:'이름 · 상호',ok:'사업자구분',oe:'이메일',ot:'연락처',os:'보유지분'})[k.slice(0,2)]))].join(' · ')}</b></div>`:''}
   ${basic}
-  ${spec}${owner}${acctc}${taxc}${bond}${rules}${mgrc}${mgmt}
+  ${spec}${owner}${acctc}${rules}${taxc}${bond}${mgrc}${mgmt}
   <div class="actbar">
     <button class="btn" onclick="nb=null;go('pro-1')">취소</button>
     <button class="btn pri" onclick="nbSave()">저장</button></div>
@@ -2323,12 +2323,13 @@ function t요약(b){
       <span class="ca">${moreCell([{t:'수정',go:`beOpen('${b.id}','acct')`}])}</span></div><div class="cc"><dl class="dl">
       <dt>임대료 납부 계좌</dt><dd>${acctTx(b.acct,b.acctName)}</dd>
       <dt>관리비 납부 계좌</dt><dd>${acctTx(b.feeAcct,b.feeAcctName)}</dd></dl></div></div>
+    ${bInfoCards(b).rule}
+  </div>
+  <div class="two">
     <div class="card"><div class="ct">세금계산서 정보
       <span class="ca">${moreCell([{t:'수정',go:`beOpen('${b.id}','tax')`}])}</span></div><div class="cc">
       ${txAny(BTAX[b.id])?`<dl class="dl">${TXF.map(([f,l])=>`<dt>${l}</dt><dd>${BTAX[b.id][f]||'—'}</dd>`).join('')}</dl>`
         :'<div style="padding:12px 0;color:var(--muted)">등록된 세금계산서 정보가 없습니다.</div>'}</div></div>
-  </div>
-  <div class="two">
     <div class="card"><div class="ct">채권 정보
       <span class="ca">${moreCell([{t:'수정',go:`beOpen('${b.id}','bond')`}])}</span></div><div class="cc">
       ${b.bondMax?`<dl class="dl">
@@ -2338,7 +2339,6 @@ function t요약(b){
         <dt>채권최고금액</dt><dd>${won(b.bondMax)}<span class="lock">${eok(b.bondMax)}</span></dd>
         <dt>실제채권금액</dt><dd>${won(b.bondNow)}<span class="lock">${eok(b.bondNow)}</span></dd>
       </dl>`:'<div style="padding:12px 0;color:var(--muted)">등록된 채권 정보가 없습니다.</div>'}</div></div>
-    ${bInfoCards(b).rule}
   </div>
   <div class="two">${bInfoCards(b).mgr}${bOpsCards(b).fac}</div>
   ${bOpsCards(b).mgmt}
@@ -3831,7 +3831,6 @@ function TMPUX(){
   const widths=W.map(([c,n,px,use,ex])=>`<div class="fr"><label class="fk">${n} <span class="c2" style="margin:0">${px}</span></label><input type="text" class="${c}" value="${{wxs:'12',ws:'2015-03-01',wm:'000-00-00000',wl:'name@company.co.kr',wxl:'서울특별시 마포구 양화로 156'}[c]}"><span class="c2">${use}</span></div>
       <div class="c2" style="margin:-4px 0 10px 0;padding-left:var(--fkw,140px);white-space:normal">예: ${ex}</div>`).join('');
   return `<div class="ph"><h1>UI/UX 정보 (임시)</h1><span class="sid">삭제 예정</span></div>
-  <div class="c2" style="margin:-6px 0 14px;font-size:13px;white-space:normal">검증 환경 발견사항(발견사항_261201.md)의 공통 기준(C)을 한 화면에 모았습니다. 모든 화면에 같게 씁니다. 괄호 속 번호는 발견사항 ID입니다.</div>
   ${card('칸 폭',`<div class="c2" style="margin:0 0 10px;white-space:normal">다섯 가지만 씁니다. 카드가 넓어져도 칸은 이 폭을 유지합니다. 단위(㎡ · 원 · %)는 칸 바로 뒤, 칸에 딸린 버튼(중복 조회 · 주소 찾기)도 칸 바로 뒤에 둡니다.</div>${widths}`,'C-17')}
   ${card('글자 역할',tbl(['역할','모양','예'],[
     ['화면 제목','<b style="font-size:20px">진한 색 · 굵게 · 20px</b>','새로운 건물 등록'],
@@ -3871,7 +3870,7 @@ function TMPUX(){
   ${card('저장과 알림',`<div class="fr err"><label class="fk">건물별칭 <b style="color:var(--danger)">*</b></label><input type="text" class="wm" value=""></div><div class="ferr">건물별칭을 입력하세요</div>
     ${ul(['<b>오류:</b> 문제 칸마다 빨간 테두리 + 바로 아래 한 줄, 화면은 첫 오류 칸으로 이동. 무엇을 하면 되는지 말한다 (C-14 · C-19)','<b>성공:</b> 「저장했습니다」 짧은 알림이 잠깐 뜬다 (C-10)','<b>기다릴 때:</b> 로딩 표시 (C-11)',
       '<b>되돌리기 어려운 동작:</b> 실행 전 확인 창 (C-09)','<b>저장하지 않고 떠날 때:</b> 「정말 떠나시겠습니까? 이대로 나가시면 저장되지 않습니다.」 (C-06)','<b>조회 결과</b>(중복 조회): 칸 아래에 뜨고 3초 뒤 사라진다 (B-05)'])}`,'C-06 · C-09 · C-10 · C-11 · C-14')}
-  ${card('카드 배치',ul(['카드는 본문 오른쪽 끝까지, 카드 사이 16px (C-02)','상세 화면은 넓을 때 두 열. 건물 상세 요약: 기본 정보(한 줄) → 건물 제원 | 임대인 정보 → 납부 계좌 | 세금계산서 정보 → 채권 정보 | 청구 정보 → 건물관리자 | 공용시설 → 위탁운영계약 → 운영 상태 (B-25)','목록 맨 위 줄의 검색창 · 드롭다운 · 버튼 높이를 맞춘다 (C-45)']),'C-02 · B-25')}`;
+  ${card('카드 배치',ul(['카드는 본문 오른쪽 끝까지, 카드 사이 16px (C-02)','상세 화면은 넓을 때 두 열. 건물 상세 요약: 기본 정보(한 줄) → 건물 제원 | 임대인 정보 → 납부 계좌 | 청구 정보 → 세금계산서 정보 | 채권 정보 → 건물관리자 | 공용시설 → 위탁운영계약 → 운영 상태 (B-25)','목록 맨 위 줄의 검색창 · 드롭다운 · 버튼 높이를 맞춘다 (C-45)']),'C-02 · B-25')}`;
 }
 function TMPSTMT(){
   const cs=CTRS.filter(c=>c.st==='진행중').sort((a,c)=>a.b<c.b?-1:a.b>c.b?1:a.no<c.no?-1:1);
