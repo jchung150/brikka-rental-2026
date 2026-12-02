@@ -1601,6 +1601,8 @@ const BTIP={
   tax1:'세금계산서에 찍힐 공급자 정보입니다. 임대인이 한 명이면 자동으로 채워집니다.',
   taxN:'임대인이 여러 명이면 함께 쓰는 공동사업자 등록증의 정보를 넣으세요.',
   sub:'숫자 4자리. 지점 번호로 발행할 때만 넣습니다.',
+  bmax:'등기부등본에 적힌 근저당 금액입니다.',
+  bnow:'지금 남아 있는 대출 금액입니다. 모르면 비워 두세요.',
   bond:'등기부등본에 근저당이 있으면 그대로 옮겨 적으세요. 없으면 비워 두세요.',
   bill:'바꾸면 이 건물의 모든 계약에 적용되고, 이미 발행한 청구서의 날짜는 바뀌지 않습니다.',
   mgr:'이 건물을 맡을 직원을 고르세요. 목록에 없으면 슈퍼관리자가 사용자 관리에서 먼저 등록합니다.',
@@ -1689,6 +1691,12 @@ function nbErrs(){const e={};
   if(!nb.name.trim()) e.name='건물명을 입력하세요';
   if(!nb.alias.trim()) e.alias='건물별칭을 입력하세요'; else if(BUILDINGS.some(b=>b.alias===nb.alias.trim())) e.alias='이미 쓰는 별칭입니다. 다른 별칭을 넣으세요';
   if(!nb.kind) e.kind='건물유형을 고르세요'; if(!nb.addr.trim()) e.addr='주소 찾기로 건물주소를 넣으세요';
+  /* 건물 제원은 모두 필수 — 없으면 0을 넣는다 */
+  const aN=v=>parseFloat(String(v||'').replace(/,/g,''));
+  if(!(aN(nb.gross)>0)) e.gross='연면적을 입력하세요'; if(!(aN(nb.area)>0)) e.area='임대면적을 입력하세요';
+  else if(aN(nb.gross)>0&&aN(nb.area)>aN(nb.gross)) e.area='임대면적은 연면적보다 클 수 없습니다';
+  if(nb.dong.some(g=>!(numOf(g.up)>0)||String(g.down).trim()==='')) e.floors='지상 · 지하 층수를 넣으세요. 지하가 없으면 0';
+  if(['pkUp','pkDown','pkMech'].some(k=>String(nb[k]).trim()==='')) e.park='주차면수 세 칸을 모두 넣으세요. 없으면 0';
   if(!nb.bd) e.bill='청구일의 날짜를 고르세요'; if(!nb.dd) e.due='납부마감일의 날짜를 고르세요';
   if(nb.bd&&nb.dd&&dnum(dayRule(nbDue(),'2026-08'))<=dnum(dayRule(nbBill(),'2026-08'))) e.due='납부마감일은 청구일보다 뒤여야 합니다';
   nb.owners.forEach((o,i)=>{
@@ -1708,7 +1716,7 @@ function nbErrs(){const e={};
   if(nb.bt.trim()&&!telOk(nb.bt)) e.bt=ERR_TEL;
   return e;}
 const nbMissing=()=>Object.values(nbErrs());
-const ERRLB={name:'건물명',alias:'건물별칭',kind:'건물유형',addr:'건물주소',bill:'청구일',due:'납부마감일',share:'보유지분',rent:'임대료 납부 계좌',fee:'관리비 납부 계좌',mg:'위탁운영계약',sub:'종사업장번호',txb:'세금계산서 사업자등록번호',txm:'세금계산서 담당 이메일',bt:'채권 연락처'};
+const ERRLB={gross:'연면적',area:'임대면적',floors:'층수',park:'주차면수',name:'건물명',alias:'건물별칭',kind:'건물유형',addr:'건물주소',bill:'청구일',due:'납부마감일',share:'보유지분',rent:'임대료 납부 계좌',fee:'관리비 납부 계좌',mg:'위탁운영계약',sub:'종사업장번호',txb:'세금계산서 사업자등록번호',txm:'세금계산서 담당 이메일',bt:'채권 연락처'};
 function nbSave(){
   nb.tried=true; const e=nbErrs();
   if(Object.keys(e).length){render(true);
@@ -1760,13 +1768,13 @@ function PRO2(){
       ${R('사용승인일',D('approved'))}
 `);
   const spec=card('건물 제원',
-      R('연면적',A('gross'))+R('임대면적',A('area'))
+      R('연면적',A('gross'),1,'gross')+R('임대면적',A('area'),1,'area')
       +nb.dong.map((g,i)=>R(i?'':'층수',`<input type="text" value="${g.n}" placeholder="동 이름" onchange="nbRow('dong',${i},'n',this.value)" style="max-width:120px">
           <span class="c2">지상</span><input type="text" inputmode="numeric" value="${g.up}" onchange="nbRow('dong',${i},'up',this.value)" style="max-width:64px;text-align:right">
           <span class="c2">지하</span><input type="text" inputmode="numeric" value="${g.down}" onchange="nbRow('dong',${i},'down',this.value)" style="max-width:64px;text-align:right">
-          ${i?`<button class="btn sm" onclick="nb.dong.splice(${i},1);render(true)">삭제</button>`:''}`,0,'',i?'':BTIP.floors)).join('')
+          ${i?`<button class="btn sm" onclick="nb.dong.splice(${i},1);render(true)">삭제</button>`:''}`,i?0:1,i===nb.dong.length-1?'floors':'',i?'':BTIP.floors)).join('')
       +R('',`<button class="btn sm" onclick="nb.dong.push({n:'',up:'',down:''});render(true)">+ 동 추가</button>`)
-      +R('주차면수',`${pk('pkUp','지상 자주식')}${pk('pkDown','지하 자주식')}${pk('pkMech','기계식')}<span class="c2" style="margin-left:6px">= 합계 <b style="color:var(--ink)">${nbPark().toLocaleString('ko-KR')}면</b></span>`)
+      +R('주차면수',`${pk('pkUp','지상 자주식')}${pk('pkDown','지하 자주식')}${pk('pkMech','기계식')}<span class="c2" style="margin-left:6px">= 합계 <b style="color:var(--ink)">${nbPark().toLocaleString('ko-KR')}면</b></span>`,1,'park')
       +R('냉난방방식',`<div style="display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center">${BHVAC.map(v=>`<label class="ck"><input type="checkbox" ${nb.hvac.includes(v)?'checked':''}
           onchange="nb.hvac=this.checked?[...nb.hvac,'${v}']:nb.hvac.filter(x=>x!=='${v}');render(true)">${v}</label>`).join('')}</div>`,0,'',BTIP.hvac));
   const owner=card('임대인 정보',
@@ -1782,11 +1790,14 @@ function PRO2(){
         +R('보유지분',`<input type="text" class="ws" inputmode="decimal" value="${o.share}" onchange="nbRow('owners',${i},'share',this.value)" style="text-align:right"><span class="c2">%</span>`,1,'os'+i),
         i?`<div style="display:flex;justify-content:flex-end;margin:-2px 0 6px"><button class="btn sm" onclick="nb.owners.splice(${i},1);render(true)">삭제</button></div>`:'')).join('')
       +(E.share?`<div class="ferr" style="margin:-4px 0 10px">${E.share}</div>`:'')
-      +R('임대료 납부 계좌',`${bankSel(nb.rb,"nbSet('rb',$v)",'ws')}${T('ra','계좌번호','wm')}${T('rn','예금주','ws')}`,1,'rent')
-      +R('관리비 납부 계좌',`<label class="ck"><input type="checkbox" ${nb.same?'checked':''} onchange="nbSet('same',this.checked)">임대료 납부 계좌와 같음</label>`,1,'fee')
-      +(nb.same?'':R('',`${bankSel(nb.fb,"nbSet('fb',$v)",'ws')}${T('fa','계좌번호','wm')}${T('fn','예금주','ws')}`)),
+,
       BTIP.owner,
       `<button class="btn sm" onclick="nb.owners.push({biz:'',found:null,n:'',kind:'',email:'',tel:'',share:''});render(true)">+ 임대인 추가</button>`);
+  /* 납부 계좌 — 임대인이 아니라 건물에 붙는다. 임차인이 임대료 · 관리비를 넣는 계좌 */
+  const acctc=card('납부 계좌',
+      R('임대료 납부 계좌',`${bankSel(nb.rb,"nbSet('rb',$v)",'ws')}${T('ra','계좌번호','wm')}${T('rn','예금주','ws')}`,1,'rent')
+      +R('관리비 납부 계좌',`<label class="ck"><input type="checkbox" ${nb.same?'checked':''} onchange="nbSet('same',this.checked)">임대료 납부 계좌와 같음</label>`,1,'fee')
+      +(nb.same?'':R('',`${bankSel(nb.fb,"nbSet('fb',$v)",'ws')}${T('fa','계좌번호','wm')}${T('fn','예금주','ws')}`)));
   /* 세금계산서 정보(B-35) — 임대인 정보와 따로. 비워 두고 나중에 채울 수 있다 */
   const taxc=card('세금계산서 정보',
       TXF.map(([f,l,ph,w])=>R(l,`<input type="text" class="${w?(w<=160?'ws':'wm'):'wl'}" value="${nbTx(f)||''}" placeholder="${ph||''}" onchange="nbTxSet('${f}',${f==='biz'?'fmtBiz(this.value)':'this.value'})">`,0,{sub:'sub',biz:'txb',mail:'txm'}[f]||'',f==='sub'?BTIP.sub:'')).join(''),
@@ -1794,7 +1805,7 @@ function PRO2(){
       nb.owners.map((o,i)=>`<button class="btn sm" ${o.biz.trim()?'':'disabled title="임대인의 사업자등록번호를 먼저 넣으세요"'} onclick="nbTxFrom(${i})">임대인 ${i+1}${josaGwa(i+1)} 같음</button>`).join(' '));
   const bond=card('채권 정보',
       R('은행',bankSel(nb.bb,"nbSet('bb',$v)"))+R('지점',T('bbr','예: 서교동지점','wm'))+R('연락처',T('bt','02-0000-0000','wm',"nbSet('bt',fmtTel(this.value))"),0,'bt')
-      +R('채권최고금액',N('bmax'))+R('실제채권금액',N('bnow')), BTIP.bond);
+      +R('채권최고금액',N('bmax'),0,'',BTIP.bmax)+R('실제채권금액',N('bnow'),0,'',BTIP.bnow), BTIP.bond);
   /* 건물 상세(PRO-3)와 같은 카드 — 청구 정보 · 건물관리자 · 위탁운영계약 */
   const rules=card('청구 정보',`
       ${R('청구일',`<select class="ws" onchange="nbSet('bm',this.value)">${['전월','당월'].map(o=>`<option ${nb.bm===o?'selected':''}>${o}</option>`).join('')}</select>
@@ -1812,7 +1823,7 @@ function PRO2(){
   <div class="c2" style="margin:-6px 0 14px;font-size:13px"><b style="color:var(--danger)">*</b> 표시는 필수입니다. 나머지는 나중에 건물 상세에서 채울 수 있습니다.</div>
   ${errs.length?`<div class="fnd wa3" style="margin-bottom:14px"><span class="h">저장할 수 없습니다</span>아래 칸을 채우거나 고쳐 주세요: <b>${[...new Set(errs.map(k=>ERRLB[k]||({ob:'사업자등록번호',on:'이름 · 상호',ok:'사업자구분',oe:'이메일',ot:'연락처',os:'보유지분'})[k.slice(0,2)]))].join(' · ')}</b></div>`:''}
   ${basic}
-  ${spec}${owner}${taxc}${bond}${rules}${mgrc}${mgmt}
+  ${spec}${owner}${acctc}${taxc}${bond}${rules}${mgrc}${mgmt}
   <div class="actbar">
     <button class="btn" onclick="nb=null;go('pro-1')">돌아가기</button>
     <button class="btn pri" onclick="nbSave()">저장</button></div>
@@ -2116,7 +2127,7 @@ function bInfoCards(b){
       <dd>${[m.tel,m.mail].filter(Boolean).join(' · ')||'—'}</dd>`;}).join('')}</dl>`
       :'<div class="c2" style="margin:0;padding:6px 0">지정된 건물관리자가 없습니다. 슈퍼관리자만 이 건물을 봅니다.</div>',edit('mgr'));
   const rule=card('청구 정보',`<dl class="dl"><dt>청구일</dt><dd>${b.billDay}</dd><dt>납부마감일</dt><dd>${b.dueDay}</dd></dl>`,edit('rule'));
-  return `<div class="two">${rule}${mgr}</div>`;
+  return {rule,mgr};
 }
 /* 공용시설 · 위탁운영계약(한 줄) · 운영 상태(맨 아래 한 줄 전체) — B-25 */
 function bOpsCards(b){
@@ -2142,7 +2153,7 @@ function bOpsCards(b){
         :'계약이 모두 끝난 건물만 멈출 수 있습니다. 멈추면 새 청구 · 계약 · 정산은 막히고, 수납 · 미납 · 환불 · 월 마감은 계속됩니다.',stopBtn)
       +row('건물 삭제','유닛과 계약이 하나도 없을 때만 삭제할 수 있습니다. 삭제하면 되돌릴 수 없습니다.',
         `<button class="btn danger" ${canDel?'':'disabled title="유닛이나 계약이 있는 건물은 삭제할 수 없습니다"'} onclick="spOpen('${b.id}','del')">건물 삭제</button>`))}</div>`;
-  return `<div class="two">${fac}${mgmt}</div>${opc}`;
+  return {fac,mgmt,opc};
 }
 /* ═══ 건물 정보 수정 — 요약 탭 카드마다 ⋮ › 수정 → 오른쪽 패널. 카드 단위로 고친다 → PRO-3 · 3.8 ═══ */
 let be=null;
@@ -2153,7 +2164,7 @@ function beOpen(id,card){const b=BUILDINGS.find(x=>x.id===id);
   const f=card==='basic'?{name:b.name,alias:b.alias,kind:b.kind,addr:b.addr,addr2:b.addr2||'',built:b.built,approved:b.approved}
     :card==='spec'?{gross:String(b.gross||''),area:String(b.area||''),dong:(b.dong||[{n:'',up:b.up,down:b.down}]).map(g=>({n:g.n,up:String(g.up),down:String(g.down)})),
         up:String(b.pk.up),down:String(b.pk.down),mech:String(b.pk.mech),hvac:b.hvac.map(v=>BHVAC.includes(v)?v:'기타').filter((v,i,a)=>a.indexOf(v)===i)}
-    :card==='owner'?{owners:b.owners.map(o=>({...o,share:String(o.share),saved:true})),rb:ra.bk,ra:ra.no,an:b.acctName,same:b.feeAcct===b.acct&&b.feeAcctName===b.acctName,fb:fa.bk,fa:fa.no,fn:b.feeAcctName}
+    :card==='owner'||card==='acct'?{owners:b.owners.map(o=>({...o,share:String(o.share),saved:true})),rb:ra.bk,ra:ra.no,an:b.acctName,same:b.feeAcct===b.acct&&b.feeAcctName===b.acctName,fb:fa.bk,fa:fa.no,fn:b.feeAcctName}
     :card==='bond'?{bb:bb.bk,bbr:bb.no,bt:b.bondTel||'',max:String(b.bondMax||''),now:String(b.bondNow||'')}
     :card==='tax'?(txAny(BTAX[b.id])?{...BTAX[b.id]}:{...txDef(b.owners.map(o=>({...o,kind:''})),b.addr),dflt:b.owners.length===1})
     :card==='fac'?{list:[]}
@@ -2162,14 +2173,18 @@ function beOpen(id,card){const b=BUILDINGS.find(x=>x.id===id);
 function beMissing(){const b=BUILDINGS.find(x=>x.id===be.id), f=be.f, m=[];
   if(be.card==='basic'){if(!f.name.trim()) m.push('건물명'); if(!f.alias.trim()) m.push('건물별칭');
     else if(BUILDINGS.some(x=>x.id!==b.id&&x.alias===f.alias.trim())) m.push('건물별칭(이미 쓰는 별칭)'); if(!f.addr.trim()) m.push('건물주소');}
+  if(be.card==='spec'){const aN=v=>parseFloat(String(v||'').replace(/,/g,''));
+    if(!(aN(f.gross)>0)) m.push('연면적'); if(!(aN(f.area)>0)) m.push('임대면적'); else if(aN(f.area)>aN(f.gross)) m.push('임대면적(연면적보다 클 수 없음)');
+    if(f.dong.some(g=>!(numOf(g.up)>0)||String(g.down).trim()==='')) m.push('층수(지하가 없으면 0)');
+    if(['up','down','mech'].some(k=>String(f[k]).trim()==='')) m.push('주차면수(없으면 0)');}
+  if(be.card==='acct'){if(!f.rb.trim()||!f.ra.trim()||!f.an.trim()) m.push('임대료 납부 계좌'); if(!f.same&&(!f.fb.trim()||!f.fa.trim()||!f.fn.trim())) m.push('관리비 납부 계좌');}
   if(be.card==='owner'){if(f.owners.some(o=>!o.n.trim()||!o.biz.trim())) m.push('임대인(사업자등록번호 · 이름 · 상호)');
     if(f.owners.some(o=>!o.saved&&(!o.kind||!(o.email||'').trim()||!(o.tel||'').trim()))) m.push('임대인(사업자구분 · 이메일 · 연락처)');
     if(f.owners.some(o=>!o.saved&&o.biz.trim()&&!bizOk(o.biz))) m.push(ERR_BIZ);
     if(f.owners.some(o=>!o.saved&&(o.email||'').trim()&&!mailOk(o.email))) m.push(ERR_MAIL);
     if(f.owners.some(o=>!o.saved&&(o.tel||'').trim()&&!telOk(o.tel))) m.push(ERR_TEL);
     if(f.ra.trim()&&!acctOk(f.ra)||!f.same&&f.fa.trim()&&!acctOk(f.fa)) m.push('계좌번호는 숫자와 하이픈(-)만 넣으세요');
-    const sh=f.owners.reduce((a,o)=>a+(parseFloat(o.share)||0),0); if(sh!==100) m.push(`보유지분(합쳐 100%, 지금 ${sh}%)`);
-    if(!f.rb.trim()||!f.ra.trim()||!f.an.trim()) m.push('임대료 납부 계좌'); if(!f.same&&(!f.fb.trim()||!f.fa.trim()||!f.fn.trim())) m.push('관리비 납부 계좌');}
+    const sh=f.owners.reduce((a,o)=>a+(parseFloat(o.share)||0),0); if(sh!==100) m.push(`보유지분(합쳐 100%, 지금 ${sh}%)`);}
   if(be.card==='fac'&&!f.list.length) m.push('공용시설 이름');
   if(be.card==='mgmt'&&(!f.ms||!f.me)) m.push('계약기간');
   if(be.card==='tax'&&txSubBad(f.sub)) m.push('종사업장번호(숫자 4자리)');
@@ -2184,8 +2199,8 @@ function beSave(){be.tried=true; if(beMissing().length){render(true);return;}
     Object.assign(b,{gross:areaOf(f.gross),area:areaOf(f.area),dong:dong.length>1||dong[0].n?dong:undefined,up:Math.max(...dong.map(g=>g.up)),down:Math.max(...dong.map(g=>g.down)),
       pk:{up:numOf(f.up),down:numOf(f.down),mech:numOf(f.mech)},hvac:[...f.hvac]});
     b.park=b.pk.up+b.pk.down+b.pk.mech;}
-  if(be.card==='owner'){b.owners=f.owners.map(o=>({n:o.n.trim(),biz:o.biz.trim(),share:parseFloat(o.share)||0,kind:o.kind,email:(o.email||'').trim(),tel:(o.tel||'').trim()}));b.owner=b.owners[0].n;b.ownerBiz=b.owners[0].biz;
-    b.acct=`${f.rb.trim()} ${f.ra.trim()}`;b.acctName=f.an.trim();b.feeAcct=f.same?b.acct:`${f.fb.trim()} ${f.fa.trim()}`;b.feeAcctName=f.same?b.acctName:f.fn.trim();}
+  if(be.card==='owner'){b.owners=f.owners.map(o=>({n:o.n.trim(),biz:o.biz.trim(),share:parseFloat(o.share)||0,kind:o.kind,email:(o.email||'').trim(),tel:(o.tel||'').trim()}));b.owner=b.owners[0].n;b.ownerBiz=b.owners[0].biz;}
+  if(be.card==='acct'){b.acct=`${f.rb.trim()} ${f.ra.trim()}`;b.acctName=f.an.trim();b.feeAcct=f.same?b.acct:`${f.fb.trim()} ${f.fa.trim()}`;b.feeAcctName=f.same?b.acctName:f.fn.trim();}
   if(be.card==='bond') Object.assign(b,{bondBank:[f.bb.trim(),f.bbr.trim()].filter(Boolean).join(' '),bondTel:f.bt.trim(),bondMax:numOf(f.max),bondNow:numOf(f.now)});
   if(be.card==='tax'){const t=txTrim(f); if(txAny(t)) BTAX[b.id]=t; else delete BTAX[b.id]; blog(b.id,'세금계산서 정보',txAny(t)?`${t.n||'—'} · ${t.biz||'—'}`:'비움');}
   if(be.card==='fac') f.list.forEach(n=>{if(!b.fac.includes(n)) b.fac.push(n);});
@@ -2200,25 +2215,25 @@ function beHTML(){
   const D=k=>`<input type="date" value="${f[k]||''}" oninput="be.f.${k}=this.value">`;
   const U=t=>`<span class="c2">${t}</span>`;
   const sm=k=>`<input type="text" inputmode="numeric" value="${f[k]}" oninput="be.f.${k}=this.value" style="max-width:64px;text-align:right">`;
-  const TITLE={basic:'기본 정보',spec:'건물 제원',owner:'임대인 정보',tax:'세금계산서 정보',bond:'채권 정보',fac:'공용시설 추가',mgmt:'위탁운영계약'}[be.card];
+  const TITLE={basic:'기본 정보',spec:'건물 제원',owner:'임대인 정보',acct:'납부 계좌',tax:'세금계산서 정보',bond:'채권 정보',fac:'공용시설 추가',mgmt:'위탁운영계약'}[be.card];
   const TTIP={owner:BTIP.owner,tax:b.owners.length===1?BTIP.tax1:BTIP.taxN,bond:BTIP.bond,mgmt:BTIP.mg}[be.card]||'';
   let body='';
   if(be.card==='basic') body=R('건물명',T('name'),1)+R('건물별칭',T('alias','','wm'),1,BTIP.alias)
     +R('건물유형',`<select class="wm" onchange="be.f.kind=this.value"><option value="">건물유형을 고르세요</option>${BKIND.map(v=>`<option ${f.kind===v?'selected':''}>${v}</option>`).join('')}</select>`,1)
     +R('건물주소',T('addr')+`<button class="btn sm" onclick="be.f.addr='서울특별시 중구 세종대로 110';render(true);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`,1)
     +R('상세주소',T('addr2','예: 3층'))+R('건축일',D('built'))+R('사용승인일',D('approved'));
-  if(be.card==='spec') body=R('연면적',`<input type="text" class="ws" value="${f.gross}" oninput="be.f.gross=this.value" style="text-align:right">`+U('㎡'))
-    +R('임대면적',`<input type="text" class="ws" value="${f.area}" oninput="be.f.area=this.value" style="text-align:right">`+U('㎡'))
+  if(be.card==='spec') body=R('연면적',`<input type="text" class="ws" value="${f.gross}" oninput="be.f.gross=this.value" style="text-align:right">`+U('㎡'),1)
+    +R('임대면적',`<input type="text" class="ws" value="${f.area}" oninput="be.f.area=this.value" style="text-align:right">`+U('㎡'),1)
     +f.dong.map((g,i)=>R(i?'':'층수',`<input type="text" value="${g.n}" placeholder="동 이름" oninput="be.f.dong[${i}].n=this.value" style="max-width:90px">
         ${U('지상')}<input type="text" value="${g.up}" oninput="be.f.dong[${i}].up=this.value" style="max-width:56px;text-align:right">
         ${U('지하')}<input type="text" value="${g.down}" oninput="be.f.dong[${i}].down=this.value" style="max-width:56px;text-align:right">
-        ${i?`<button class="btn sm" onclick="be.f.dong.splice(${i},1);render(true)">삭제</button>`:''}`,0,i?'':BTIP.floors)).join('')
+        ${i?`<button class="btn sm" onclick="be.f.dong.splice(${i},1);render(true)">삭제</button>`:''}`,i?0:1,i?'':BTIP.floors)).join('')
     +R('',`<button class="btn sm" onclick="be.f.dong.push({n:'',up:'',down:''});render(true)">+ 동 추가</button>`)
     +R('주차면수',`<div style="display:flex;flex-direction:column;gap:6px">
         <div style="display:flex;gap:6px;align-items:center">${U('지상 자주식')}${sm('up')}${U('면')}</div>
         <div style="display:flex;gap:6px;align-items:center">${U('지하 자주식')}${sm('down')}${U('면')}</div>
         <div style="display:flex;gap:6px;align-items:center">${U('기계식')}${sm('mech')}${U('면')}</div>
-        <div>${U(`= 합계 <b style="color:var(--ink)">${(numOf(f.up)+numOf(f.down)+numOf(f.mech)).toLocaleString('ko-KR')}면</b>`)}</div></div>`)
+        <div>${U(`= 합계 <b style="color:var(--ink)">${(numOf(f.up)+numOf(f.down)+numOf(f.mech)).toLocaleString('ko-KR')}면</b>`)}</div></div>`,1)
     +R('냉난방방식',`<div style="display:flex;flex-wrap:wrap;gap:6px 12px">${BHVAC.map(v=>`<label class="ck"><input type="checkbox" ${f.hvac.includes(v)?'checked':''}
         onchange="be.f.hvac=this.checked?[...be.f.hvac,'${v}']:be.f.hvac.filter(x=>x!=='${v}')">${v}</label>`).join('')}</div>`,0,BTIP.hvac);
   /* 임대인 — 이미 있는 임대인은 이름 · 번호를 여기서 고치지 않는다(임대인 상세에서). 지분만 고친다. 새로 추가하는 임대인은 등록 화면과 같은 칸 */
@@ -2231,13 +2246,13 @@ function beHTML(){
         +R('이메일',`<input type="email" class="wl" value="${o.email||''}" oninput="be.f.owners[${i}].email=this.value">`,1)
         +R('연락처',`<input type="text" class="wm" value="${o.tel||''}" placeholder="010-0000-0000" oninput="be.f.owners[${i}].tel=this.value">`,1)}
       ${R('보유지분',`<input type="text" class="ws" value="${o.share}" oninput="be.f.owners[${i}].share=this.value" style="text-align:right">${U('%')}`,1)}</div>`).join('')
-    +`<button class="btn sm" style="margin-bottom:14px" onclick="be.f.owners.push({n:'',biz:'',kind:'',email:'',tel:'',share:''});render(true)">+ 임대인 추가</button>`
-    +R('임대료 납부 계좌',bankSel(f.rb,"be.f.rb=$v;render(true)",'ws'),1)+R('',T('ra','계좌번호','wm'))+R('',T('an','예금주','ws'))
+    +`<button class="btn sm" style="margin-bottom:14px" onclick="be.f.owners.push({n:'',biz:'',kind:'',email:'',tel:'',share:''});render(true)">+ 임대인 추가</button>`;
+  if(be.card==='acct') body=R('임대료 납부 계좌',bankSel(f.rb,"be.f.rb=$v;render(true)",'ws'),1)+R('',T('ra','계좌번호','wm'))+R('',T('an','예금주','ws'))
     +R('관리비 납부 계좌',`<label class="ck"><input type="checkbox" ${f.same?'checked':''} onchange="be.f.same=this.checked;render(true)">임대료 납부 계좌와 같음</label>`,1)
     +(f.same?'':R('',bankSel(f.fb,"be.f.fb=$v;render(true)",'ws'))+R('',T('fa','계좌번호','wm'))+R('',T('fn','예금주','ws')));
   if(be.card==='bond') body=R('은행',bankSel(f.bb,"be.f.bb=$v;render(true)"))+R('지점',T('bbr','예: 서교동지점','wm'))+R('연락처',T('bt','','wm'))
-    +R('채권최고금액',`<input type="text" class="ws" value="${f.max}" oninput="be.f.max=this.value" style="text-align:right">`+U('원'))
-    +R('실제채권금액',`<input type="text" class="ws" value="${f.now}" oninput="be.f.now=this.value" style="text-align:right">`+U('원'));
+    +R('채권최고금액',`<input type="text" class="ws" value="${f.max}" oninput="be.f.max=this.value" style="text-align:right">`+U('원'),0,BTIP.bmax)
+    +R('실제채권금액',`<input type="text" class="ws" value="${f.now}" oninput="be.f.now=this.value" style="text-align:right">`+U('원'),0,BTIP.bnow);
   if(be.card==='tax') body=R('',b.owners.map((o,i)=>`<button class="btn sm" onclick="Object.assign(be.f,txDef([BUILDINGS.find(x=>x.id===be.id).owners[${i}]],BUILDINGS.find(x=>x.id===be.id).addr));render(true)">임대인 ${i+1}${josaGwa(i+1)} 같음</button>`).join(' '))+TXF.map(([k,l,ph,w])=>R(l,T(k,ph,w?(w<=160?'ws':'wm'):'wl'),0,k==='sub'?BTIP.sub:'')).join('');
   if(be.card==='fac') body=R('공용시설',tagIn(f.list,20,"if(!be.f.list.includes($v)&&!BUILDINGS.find(x=>x.id===be.id).fac.includes($v)){be.f.list.push($v);render(true);setTimeout(()=>{const e=document.querySelector('.pn .tagin input');if(e)e.focus();},0)}","be.f.list.splice($i,1);render(true)",'이름을 넣고 Enter'));
   if(be.card==='mgmt') body=R('계약기간',D('ms')+'<span class="c2">~</span>'+D('me'),1);
@@ -2292,16 +2307,19 @@ function t요약(b){
         <dt>사업자등록번호</dt><dd>${o.biz}</dd>
         <dt>이메일</dt><dd>${I.mail||'—'}</dd>
         <dt>연락처</dt><dd>${I.tel||'—'}</dd></dl>`;}).join('')}
-      <dl class="dl" style="border-top:1px solid var(--line)">
-      <dt>임대료 납부 계좌</dt><dd>${acctTx(b.acct,b.acctName)}</dd>
-      <dt>관리비 납부 계좌</dt><dd>${acctTx(b.feeAcct,b.feeAcctName)}</dd>
-    </dl></div></div>
+</div></div>
   </div>
   <div class="two">
+    <div class="card"><div class="ct">납부 계좌
+      <span class="ca">${moreCell([{t:'수정',go:`beOpen('${b.id}','acct')`}])}</span></div><div class="cc"><dl class="dl">
+      <dt>임대료 납부 계좌</dt><dd>${acctTx(b.acct,b.acctName)}</dd>
+      <dt>관리비 납부 계좌</dt><dd>${acctTx(b.feeAcct,b.feeAcctName)}</dd></dl></div></div>
     <div class="card"><div class="ct">세금계산서 정보
       <span class="ca">${moreCell([{t:'수정',go:`beOpen('${b.id}','tax')`}])}</span></div><div class="cc">
       ${txAny(BTAX[b.id])?`<dl class="dl">${TXF.map(([f,l])=>`<dt>${l}</dt><dd>${BTAX[b.id][f]||'—'}</dd>`).join('')}</dl>`
         :'<div style="padding:12px 0;color:var(--muted)">등록된 세금계산서 정보가 없습니다.</div>'}</div></div>
+  </div>
+  <div class="two">
     <div class="card"><div class="ct">채권 정보
       <span class="ca">${moreCell([{t:'수정',go:`beOpen('${b.id}','bond')`}])}</span></div><div class="cc">
       ${b.bondMax?`<dl class="dl">
@@ -2311,9 +2329,11 @@ function t요약(b){
         <dt>채권최고금액</dt><dd>${won(b.bondMax)}<span class="lock">${eok(b.bondMax)}</span></dd>
         <dt>실제채권금액</dt><dd>${won(b.bondNow)}<span class="lock">${eok(b.bondNow)}</span></dd>
       </dl>`:'<div style="padding:12px 0;color:var(--muted)">등록된 채권 정보가 없습니다.</div>'}</div></div>
+    ${bInfoCards(b).rule}
   </div>
-  ${bInfoCards(b)}
-  ${bOpsCards(b)}
+  <div class="two">${bInfoCards(b).mgr}${bOpsCards(b).fac}</div>
+  ${bOpsCards(b).mgmt}
+  ${bOpsCards(b).opc}
 `;
 }
 
