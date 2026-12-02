@@ -1612,7 +1612,7 @@ const BTIP={
   bond:'등기부등본에 근저당이 있으면 그대로 옮겨 적으세요. 없으면 비워 두세요.',
   bill:'바꾸면 이 건물의 모든 계약에 적용되고, 이미 발행한 청구서의 날짜는 바뀌지 않습니다.',
   mgr:'이 건물을 맡을 직원을 고르세요. 목록에 없으면 슈퍼관리자가 사용자 관리에서 먼저 등록합니다.',
-  mg:'임대인에게 관리를 위탁받은 건물이면 체크하세요.'
+  mg:'임대인에게 관리를 위탁받은 건물이면 체크하고, 이 건물을 맡을 직원을 고르세요. 체크하지 않으면 슈퍼관리자만 이 건물을 봅니다.'
 };
 const tipI=t=>t?`<i class="tip" data-tip="${t}">i</i>`:'';
 /* 은행 — 표준 은행 목록(금융결제원 은행 코드)에서 고른다. 맨 끝 「기타(직접 입력)」(C-28) */
@@ -1722,6 +1722,7 @@ function nbErrs(){const e={};
   if(!nb.rb.trim()||!nb.ra.trim()||!nb.rn.trim()) e.rent='임대료 납부 계좌의 은행 · 계좌번호 · 예금주를 넣으세요';
   if(!nb.same&&(!nb.fb.trim()||!nb.fa.trim()||!nb.fn.trim())) e.fee='관리비 납부 계좌의 은행 · 계좌번호 · 예금주를 넣으세요';
   if(nb.mg&&(!nb.ms||!nb.me)) e.mg='계약기간을 넣으세요';
+  if(nb.mg&&!nb.mgrs.length) e.mgr='건물관리자를 고르세요';
   if(nb.ra.trim()&&!acctOk(nb.ra)||!nb.same&&nb.fa.trim()&&!acctOk(nb.fa)) e.rent=e.rent||'계좌번호는 숫자와 하이픈(-)만 넣으세요';
   if(txSubBad(nbTx('sub'))) e.sub='종사업장번호는 숫자 4자리입니다';
   if(String(nbTx('biz')||'').trim()&&!bizOk(nbTx('biz'))) e.txb=bizErr(nbTx('biz'));
@@ -1729,7 +1730,7 @@ function nbErrs(){const e={};
   if(nb.bt.trim()&&!telOk(nb.bt)) e.bt=ERR_TEL;
   return e;}
 const nbMissing=()=>Object.values(nbErrs());
-const ERRLB={gross:'연면적',area:'임대면적',floors:'층수',park:'주차면수',name:'건물명',alias:'건물별칭',kind:'건물유형',addr:'건물주소',bill:'청구일',due:'납부마감일',share:'보유지분',rent:'임대료 납부 계좌',fee:'관리비 납부 계좌',mg:'위탁운영계약',sub:'종사업장번호',txb:'세금계산서 사업자등록번호',txm:'세금계산서 담당 이메일',bt:'채권 연락처'};
+const ERRLB={gross:'연면적',area:'임대면적',floors:'층수',park:'주차면수',name:'건물명',alias:'건물별칭',kind:'건물유형',addr:'건물주소',bill:'청구일',due:'납부마감일',share:'보유지분',rent:'임대료 납부 계좌',fee:'관리비 납부 계좌',mg:'계약기간',mgr:'건물관리자',sub:'종사업장번호',txb:'세금계산서 사업자등록번호',txm:'세금계산서 담당 이메일',bt:'채권 연락처'};
 function nbSave(){
   nb.tried=true; const e=nbErrs();
   if(Object.keys(e).length){render(true);
@@ -1742,7 +1743,7 @@ function nbSave(){
   const own=nb.owners.map(o=>({n:o.n.trim(),biz:o.biz.trim(),share:parseFloat(o.share)||0,kind:o.kind,email:o.email.trim(),tel:o.tel.trim()}));
   const acct=`${nb.rb.trim()} ${nb.ra.trim()}`;
   BUILDINGS.push({id,name:nb.name.trim(),alias:nb.alias.trim(),kind:nb.kind,addr:nb.addr.trim(),addr2:nb.addr2.trim(),
-    owner:own[0].n,ownerBiz:own[0].biz,owners:own,built:nb.built||'—',approved:nb.approved||'—',mgrs:[...nb.mgrs],mgr:nb.mgrs[0]||'',
+    owner:own[0].n,ownerBiz:own[0].biz,owners:own,built:nb.built||'—',approved:nb.approved||'—',mgrs:nb.mg?[...nb.mgrs]:[],mgr:nb.mgrs[0]||'',
     area:areaOf(nb.area),gross:areaOf(nb.gross),up:Math.max(...dong.map(g=>g.up)),down:Math.max(...dong.map(g=>g.down)),
     dong:dong.length>1||dong[0].n?dong:undefined,pk:{up:numOf(nb.pkUp),down:numOf(nb.pkDown),mech:numOf(nb.pkMech)},park:nbPark(),
     hvac:[...nb.hvac],unitCnt:0,vacCnt:0,opCnt:0,vac:0,
@@ -1825,18 +1826,18 @@ function PRO2(){
           <select class="ws" onchange="nbSet('bd',this.value)"><option value="">날짜</option>${DAY_OPTS.map(o=>`<option ${nb.bd===o?'selected':''}>${o}</option>`).join('')}</select>`,1,'bill',BTIP.bill)}
       ${R('납부마감일',`<select class="ws" onchange="nbSet('dm',this.value)">${['당월','익월'].map(o=>`<option ${nb.dm===o?'selected':''}>${o}</option>`).join('')}</select>
           <select class="ws" onchange="nbSet('dd',this.value)"><option value="">날짜</option>${[...DAY_OPTS,'말일'].map(o=>`<option ${nb.dd===o?'selected':''}>${o}</option>`).join('')}</select>`,1,'due')}`);
-  const mgrc=card('건물관리자',
-      R('건물관리자',multiSel(BMGRS.map(x=>x.n),nb.mgrs,"nb.mgrs=[...nb.mgrs,$v];render(true)","nb.mgrs.splice($i,1);render(true)",'관리자를 고르세요')),BTIP.mgr);
-  const mgmt=card('위탁운영계약',
-      R('',`<label class="ck"><input type="checkbox" ${nb.mg?'checked':''} onchange="nbSet('mg',this.checked)">위탁운영계약 있음</label>${tipI(BTIP.mg)}`)
-      +(nb.mg?R('계약기간',D('ms')+'<span class="c2">~</span>'+D('me'),1,'mg'):''));
+  /* 위탁운영 — 위탁운영계약이 있어야 건물관리자를 고른다. 체크를 풀면 계약기간 · 건물관리자도 비운다 */
+  const mgmt=card('위탁운영',
+      R('',`<label class="ck"><input type="checkbox" ${nb.mg?'checked':''} onchange="if(!this.checked){nb.mgrs=[];nb.ms='';nb.me='';}nbSet('mg',this.checked)">위탁운영계약 있음</label>`)
+      +(nb.mg?R('계약기간',D('ms')+'<span class="c2">~</span>'+D('me'),1,'mg')
+        +R('건물관리자',multiSel(BMGRS.map(x=>x.n),nb.mgrs,"nb.mgrs=[...nb.mgrs,$v];render(true)","nb.mgrs.splice($i,1);render(true)",'관리자를 고르세요'),1,'mgr',BTIP.mgr):''),BTIP.mg);
   const errs=Object.keys(E);
   return `<div class="nbw">
   <div class="ph"><h1>새로운 건물 등록</h1><span class="sid">PRO-2</span></div>
   <div class="c2" style="margin:-6px 0 14px;font-size:13px"><b style="color:var(--danger)">*</b> 표시는 필수입니다. 나머지는 나중에 건물 상세에서 채울 수 있습니다.</div>
   ${errs.length?`<div class="fnd wa3" style="margin-bottom:14px"><span class="h">저장할 수 없습니다</span>아래 칸을 채우거나 고쳐 주세요: <b>${[...new Set(errs.map(k=>ERRLB[k]||({ob:'사업자등록번호',on:'이름 · 상호',ok:'사업자구분',oe:'이메일',ot:'연락처',os:'보유지분'})[k.slice(0,2)]))].join(' · ')}</b></div>`:''}
   ${basic}
-  ${spec}${owner}${acctc}${rules}${taxc}${bond}${mgrc}${mgmt}
+  ${spec}${owner}${acctc}${rules}${taxc}${bond}${mgmt}
   <div class="actbar">
     <button class="btn" onclick="nb=null;go('pro-1')">취소</button>
     <button class="btn pri" onclick="nbSave()">저장</button></div>
@@ -2144,8 +2145,9 @@ function bOpsCards(b){
   const card=(t,body,act,st)=>`<div class="card" ${st?`style="${st}"`:''}><div class="ct">${t}${act?`<span class="ca">${act}</span>`:''}</div><div class="cc">${body}</div></div>`;
   const fac=card('공용시설',`<div style="padding-top:8px">${b.fac.map(f=>`<span class="tag">${f}<span class="x" style="cursor:pointer" title="삭제" onclick="facDel('${b.id}','${f}')">✕</span></span>`).join('')||'<span style="color:var(--muted)">등록된 공용시설이 없습니다.</span>'}</div>`,
     moreCell([{t:'추가',go:`beOpen('${b.id}','fac')`}]));
-  const mgmt=!b.mgmtEnd?card('위탁운영계약','<div style="padding:6px 0;color:var(--muted)">위탁운영계약이 없습니다. 임대인이 직접 관리합니다.</div>',moreCell([{t:'수정',go:`beOpen('${b.id}','mgmt')`}]))
-    :card('위탁운영계약',`<dl class="dl"><dt>기간</dt><dd>${b.mgmtStart} ~ ${b.mgmtEnd}<span class="lock">${dday(b.mgmtEnd)>=0?`${num(dday(b.mgmtEnd))}일 남음`:'만료됨'}</span></dd>
+  const mgL=b.mgrs.map(n=>{const m=mgrOf(n);return `${m.n}<span class="lock">${[m.tel,m.mail].filter(Boolean).join(' · ')||'연락처 없음'}</span>`;}).join('<br>')||'—';
+  const mgmt=!b.mgmtEnd?card('위탁운영','<div style="padding:6px 0;color:var(--muted)">위탁운영계약이 없습니다. 슈퍼관리자만 이 건물을 봅니다.</div>',moreCell([{t:'수정',go:`beOpen('${b.id}','mgmt')`}]))
+    :card('위탁운영',`<dl class="dl"><dt>건물관리자</dt><dd>${mgL}</dd><dt>계약기간</dt><dd>${b.mgmtStart} ~ ${b.mgmtEnd}<span class="lock">${dday(b.mgmtEnd)>=0?`${num(dday(b.mgmtEnd))}일 남음`:'만료됨'}</span></dd>
         <dt>위탁운영계약서</dt><dd>${b.docs.some(x=>/위탁운영계약서/.test(x.t))?'<span style="color:var(--pri);cursor:pointer">위탁운영계약서_카리나빌딩_2025.pdf</span>':'<span style="color:var(--muted)">자료 탭에 없음</span>'}</dd>
         <dt>임대인</dt><dd>${b.owners[0].n}${b.owners.length>1?` 외 ${b.owners.length-1}`:''}</dd></dl>
       ${d<=90?`<div class="hint" style="color:var(--warn)">만료 90일 이내입니다. 갱신하지 않으면 이 건물의 관리 권한이 소멸합니다.</div>`:''}`,
@@ -2177,7 +2179,7 @@ function beOpen(id,card){const b=BUILDINGS.find(x=>x.id===id);
     :card==='bond'?{bb:bb.bk,bbr:bb.no,bt:b.bondTel||'',max:String(b.bondMax||''),now:String(b.bondNow||'')}
     :card==='tax'?(txAny(BTAX[b.id])?{...BTAX[b.id]}:{...txDef(b.owners.map(o=>({...o,kind:''})),b.addr,b.addr2),dflt:b.owners.length===1})
     :card==='fac'?{list:[]}
-    :{ms:b.mgmtStart||'',me:b.mgmtEnd||'',fee:b.fee==='—'?'':b.fee||''};
+    :{mg:!!b.mgmtEnd,had:!!b.mgmtEnd,ms:b.mgmtStart||'',me:b.mgmtEnd||'',mgrs:[...b.mgrs],fee:b.fee==='—'?'':b.fee||''};
   be={id,card,f,tried:false};DRAWER='bed';render(true);}
 function beMissing(){const b=BUILDINGS.find(x=>x.id===be.id), f=be.f, m=[];
   if(be.card==='basic'){if(!f.name.trim()) m.push('건물명'); if(!f.alias.trim()) m.push('건물별칭');
@@ -2195,7 +2197,8 @@ function beMissing(){const b=BUILDINGS.find(x=>x.id===be.id), f=be.f, m=[];
     if(f.ra.trim()&&!acctOk(f.ra)||!f.same&&f.fa.trim()&&!acctOk(f.fa)) m.push('계좌번호는 숫자와 하이픈(-)만 넣으세요');
     const sh=f.owners.reduce((a,o)=>a+(parseFloat(o.share)||0),0); if(sh!==100) m.push(`보유지분(합쳐 100%, 지금 ${sh}%)`);}
   if(be.card==='fac'&&!f.list.length) m.push('공용시설 이름');
-  if(be.card==='mgmt'&&(!f.ms||!f.me)) m.push('계약기간');
+  if(be.card==='mgmt'&&f.mg&&(!f.ms||!f.me)) m.push('계약기간');
+  if(be.card==='mgmt'&&f.mg&&!f.mgrs.length) m.push('건물관리자');
   if(be.card==='tax'&&txSubBad(f.sub)) m.push('종사업장번호(숫자 4자리)');
   if(be.card==='tax'&&(f.biz||'').trim()&&!bizOk(f.biz)) m.push(ERR_BIZ);
   if(be.card==='tax'&&(f.mail||'').trim()&&!mailOk(f.mail)) m.push(ERR_MAIL);
@@ -2213,7 +2216,8 @@ function beSave(){be.tried=true; if(beMissing().length){render(true);return;}
   if(be.card==='bond') Object.assign(b,{bondBank:[f.bb.trim(),f.bbr.trim()].filter(Boolean).join(' '),bondTel:f.bt.trim(),bondMax:numOf(f.max),bondNow:numOf(f.now)});
   if(be.card==='tax'){const t=txTrim(f); if(txAny(t)) BTAX[b.id]=t; else delete BTAX[b.id]; blog(b.id,'세금계산서 정보',txAny(t)?`${t.n||'—'} · ${t.biz||'—'}`:'비움');}
   if(be.card==='fac') f.list.forEach(n=>{if(!b.fac.includes(n)) b.fac.push(n);});
-  if(be.card==='mgmt'){Object.assign(b,{mgmtStart:f.ms,mgmtEnd:f.me}); blog(b.id,'위탁운영계약',`${f.ms} ~ ${f.me}`);}
+  if(be.card==='mgmt'){if(f.mg){Object.assign(b,{mgmtStart:f.ms,mgmtEnd:f.me,mgrs:BMGRS.map(x=>x.n).filter(n=>f.mgrs.includes(n))}); blog(b.id,'위탁운영',`${f.ms} ~ ${f.me} · ${b.mgrs.join(' · ')}`);}
+    else{Object.assign(b,{mgmtStart:'',mgmtEnd:'',mgrs:[]}); blog(b.id,'위탁운영','위탁운영계약 없음 · 건물관리자 지정 풀림');}}
   DRAWER=null;be=null;render(true);say('저장했습니다');}
 /* 건물 수정 패널 — 등록 화면과 같은 칸 · 같은 문구 · 같은 규칙(B-31 · C-32) */
 function beHTML(){
@@ -2224,7 +2228,7 @@ function beHTML(){
   const D=k=>`<input type="date" value="${f[k]||''}" oninput="be.f.${k}=this.value">`;
   const U=t=>`<span class="c2">${t}</span>`;
   const sm=k=>`<input type="text" inputmode="numeric" value="${f[k]}" oninput="be.f.${k}=this.value" style="max-width:64px;text-align:right">`;
-  const TITLE={basic:'기본 정보',spec:'건물 제원',owner:'임대인 정보',acct:'납부 계좌',tax:'세금계산서 정보',bond:'채권 정보',fac:'공용시설 추가',mgmt:'위탁운영계약'}[be.card];
+  const TITLE={basic:'기본 정보',spec:'건물 제원',owner:'임대인 정보',acct:'납부 계좌',tax:'세금계산서 정보',bond:'채권 정보',fac:'공용시설 추가',mgmt:'위탁운영'}[be.card];
   const TTIP={owner:BTIP.owner,tax:b.owners.length===1?BTIP.tax1:BTIP.taxN,bond:BTIP.bond,mgmt:BTIP.mg}[be.card]||'';
   let body='';
   if(be.card==='basic') body=R('건물명',T('name','','wl'),1)+R('건물별칭',T('alias','','wm'),1,BTIP.alias)
@@ -2264,7 +2268,10 @@ function beHTML(){
     +R('실제채권금액',`<input type="text" class="ws" value="${f.now}" oninput="be.f.now=this.value" style="text-align:right">`+U('원'),0,BTIP.bnow);
   if(be.card==='tax') body=R('',b.owners.map((o,i)=>`<button class="btn sm" onclick="Object.assign(be.f,txDef([BUILDINGS.find(x=>x.id===be.id).owners[${i}]],BUILDINGS.find(x=>x.id===be.id).addr,BUILDINGS.find(x=>x.id===be.id).addr2));render(true)">임대인 ${i+1}${josaGwa(i+1)} 같음</button>`).join(' '))+TXF.map(([k,l,ph,w])=>R(l,T(k,ph,w?(w<=80?'wxs':w<=160?'ws':w<=240?'wm':w<=320?'wl':'wxl'):'wl')+(k==='addr'?`<button class="btn sm" onclick="be.f.addr=TXADDR;render(true);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`:''),0,k==='sub'?BTIP.sub:'')).join('');
   if(be.card==='fac') body=R('공용시설',tagIn(f.list,20,"if(!be.f.list.includes($v)&&!BUILDINGS.find(x=>x.id===be.id).fac.includes($v)){be.f.list.push($v);render(true);setTimeout(()=>{const e=document.querySelector('.pn .tagin input');if(e)e.focus();},0)}","be.f.list.splice($i,1);render(true)",'이름을 넣고 Enter'));
-  if(be.card==='mgmt') body=R('계약기간',D('ms')+'<span class="c2">~</span>'+D('me'),1);
+  if(be.card==='mgmt') body=R('',`<label class="ck"><input type="checkbox" ${f.mg?'checked':''} onchange="be.f.mg=this.checked;render(true)">위탁운영계약 있음</label>`)
+    +(f.mg?R('계약기간',D('ms')+'<span class="c2">~</span>'+D('me'),1)
+      +R('건물관리자',multiSel(BMGRS.map(x=>x.n),f.mgrs,"be.f.mgrs=[...be.f.mgrs,$v];render(true)","be.f.mgrs.splice($i,1);render(true)",'관리자를 고르세요'),1,BTIP.mgr)
+      :(f.had?'<div class="fnd wa3" style="margin:6px 0 0">저장하면 계약기간과 건물관리자 지정이 함께 풀립니다. 이 건물은 슈퍼관리자만 보게 됩니다.</div>':''));
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
     <div class="dh"><div><div class="t">${TITLE}${tipI(TTIP)}</div><div class="s">${b.name}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
@@ -2340,8 +2347,7 @@ function t요약(b){
         <dt>실제채권금액</dt><dd>${won(b.bondNow)}<span class="lock">${eok(b.bondNow)}</span></dd>
       </dl>`:'<div style="padding:12px 0;color:var(--muted)">등록된 채권 정보가 없습니다.</div>'}</div></div>
   </div>
-  <div class="two">${bInfoCards(b).mgr}${bOpsCards(b).fac}</div>
-  ${bOpsCards(b).mgmt}
+  <div class="two">${bOpsCards(b).fac}${bOpsCards(b).mgmt}</div>
   ${bOpsCards(b).opc}
 `;
 }

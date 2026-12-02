@@ -1331,7 +1331,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 요약 탭 아래쪽 — 청구 정보 · 건물관리자 · 위탁운영계약 · 운영 상태(패널로 수정). 설정 탭은 없다 */
 { const ST = new Function(stub + bare + '; return {PRO3,spOpen,spSave,spHTML,BUILDINGS,BLOG,dueStr,get sp(){return sp;},set tab3(v){tab3=v;}};')();
   const b = ST.BUILDINGS[0]; ST.tab3 = '요약'; const sum = ST.PRO3('b1');
-  const sumOk = ['<div class="ct">청구 정보','<div class="ct">건물관리자','위탁운영계약','운영 상태','운영 중지','건물 삭제','<dt>건축일</dt>','<dt>사용승인일</dt>'].every(t => sum.includes(t))
+  const sumOk = ['<div class="ct">청구 정보','<dt>건물관리자</dt>','위탁운영계약','운영 상태','운영 중지','건물 삭제','<dt>건축일</dt>','<dt>사용승인일</dt>'].every(t => sum.includes(t))
     && sum.indexOf('청구 정보') < sum.indexOf('운영 상태') && !/관리 수수료|운영방식|변경 이력|등기 변동 시/.test(sum);
   const setOk = !/>설정</.test(sum);
   ST.spOpen('b1', 'mgr'); const hp = ST.spHTML(); ST.sp.pick = ['박현장', '이담당']; ST.spSave(); const mg = b.mgrs.join() === '박현장,이담당' && /김관리 빼기/.test(ST.BLOG.b1[0].det);
@@ -1339,7 +1339,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   ST.sp.dm = '익월'; ST.sp.dd = '5일'; ST.spSave(); const chg = b.dueDay === '익월 5일' && ST.BLOG.b1[0].what === '청구 정보';
   const snap = ST.dueStr('2026-07') === '2026-07-31' && ST.dueStr('2026-09') === '2026-10-05';
   ST.spOpen('b1', 'del'); const hd = ST.spHTML(); ST.spSave(); const notDel = ST.BUILDINGS.some(x => x.id === 'b1');
-  r6.push(['요약 탭 — 건축일 · 사용승인일 따로 · 맨 아래 청구 정보 | 건물관리자, 위탁운영계약(수수료·운영방식 없음) | 운영 상태 · 변경 이력 없음 · 설정 탭 없음 · 관리자 패널 · 마감일이 청구일보다 앞이면 저장 안 됨 · 발행한 7월분은 그대로 · 유닛 있는 건물은 삭제 막힘',
+  r6.push(['요약 탭 — 건축일 · 사용승인일 따로 · 위탁운영 카드에 건물관리자 · 계약기간(수수료·운영방식 없음) | 운영 상태 · 변경 이력 없음 · 설정 탭 없음 · 관리자 패널 · 마감일이 청구일보다 앞이면 저장 안 됨 · 발행한 7월분은 그대로 · 유닛 있는 건물은 삭제 막힘',
     sumOk && setOk && /class="tagin"/.test(hp) && /class="fk">청구일/.test(hr) && mg && kept && chg && snap && /지울 수 없는 건물입니다/.test(hd) && notDel]); }
 /* 요약 탭 카드 수정 — 기본 정보·건물 제원·임대인 정보·채권 정보·공용시설 추가·위탁운영계약이 패널로 열리고 저장됨 */
 { const BE = new Function(stub + bare + '; return {beOpen,beSave,beHTML,beMissing,facDel,BUILDINGS,get be(){return be;}};')();
@@ -1389,8 +1389,8 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 자료 탭 줄을 누르면 상세 · 요약 탭 건물관리자에 회사·연락처·이메일·계정상태 */
 { const DM = new Function(stub + bare + '; return {PRO3,set tab3(v){tab3=v;}};')();
   DM.tab3 = '자료'; const hd = DM.PRO3('b1'); DM.tab3 = '요약'; const hs = DM.PRO3('b1');
-  r6.push(['자료 탭 줄 클릭 → 상세 · 요약 탭 건물관리자(카드 목록, 표 아님)에 이름 · 연락처 · 이메일',
-    /<tr class="mrow [^"]*" onclick="docOpen\('b1',\d+\)">/.test(hd) && /<dt>김관리<\/dt>/.test(hs) && /kim@teonhaus.kr/.test(hs) && !/마지막 접속/.test(hs) && !/<th>이름 · 회사/.test(hs)]); }
+  r6.push(['자료 탭 줄 클릭 → 상세 · 요약 탭 위탁운영 카드의 건물관리자에 이름 · 연락처 · 이메일',
+    /<tr class="mrow [^"]*" onclick="docOpen\('b1',\d+\)">/.test(hd) && /<dt>건물관리자<\/dt><dd>김관리<span class="lock">[^<]*kim@teonhaus.kr/.test(hs) && !/마지막 접속/.test(hs) && !/<th>이름 · 회사/.test(hs)]); }
 /* 계약 상세 요약 — 기본정보(건물 · 건물주 · 이 달 청구일 · 납부마감일) · 사업자구분 · 렌트프리 · 기산일 · 보증금 3칸 · 중개사 · 메모 · 수정 패널이 저장됨 */
 { const CS = new Function(stub + bare + '; seedJuly(); return {CTR3,cx3Open,cx3Save,cx3HTML,CTRS,get cx3(){return cx3;},set tab3c(v){tab3c=v;}};')();
   CS.tab3c = '요약'; const h = CS.CTR3('b1본관101호'), h8 = CS.CTR3('b1본관801호'), h4 = CS.CTR3('b1본관401호');
