@@ -92,6 +92,7 @@ svg{flex:none}
 .fbar .fqw{position:relative;display:inline-flex;align-items:center}
 .fbar .fqw svg{position:absolute;left:10px;color:var(--faint);pointer-events:none}
 .fbar .fqw input.fq{padding-left:32px}
+.fbar input.fq,.fbar select,.fbar .btn{height:36px;box-sizing:border-box}   /* C-45 맨 위 줄 높이 같게 */
 .stepv{display:flex;gap:0;margin-bottom:18px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .stepv .sp2{flex:1;padding:11px 14px;border-right:1px solid var(--line);cursor:pointer;background:var(--bg)}
 .stepv .sp2:last-child{border-right:0}
@@ -709,7 +710,7 @@ let opIdx=0;
 
 const BUILDINGS=[
  {id:'b1',name:'카리나빌딩',alias:'카리나',kind:'오피스빌딩',
-  addr:'서울특별시 마포구 양화로 156',addr2:'서울 마포구 동교동 156-12',
+  addr:'서울특별시 마포구 양화로 156',addr2:'',
   owner:'카리나',ownerBiz:'105-81-42117',owners:[{n:'카리나',biz:'105-81-42117',share:60},{n:'윈터',biz:'214-07-63390',share:40}],built:'2009-04-10',approved:'2009-11-20',mgrs:['김관리','박현장'],
   area:4820.5,gross:6240.8,up:8,down:2,dong:[{n:'본관',up:8,down:2},{n:'별관',up:3,down:0}],park:32,pk:{up:5,down:0,mech:27},hvac:['EHP(시스템에어컨)'],
   unitCnt:14,vacCnt:0,opCnt:0,vac:0,
@@ -740,7 +741,7 @@ const BUILDINGS=[
    {it:'정화조청소비',use:1,cycle:'반기',bill:'계산서',meter:'없음',mtr:'—',rest:'전체 유닛',basis:'임대면적',doc:'청소업체 내역서'}],
   billDay:'당월 19일',dueDay:'당월 말일'},
 
- {id:'b2',name:'뉴진스하우스',alias:'뉴진스',kind:'오피스빌딩',addr:'서울특별시 용산구 이촌로 248',addr2:'서울 용산구 이촌동 301-8',
+ {id:'b2',name:'뉴진스하우스',alias:'뉴진스',kind:'오피스빌딩',addr:'서울특별시 용산구 이촌로 248',addr2:'',
   owner:'뉴진스',ownerBiz:'220-13-88402',owners:[{n:'뉴진스',biz:'220-13-88402',share:60},{n:'민지',biz:'110-24-55031',share:40}],built:'2015-02-03',approved:'2016-06-28',mgrs:['이담당'],
   area:2085.0,gross:2840.6,up:7,down:1,park:14,pk:{up:4,down:10,mech:0},hvac:['EHP(시스템에어컨)'],unitCnt:11,vacCnt:0,opCnt:0,vac:0,
   acct:'신한은행 140-012-772301',acctName:'뉴진스',feeAcct:'신한은행 140-012-772415',feeAcctName:'뉴진스 관리비',
@@ -1497,7 +1498,7 @@ const num=n=>n.toLocaleString('ko-KR');
 const m2=n=>num(n)+' ㎡';
 const won=n=>num(n)+'원';
 const eok=n=>n?(n/100000000).toFixed(1).replace(/\.0$/,'')+'억원':'—';
-const pct=n=>n.toFixed(1)+'%';
+const pct=n=>(Math.round(n*10)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%';   /* C-46 딱 떨어지면 소수점 없이 */
 const TODAY=new Date('2026-08-10');
 const dday=e=>Math.ceil((new Date(e)-TODAY)/864e5);
 const ST={'사용중':'ok','공실':'mu','비운영중':'wa'};
@@ -1596,14 +1597,14 @@ const BTIP={
   photo:'한 장 · JPG · PNG. 세로로 긴 사진이 좋습니다(가로:세로 3:4)',
   floors:'건물이 한 동이면 동 이름은 비워 두세요. 본관 · 별관처럼 여러 동이면 [+ 동 추가]로 한 줄씩 넣으세요.',
   hvac:'해당하는 것을 모두 고르세요. 예: 복도는 중앙공조, 사무실은 시스템에어컨',
-  owner:'건물주가 여러 명이면 모두 넣고, 지분을 합쳐 100%가 되게 하세요.',
+  owner:'임대인가 여러 명이면 모두 넣고, 지분을 합쳐 100%가 되게 하세요.',
   tax1:'세금계산서에 찍힐 공급자 정보입니다. 임대인이 한 명이면 자동으로 채워집니다.',
-  taxN:'건물주가 여러 명이면 비워 두세요. 공동사업자 번호로 발행할 때만 넣습니다.',
+  taxN:'임대인가 여러 명이면 비워 두세요. 공동사업자 번호로 발행할 때만 넣습니다.',
   sub:'숫자 4자리. 지점 번호로 발행할 때만 넣습니다.',
   bond:'등기부등본에 근저당이 있으면 그대로 옮겨 적으세요. 없으면 비워 두세요.',
   bill:'바꾸면 이 건물의 모든 계약에 적용되고, 이미 발행한 청구서의 날짜는 바뀌지 않습니다.',
   mgr:'이 건물을 맡을 직원을 고르세요. 목록에 없으면 슈퍼관리자가 사용자 관리에서 먼저 등록합니다.',
-  mg:'건물주에게 관리를 위탁받은 건물이면 체크하세요.'
+  mg:'임대인에게 관리를 위탁받은 건물이면 체크하세요.'
 };
 const tipI=t=>t?`<i class="tip" data-tip="${t}">i</i>`:'';
 /* 은행 — 표준 은행 목록(금융결제원 은행 코드)에서 고른다. 맨 끝 「기타(직접 입력)」(C-28) */
@@ -1629,7 +1630,7 @@ function tagIn(arr,max,onAdd,onDel,ph){
     ${arr.length<max?`<input type="text" placeholder="${ph}" onkeydown="if(event.key==='Enter'){event.preventDefault();const v=this.value.trim();if(v){${onAdd.replace('$v','v')}}}">`:''}
     <span class="c2" style="margin-left:auto;white-space:nowrap">${arr.length} / ${max}</span></div>`;}
 function nbInit(){
-  nb={name:'',alias:'',kind:'',addr:'',addr2:'',addr3:'',built:'',approved:'',bm:'당월',bd:'',dm:'당월',dd:'',mgrs:[],
+  nb={name:'',alias:'',kind:'',addr:'',addr2:'',built:'',approved:'',bm:'당월',bd:'',dm:'당월',dd:'',mgrs:[],
       gross:'',area:'',dong:[{n:'',up:'',down:''}],pkUp:'',pkDown:'',pkMech:'',hvac:[],
       owners:[{biz:'',found:null,n:'',kind:'',email:'',tel:'',share:'100'}],
       rb:'',ra:'',rn:'',same:true,fb:'',fa:'',fn:'',
@@ -1694,7 +1695,7 @@ function nbSave(){
   const dong=nb.dong.map(g=>({n:g.n.trim(),up:numOf(g.up),down:numOf(g.down)}));
   const own=nb.owners.map(o=>({n:o.n.trim(),biz:o.biz.trim(),share:parseFloat(o.share)||0,kind:o.kind,email:o.email.trim(),tel:o.tel.trim()}));
   const acct=`${nb.rb.trim()} ${nb.ra.trim()}`;
-  BUILDINGS.push({id,name:nb.name.trim(),alias:nb.alias.trim(),kind:nb.kind,addr:[nb.addr.trim(),nb.addr3.trim()].filter(Boolean).join(' '),addr2:nb.addr2.trim(),
+  BUILDINGS.push({id,name:nb.name.trim(),alias:nb.alias.trim(),kind:nb.kind,addr:nb.addr.trim(),addr2:nb.addr2.trim(),
     owner:own[0].n,ownerBiz:own[0].biz,owners:own,built:nb.built||'—',approved:nb.approved||'—',mgrs:[...nb.mgrs],mgr:nb.mgrs[0]||'',
     area:areaOf(nb.area),gross:areaOf(nb.gross),up:Math.max(...dong.map(g=>g.up)),down:Math.max(...dong.map(g=>g.down)),
     dong:dong.length>1||dong[0].n?dong:undefined,pk:{up:numOf(nb.pkUp),down:numOf(nb.pkDown),mech:numOf(nb.pkMech)},park:nbPark(),
@@ -1707,8 +1708,8 @@ function nbSave(){
   if(BPHOTO.new){BPHOTO[id]=BPHOTO.new;delete BPHOTO.new;}
   nb=null; tab3='요약'; go('pro-3/'+id); say('건물을 등록했습니다');
 }
-/* 주소 찾기 — 실제로는 카카오 우편번호 서비스 창이 열리고, 고른 주소의 도로명 · 지번이 채워진다(B-01). 목업은 예시 주소 */
-function nbAddr(){nb.addr='서울특별시 중구 세종대로 110';nb.addr2='서울특별시 중구 태평로1가 31';render(true);
+/* 주소 찾기 — 실제로는 카카오 우편번호 서비스 창이 열리고, 고른 도로명 주소가 채워진다. 상세주소는 직접 넣는다(B-01). 목업은 예시 주소 */
+function nbAddr(){nb.addr='서울특별시 중구 세종대로 110';render(true);
   say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)');}
 function PRO2(){
   if(!nb) nbInit();
@@ -1729,8 +1730,7 @@ function PRO2(){
       ${R('건물별칭',T('alias','예: 카리나','wm'),1,'alias',BTIP.alias)}
       ${R('건물유형',S('kind',BKIND,'건물유형을 고르세요'),1,'kind')}
       ${R('건물주소',T('addr','주소 찾기로 넣습니다','wl','')+`<button class="btn sm" onclick="nbAddr()">주소 찾기</button>`,1,'addr')}
-      ${R('상세주소',T('addr3','예: 3층'))}
-      ${R('지번주소',T('addr2',''))}
+      ${R('상세주소',T('addr2','예: 3층'))}
       ${R('건축일',D('built'))}
       ${R('사용승인일',D('approved'))}
       ${R('건물 사진',BPHOTO.new?`<img src="${BPHOTO.new}" alt="" style="width:36px;height:48px;object-fit:cover;border-radius:4px;flex:none">
@@ -1811,9 +1811,9 @@ function PRO1(){
       <td><div class="c1" style="font-weight:400">${b.addr}</div><div class="c2">${b.addr2}</div></td>
       <td><div class="c1" style="font-weight:400">${b.owner}${b.owners.length>1?` <span class="c2">외 ${b.owners.length-1}</span>`:''}</div><div class="c2">${b.ownerBiz}</div></td>
       <td><div class="c1" style="font-weight:400">${b.mgrs.length?b.mgrs[0]+(b.mgrs.length>1?` <span class="c2">외 ${b.mgrs.length-1}</span>`:''):'<span style="color:var(--faint)">—</span>'}</div><div class="c2">${b.mgrs.length?mgrTel(b.mgrs[0]):''}</div></td>
-      <td class="n"><div class="c1" style="font-weight:400">${m2(b.area)}</div><div class="c2">연면적 ${num(b.gross)}</div></td>
-      <td class="n"><div class="c1" style="font-weight:400">${pct(b.vac)}</div>
-          <div class="c2">전체 ${b.unitCnt} · 공실 ${b.vacCnt}</div></td>
+      <td class="n"><div class="c1" style="font-weight:400">${b.area?m2(b.area):'<span style="color:var(--faint)">—</span>'}</div><div class="c2">${b.gross?'연면적 '+num(b.gross):''}</div></td>
+      <td class="n">${b.unitCnt?`<div class="c1" style="font-weight:400">${pct(b.vac)}</div>
+          <div class="c2">전체 ${b.unitCnt} · 공실 ${b.vacCnt}</div>`:'<div class="c2" style="margin:0">유닛 없음</div>'}</td>
       <td class="c">${moreCell([{t:'상세',go:`tab3='요약';go('pro-3/${b.id}')`}])}</td>
     </tr>`}).join('');
   return `
@@ -1829,7 +1829,7 @@ function PRO1(){
   <div class="tbl"><div class="tw"><table>
     <thead><tr>
       <th>건물 <span class="so">⇅</span></th><th>주소 <span class="so">⇅</span></th>
-      <th>건물주 <span class="so">⇅</span></th><th>건물관리자 <span class="so">⇅</span></th>
+      <th>임대인 <span class="so">⇅</span></th><th>건물관리자 <span class="so">⇅</span></th>
       <th class="n">임대가능면적 <span class="so">⇅</span></th><th class="n">공실률 <span class="so">⇅</span></th><th class="c">더보기</th>
     </tr></thead><tbody>${rows||'<tr><td colspan="7"><div class="empty">조건에 맞는 건물이 없습니다</div></td></tr>'}</tbody>
   </table></div>${PG.pager}</div>`;
@@ -2100,7 +2100,7 @@ function bOpsCards(b){
   const card=(t,body,act,st)=>`<div class="card" ${st?`style="${st}"`:''}><div class="ct">${t}${act?`<span class="ca">${act}</span>`:''}</div><div class="cc">${body}</div></div>`;
   const fac=card('공용시설',`<div style="padding-top:8px">${b.fac.map(f=>`<span class="tag">${f}<span class="x" style="cursor:pointer" title="삭제" onclick="facDel('${b.id}','${f}')">✕</span></span>`).join('')||'<span style="color:var(--muted)">등록된 공용시설이 없습니다.</span>'}</div>`,
     moreCell([{t:'추가',go:`beOpen('${b.id}','fac')`}]));
-  const mgmt=!b.mgmtEnd?card('위탁운영계약','<div style="padding:6px 0;color:var(--muted)">위탁운영계약이 없습니다. 건물주가 직접 관리합니다.</div>',moreCell([{t:'수정',go:`beOpen('${b.id}','mgmt')`}]))
+  const mgmt=!b.mgmtEnd?card('위탁운영계약','<div style="padding:6px 0;color:var(--muted)">위탁운영계약이 없습니다. 임대인가 직접 관리합니다.</div>',moreCell([{t:'수정',go:`beOpen('${b.id}','mgmt')`}]))
     :card('위탁운영계약',`<dl class="dl"><dt>기간</dt><dd>${b.mgmtStart} ~ ${b.mgmtEnd}<span class="lock">${dday(b.mgmtEnd)>=0?`${num(dday(b.mgmtEnd))}일 남음`:'만료됨'}</span></dd>
         <dt>위탁운영계약서</dt><dd>${b.docs.some(x=>/위탁운영계약서/.test(x.t))?'<span style="color:var(--pri);cursor:pointer">위탁운영계약서_카리나빌딩_2025.pdf</span>':'<span style="color:var(--muted)">자료 탭에 없음</span>'}</dd>
         <dt>임대인</dt><dd>${b.owners[0].n}${b.owners.length>1?` 외 ${b.owners.length-1}`:''}</dd></dl>
@@ -2174,8 +2174,8 @@ function beHTML(){
   let body='';
   if(be.card==='basic') body=R('건물명',T('name'),1)+R('건물별칭',T('alias','','wm'),1,BTIP.alias)
     +R('건물유형',`<select class="wm" onchange="be.f.kind=this.value"><option value="">건물유형을 고르세요</option>${BKIND.map(v=>`<option ${f.kind===v?'selected':''}>${v}</option>`).join('')}</select>`,1)
-    +R('건물주소',T('addr')+`<button class="btn sm" onclick="be.f.addr='서울특별시 중구 세종대로 110';be.f.addr2='서울특별시 중구 태평로1가 31';render(true);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`,1)
-    +R('지번주소',T('addr2'))+R('건축일',D('built'))+R('사용승인일',D('approved'));
+    +R('건물주소',T('addr')+`<button class="btn sm" onclick="be.f.addr='서울특별시 중구 세종대로 110';render(true);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`,1)
+    +R('상세주소',T('addr2','예: 3층'))+R('건축일',D('built'))+R('사용승인일',D('approved'));
   if(be.card==='spec') body=R('연면적',`<input type="text" class="ws" value="${f.gross}" oninput="be.f.gross=this.value" style="text-align:right">`+U('㎡'))
     +R('임대가능면적',`<input type="text" class="ws" value="${f.area}" oninput="be.f.area=this.value" style="text-align:right">`+U('㎡'))
     +f.dong.map((g,i)=>R(i?'':'층수',`<input type="text" value="${g.n}" placeholder="동 이름" oninput="be.f.dong[${i}].n=this.value" style="max-width:90px">
@@ -2239,7 +2239,7 @@ function t요약(b){
       <dt>건물별칭</dt><dd><b>${b.alias}</b></dd>
       <dt>건물유형</dt><dd>${b.kind}</dd>
       <dt>건물주소</dt><dd>${b.addr}</dd>
-      <dt>지번주소</dt><dd>${b.addr2||'—'}</dd>
+      <dt>상세주소</dt><dd>${b.addr2||'—'}</dd>
       <dt>건축일</dt><dd>${b.built}</dd>
       <dt>사용승인일</dt><dd>${b.approved}</dd>
     </dl>${bphHTML(b)}</div></div>
@@ -2367,7 +2367,7 @@ function unSave(){un.tried=true; if(unMissing().length){render(true);return;}
   b.unitCnt=b.units.length; b.vacCnt=b.units.filter(u=>u.st==='공실').length;
   DRAWER=null;un=null;render(true);say('유닛을 등록했습니다');}
 /* 유닛 ⓘ 문구(B-43) */
-const UTIP={st:'건물주가 직접 쓰거나 공사 중일 때만 비운영중으로 바꾸세요. 계약을 등록하면 사용중이 됩니다.',
+const UTIP={st:'임대인가 직접 쓰거나 공사 중일 때만 비운영중으로 바꾸세요. 계약을 등록하면 사용중이 됩니다.',
   area:'계약서에 적힌 면적입니다. 관리비를 나누는 기준이 됩니다.',
   mt:'나중에 계량기를 달거나 떼면 유닛 상세에서 바꿉니다.',
   no:'동 · 층을 고르면 자동으로 채워집니다. 고칠 수 있고, 이 건물 안에서 겹칠 수 없습니다.'};
@@ -3109,7 +3109,7 @@ function stResult(m,R){
       <tbody>
         ${R.rows.filter(r=>r.st==='사용중').map(r=>row4(r,m)).join('')}
         ${R.rows.filter(r=>r.st!=='사용중').map(r=>row4(r,m)).join('')}
-        ${R.cut?`<tr><td>건물주 부담</td>
+        ${R.cut?`<tr><td>임대인 부담</td>
           ${R.charge&&isMetered(m.code)?'<td></td>':''}${m.unit?'<td></td><td></td>':''}<td></td>
           <td class="n"><b>${won(R.cut)}</b></td><td></td></tr>`:''}
         <tr class="sumr"><td>합계</td>
@@ -3451,9 +3451,9 @@ function repDoc(b,ym){
     ${H('5. 계약 현황')}${KV([['진행중 계약',`${R.live.length}건`],['이 달 신규',`${R.nNew}건`],['이 달 종료',`${R.nEnd}건`],['만료 임박',`90일 ${R.exp(90)} · 60일 ${R.exp(60)} · 30일 ${R.exp(30)}`]])}
     ${H('6. 임차인 명세')}${T([['유닛'],['임차인'],['계약기간'],['임대료',1],['고정관리비',1],['보증금',1]],
       R.live.slice().sort((p,q)=>R.order.indexOf(p.no)-R.order.indexOf(q.no)).map(c=>[c.no,c.ten,`${d8m(c.base).slice(2)} ~ ${d8m(ctrEnd(c)).slice(2)}`,won(Math.round(ctrAmt(c,'임대료')*1.1)),won(Math.round(ctrAmt(c,'고정관리비')*1.1)),won(ctrDeposit(c))]),'계약이 없습니다')}
-    ${H('7. 관리비 정산 요약'+(R.settled?'':' <span class="c2" style="display:inline;margin:0;font-weight:400">(정산 확정 전 · 바뀔 수 있음)</span>'))}${R.SET.length?T([['청구항목'],['고지서 총액',1],['임차인 청구분',1],['건물주 부담',1]],
+    ${H('7. 관리비 정산 요약'+(R.settled?'':' <span class="c2" style="display:inline;margin:0;font-weight:400">(정산 확정 전 · 바뀔 수 있음)</span>'))}${R.SET.length?T([['청구항목'],['고지서 총액',1],['임차인 청구분',1],['임대인 부담',1]],
       R.SET.map(x=>[x.n,won(x.total),won(x.bill),x.vac?won(x.vac):won(0)]).concat([[`<b>합계</b>`,`<b>${won(R.SET.reduce((a,x)=>a+x.total,0))}</b>`,`<b>${won(R.SET.reduce((a,x)=>a+x.bill,0))}</b>`,`<b>${won(R.SET.reduce((a,x)=>a+x.vac,0))}</b>`]]),''):'<div class="c2" style="margin:0">정산 자료가 없습니다.</div>'}
-    <div class="c2" style="margin:14px 0 0;white-space:normal">건물주 부담은 공실 · 비운영중 유닛 몫과 일할로 줄인 몫입니다. 문의: ${bd.name} 관리사무소 · 담당 ${(bd.mgrs||[])[0]||''}</div></div>`;
+    <div class="c2" style="margin:14px 0 0;white-space:normal">임대인 부담은 공실 · 비운영중 유닛 몫과 일할로 줄인 몫입니다. 문의: ${bd.name} 관리사무소 · 담당 ${(bd.mgrs||[])[0]||''}</div></div>`;
 }
 /* 받는 사람 — 이메일이 있는 임대인만. 없는 임대인은 패널에 이름을 보이고, 아무도 없으면 보내지 않는다 → 확인요청_261127 답변 질문 11 */
 const repTo=bd=>bd.owners.map(o=>({n:o.n,mail:OWN_MAIL[o.n]||''}));
@@ -6753,7 +6753,7 @@ function termHTML(){
             ${R(cbT(u.code)+u.n,`<span class="fv">${u.from?`${u.from.slice(5).replace('-','.')} ~ ${u.to.slice(5).replace('-','.')} · <b>${u.days}일</b> 청구 전`:'이번 회차 고지서 없음 · 기간은 담당자가 정함'}</span>`)}
             ${R(u.doc==='세금계산서'?'예상 공급가액':'예상 금액',`<input type="text" inputmode="numeric" value="${tm.est[u.code]?num(numOf(tm.est[u.code])):''}" placeholder="직접 계산해 넣기" ${tm.off[u.code]?'disabled':''}
               onchange="tm.est['${u.code}']=this.value;render(true)" style="${inp};text-align:right;max-width:140px"><span class="c2" style="margin:0">원</span>`,amtTip(u.doc))}</div>`).join('')
-          +'<div class="c2" style="margin:0;white-space:normal">예상 금액은 담당자가 정합니다. 이미 온 고지서가 있으면 그 금액을 일할로 나눠 넣습니다. 넣은 금액은 해지 처리할 때 위 안내대로 한 장의 청구서에 실립니다. 나중에 그 기간의 고지서가 오면 이 유닛 몫은 건물주 부담으로 갑니다.</div>'
+          +'<div class="c2" style="margin:0;white-space:normal">예상 금액은 담당자가 정합니다. 이미 온 고지서가 있으면 그 금액을 일할로 나눠 넣습니다. 넣은 금액은 해지 처리할 때 위 안내대로 한 장의 청구서에 실립니다. 나중에 그 기간의 고지서가 오면 이 유닛 몫은 임대인 부담으로 갑니다.</div>'
         :['now','reg','after'].includes(mode)&&!done?'<div class="c2" style="margin:12px 0 0">정산 항목은 해지일까지 정기 청구서에 모두 실었습니다</div>':''}</div>
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button>
