@@ -1,0 +1,530 @@
+<title>BRIKKA 주간 보고</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --ink:#1F2226;
+    --ink-soft:#3C4043;
+    --muted:#5F6368;
+    --rule:#CFD3D7;
+    --rule-soft:#E4E7EA;
+    --head:#EEF1F3;
+    --accent:#14507C;
+    --accent-bg:#E9F0F5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#16181B;
+      --ink:#E4E6E9;
+      --ink-soft:#C3C7CB;
+      --muted:#99A0A6;
+      --rule:#3A3F45;
+      --rule-soft:#282C31;
+      --head:#22262A;
+      --accent:#86B6DA;
+      --accent-bg:#1B252E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#16181B;
+    --ink:#E4E6E9;
+    --ink-soft:#C3C7CB;
+    --muted:#99A0A6;
+    --rule:#3A3F45;
+    --rule-soft:#282C31;
+    --head:#22262A;
+    --accent:#86B6DA;
+    --accent-bg:#1B252E;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;
+    font-weight:400;font-size:14.5px;line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .doc{max-width:1020px;margin:0 auto;padding-inline:28px;padding-block:44px 80px}
+
+  .cover{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:12px}
+  h1{font-size:23px;font-weight:700;line-height:1.5;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+  .cover .line{font-size:14px;color:var(--ink-soft);margin:0}
+  .docinfo{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2px 24px;
+    font-size:12.5px;color:var(--muted);margin-bottom:34px;padding-top:10px;
+  }
+  .docinfo b{font-weight:500;color:var(--ink-soft)}
+
+  h2{
+    font-size:17px;font-weight:700;line-height:1.5;
+    margin:38px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--rule);text-wrap:balance;
+  }
+  h3{font-size:14.5px;font-weight:700;line-height:1.55;margin:24px 0 8px;text-wrap:balance}
+
+  p{margin:0 0 11px}
+  ul,ol{margin:0 0 13px;padding-left:20px}
+  li{margin-bottom:4px;line-height:1.7}
+  li>ul{margin-top:4px;margin-bottom:2px}
+  strong{font-weight:700}
+
+  .scroller{overflow-x:auto;margin:14px 0 6px}
+  table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.6;min-width:540px}
+  caption{text-align:left;font-size:12.5px;font-weight:700;color:var(--ink-soft);padding-bottom:6px}
+  th,td{border:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--head);font-weight:700;font-size:12.5px;line-height:1.45}
+  td.lbl{font-weight:700;white-space:nowrap;background:var(--head)}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.c{text-align:center;white-space:nowrap}
+  .dn{color:var(--accent);font-weight:700}
+
+  .fn{font-size:12px;color:var(--muted);line-height:1.65;margin:2px 0 18px}
+
+  .kbox{
+    border:1px solid var(--rule);border-left:3px solid var(--accent);
+    background:var(--accent-bg);padding:13px 18px;margin:14px 0;
+  }
+  .kbox p:last-child{margin-bottom:0}
+  .kbox .t{font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:3px}
+
+  .foot{font-size:12px;color:var(--muted);line-height:1.7;margin-top:28px;padding-top:12px;border-top:1px solid var(--rule-soft)}
+
+  @media print{
+    html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @page{size:A4;margin:16mm 14mm}
+    body{font-size:10.2pt;line-height:1.62;background:#fff;color:#000}
+    .doc{max-width:none;padding:0}
+    h1{font-size:17pt} h2{font-size:12.5pt;margin:16pt 0 7pt;break-after:avoid}
+    h3{font-size:10.6pt;margin:11pt 0 5pt;break-after:avoid}
+    .docinfo{grid-template-columns:repeat(2,1fr);font-size:9pt;margin-bottom:16pt}
+    .scroller{overflow:visible;margin:7pt 0 4pt}
+    table{min-width:0;font-size:8.8pt;line-height:1.48}
+    thead{display:table-header-group} tr{break-inside:avoid}
+    th,td{padding:4.5pt 6pt} th{font-size:8.6pt}
+    caption{font-size:8.8pt;break-after:avoid}
+    .kbox{break-inside:avoid;padding:9pt 12pt;margin:9pt 0}
+    .fn{font-size:8.4pt;margin:1pt 0 10pt} .foot{font-size:8.6pt}
+    ul,ol{margin-bottom:8pt} li{margin-bottom:2.5pt}
+    p,li{orphans:3;widows:3}
+  }
+
+  @media (max-width:560px){
+    .doc{padding-block:32px 60px}
+    h1{font-size:20px}
+    h2{font-size:16px}
+  }
+
+  /* ── 주간보고 전용 ── */
+  .badge{
+    display:inline-block;font-size:11.5px;font-weight:700;line-height:1;
+    padding:4px 8px;border:1px solid var(--rule);border-radius:2px;
+    white-space:nowrap;vertical-align:2px;background:var(--head);color:var(--ink-soft);
+  }
+  .badge.done{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+  .badge.wip{background:transparent;border-color:var(--ink-soft);color:var(--ink-soft)}
+  .badge.ask{background:transparent;border-color:var(--accent);color:var(--accent)}
+
+  .task{margin:16px 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .task .nm{font-size:14.5px;font-weight:700;line-height:1.55}
+  .task + .sum{margin:0 0 4px 0;color:var(--ink-soft);font-size:13.5px}
+  .task + .sum + .sum{margin-top:-8px}
+
+  .detail{
+    border-left:2px solid var(--rule);padding:2px 0 2px 16px;margin:14px 0 22px;
+  }
+  .detail > .dt{
+    font-size:13px;font-weight:700;color:var(--muted);margin:0 0 10px;
+    letter-spacing:.01em;
+  }
+  .detail h4{
+    font-size:13.5px;font-weight:700;margin:16px 0 5px;line-height:1.55;
+  }
+  .detail h4:first-of-type{margin-top:0}
+  .detail ul{margin:0 0 8px;padding-left:17px;font-size:13.5px}
+  .detail li{margin-bottom:3px;line-height:1.65}
+  .detail ul ul{margin-top:3px;font-size:13px;color:var(--ink-soft)}
+  .eff{
+    font-size:12.5px;color:var(--ink-soft);margin:6px 0 0;padding-left:0;
+  }
+  .eff b{color:var(--accent);font-weight:700}
+  .st{color:var(--accent);font-weight:700}
+
+  .req{border:1px solid var(--rule);padding:14px 16px;margin:14px 0}
+  .req .rh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:9px}
+  .req .rh .nm{font-size:14px;font-weight:700;line-height:1.5}
+  .req dl{margin:0;font-size:13.5px;line-height:1.7}
+  .req dt{font-weight:700;color:var(--ink-soft);font-size:12.5px;margin-top:8px}
+  .req dt:first-child{margin-top:0}
+  .req dd{margin:0 0 0 0}
+
+  @media print{
+    .detail{break-inside:auto}
+    .req{break-inside:avoid;padding:9pt 12pt;margin:9pt 0}
+    .task{margin:11pt 0 3pt;break-after:avoid}
+    .detail h4{font-size:10pt;margin:9pt 0 3pt;break-after:avoid}
+    .detail ul{font-size:9pt} .detail ul ul{font-size:8.7pt}
+    .badge{font-size:8.2pt;padding:2pt 4pt}
+    .eff{font-size:8.6pt}
+  }
+</style>
+<div class="doc">
+
+<div class="cover">
+  <h1>BRIKKA 임대관리 시스템<br>상업용 전환 개발 주간보고</h1>
+  <p class="line">주간보고 · 12주차<br>작성 기간: 2026. 11. 26(목) ~ 2026. 12. 02(수)</p>
+</div>
+
+<div class="docinfo">
+  <div><b>보고일</b> 2026. 12. 04</div>
+  <div><b>단계</b> <strong>코딩 진행</strong> — 계약 · 정산 · 청구서 병합 · 검증 환경 시험</div>
+  <div><b>기준 산출물</b> 기능정의서 v1.5 · 명세변경 누적 46건 · 목업 11.26판</div>
+  <div><b>개발 범위</b> Phase 1 — 관리자 백오피스 34개 화면</div>
+</div>
+
+<p>본 문서는 12주차(11.26~12.02) 진행 상황을 정리한 주간보고입니다.
+<strong>계약 · 임차인, 관리비 정산, 청구서 발행 화면이 모두 병합되어 1차 34개 중 19개(56%)가 검증 환경에서 동작합니다.</strong>
+12월 8일 예정이던 수납 화면 작업도 앞당겨 착수했습니다.
+더해서 검증 환경을 직접 시험해 고칠 점 95건을 항목별로 정리했습니다.</p>
+
+<h2>진행사항</h2>
+
+<div class="task">
+  <span class="badge done">완료</span>
+  <span class="nm">계약 · 임차인 · 중개사 화면 병합 — 11.28</span>
+</div>
+<p class="sum">계약 등록 · 목록 · 상세(요약 · 주차 탭), 임대료 · 고정관리비 패널과 인상 예약,
+연체료 정지 스위치, 임차인 · 중개사. <strong>11주차에 검토 중이던 6개가 모두 올라갔습니다</strong></p>
+
+<div class="task">
+  <span class="badge done">완료</span>
+  <span class="nm">관리비 정산 · 청구서 발행 화면 병합 — 11.30</span>
+</div>
+<p class="sum">월별 관리비 안분과 건물별 청구 진행 상태, 청구서 발행 · 취소 · PDF.
+<strong>계약부터 청구서까지 이어지는 구간이 처음으로 연결되었습니다</strong></p>
+
+<div class="task">
+  <span class="badge done">완료</span>
+  <span class="nm">데이터베이스 스키마 v0.5 — 정산액 대납 폐지 반영</span>
+</div>
+<p class="sum">11.26 전달한 명세 변경 4차 가운데 구조에 걸리는 항목이었습니다.
+대납 관련 칸 3개와 정산 · 청구서 계산 부분을 함께 삭제. <strong>Stage 1 납품물 ② DB 설계서의 바탕</strong></p>
+
+<div class="task">
+  <span class="badge done">완료</span>
+  <span class="nm">검증 환경 시험 1단계 — 고칠 점 95건 정리</span>
+</div>
+<p class="sum">건물 등록 · 목록 · 상세 · 유닛과 계약 목록을 브라우저에서 직접 조작하며 점검.
+<strong>95건 중 43건은 한 화면이 아니라 모든 화면에 적용되는 기준</strong> — 세부내용 하단 참조</p>
+
+<div class="task">
+  <span class="badge wip">진행</span>
+  <span class="nm">수납 화면 · 바로빌 연동 — 예정보다 앞당겨 착수</span>
+</div>
+<p class="sum">바로빌 연결 시험, 거래내역과 청구 금액 맞추기, 수납 내역 · 정정, 미납 · 연체료, 환불 · 보증금.
+<strong>착수 예정일은 12월 8일이었습니다</strong></p>
+
+<div class="task">
+  <span class="badge done">완료</span>
+  <span class="nm">Next.js 보안 업데이트 — 11.29</span>
+</div>
+<p class="sum">11월 보안 배포 반영(16.4.3 → 16.4.6). 검증 환경 빌드에 필요한 조치</p>
+
+<div class="scroller">
+<table>
+  <caption>표 1. 이번 주 병합 내역</caption>
+  <thead><tr><th class="c" style="width:12%">병합일</th><th style="width:26%">내용</th><th>포함된 작업</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="c">11. 28</td>
+      <td class="lbl">계약 · 임차인 · 중개사</td>
+      <td>계약 등록 · 목록 · 상세(요약 · 주차 탭) · 임대료 · 고정관리비 패널 · 인상 예약 ·
+          연체료 정지 스위치 · 청구서 메일 수신자 지정 · 임차인 · 중개사</td>
+    </tr>
+    <tr>
+      <td class="c">11. 29</td>
+      <td class="lbl">보안 업데이트</td>
+      <td>Next.js 16.4.3 → 16.4.6. 11월 보안 배포</td>
+    </tr>
+    <tr>
+      <td class="c">11. 30</td>
+      <td class="lbl">관리비 정산 · 청구서 발행<br>스키마 v0.5</td>
+      <td>월별 관리비 안분 · 건물별 청구 진행 상태 · 청구서 발행 · 취소 · PDF ·
+          <strong>정산액 대납 폐지</strong>(칸 3개와 관련 계산 삭제)</td>
+    </tr>
+    <tr>
+      <td class="c">11. 30</td>
+      <td class="lbl">화면 오류 수정</td>
+      <td>정산 화면 점검에서 찾은 오류를 당일 수정</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="fn">* 청구서 <strong>메일 발송</strong>은 이번 완료 항목에 들어 있지 않아 개발 측에 별도로 확인 중입니다. 발행 · 취소 · PDF까지가 이번 주 범위입니다.</p>
+
+<div class="scroller">
+<table>
+  <caption>표 2. 1차 34개 화면의 상태</caption>
+  <thead><tr><th style="width:20%">상태</th><th class="c" style="width:10%">화면 수</th><th>내용</th></tr></thead>
+  <tbody>
+    <tr><td class="lbl">병합 완료</td><td class="c"><span class="dn">19</span></td>
+        <td>건물 관리 4 · 임대인 2 · 사용자 계정 3 · 시스템 관리 2 · 계약 3 · 임차인 · 중개사 3 ·
+            관리비 정산 · 청구서 발행 2. <strong>전부 검증 환경에서 동작</strong></td></tr>
+    <tr><td class="lbl">일부 작성</td><td class="c">1</td>
+        <td>계약 상세 — 요약 · 주차 탭 완료. 청구 · 원장 탭은 수납 화면 뒤</td></tr>
+    <tr><td class="lbl">작성 중</td><td class="c">5</td>
+        <td>수납 — 입금 맞추기 · 수납 내역 · 미납 · 연체료 · 환불 · 보증금</td></tr>
+    <tr><td class="lbl">대기 · 미착수</td><td class="c">9</td>
+        <td>재계약 1 · 문서 · 이력 · 보고서 · 대시보드 8</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="fn">* 1차 화면 수는 <strong>34개</strong>입니다. 11주차 보고에서 정정한 대로 거래내역 직접 입력 화면이 빠졌습니다.</p>
+<p class="fn">* 검증 환경에서 눌러 볼 수 있는 화면이 지난주 11개에서 <strong>19개</strong>로 늘었습니다. 지난주 작성 완료 17개에서 두 개가 더해졌습니다.</p>
+
+<hr style="border:0;border-top:1px solid var(--rule-soft);margin:24px 0">
+
+<div class="detail">
+<p class="dt">‣ 검증 환경 시험 1단계 (12.01~12.02)</p>
+
+<p class="sum">1차 화면의 절반이 올라온 시점에 맞춰 검증 환경을 직접 시험했습니다.
+건물 등록 · 목록 · 상세 · 유닛과 계약 목록을 브라우저에서 조작하고 입력 칸을 전수로 채워 보며
+기능정의서 · 목업과 하나씩 맞추고,
+<strong>고칠 점 95건을 위치 · 동작 · 기대 결과 · 실제 결과 네 칸으로 정리</strong>했습니다.</p>
+
+<div class="scroller">
+<table>
+  <caption>표 3. 95건의 성격</caption>
+  <thead><tr><th style="width:24%">구분</th><th class="c" style="width:10%">건수</th><th>내용</th></tr></thead>
+  <tbody>
+    <tr><td class="lbl">공통<br><span style="font-weight:400;color:var(--muted)">모든 화면 공통</span></td>
+        <td class="c"><span class="dn">43</span></td>
+        <td>글자 크기와 색의 역할 10 · 입력 칸과 드롭다운 11 · 안내 문구를 ⓘ로 정리 9 ·
+            버튼 이름 · 자리 · 모양 7 · 저장 · 오류 · 성공 알림 6</td></tr>
+    <tr><td class="lbl">건물<br><span style="font-weight:400;color:var(--muted)">등록 · 상세 · 유닛</span></td>
+        <td class="c">48</td>
+        <td>주소를 우편번호 서비스로 찾기 · 층별 유닛 한 번에 만들기 · 임대인 정보 필수 항목 ·
+            사업자번호 · 연락처 자동 하이픈과 형식 검사 · 운영 중지 · 건물 삭제 확인 절차 ·
+            임대인 정보 카드에 계좌까지 표시</td></tr>
+    <tr><td class="lbl">계약 목록</td><td class="c">3</td>
+        <td>검색 안내 문구 · 「만료까지」 필터 선택지 · 표 아래 설명 정리</td></tr>
+    <tr><td class="lbl">설정 · 계정</td><td class="c">1</td>
+        <td>왼쪽 메뉴의 역할 표시가 사용자 관리 목록과 다름</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="fn">* 95건 가운데 <strong>금액 계산이 틀린 항목은 없습니다.</strong> 계산이 걸리는 화면은 이번 시험 범위 밖이며 2~4단계에서 확인합니다.</p>
+<p class="fn">* <strong>2026. 12. 02 기준</strong> 건수입니다. 시험이 이어지고 있어 전달 시점에 늘어날 수 있습니다.</p>
+<p class="fn">* 눈에 띄는 동작 문제는 <strong>입력 중 화면을 벗어나면 경고 없이 내용이 사라지는 것</strong>과 <strong>임대인 이메일 · 연락처가 비어도 저장되는 것</strong> 두 건입니다. 전자는 공통 기준, 후자는 명세 변경 대상입니다.</p>
+<p class="fn">* 고칠 점은 목업 대신 <strong>항목별 목록으로 전달</strong>합니다. 문구를 바꾸는 항목은 새 문구를 그대로 적어 해석 차이를 없앴습니다.</p>
+
+<h4>공통 43건을 먼저 반영하는 이유</h4>
+<ul>
+  <li>글자 크기 · 칸 폭 3단계 · 버튼 3종 · 알림 방식은 <strong>한 화면의 문제가 아니라 전 화면의 기준</strong></li>
+  <li>남은 15개 화면을 만들기 전에 기준을 세워 두면 <strong>같은 수정을 두 번 하지 않음</strong></li>
+  <li>19개 화면에 소급 적용하는 분량은 지금이 가장 적음 — 이후에는 수정 대상이 늘어남</li>
+</ul>
+
+<h4>명세를 함께 고치는 8건</h4>
+<p class="sum">시험에서 나온 항목 중 명세 자체를 바꾸는 것입니다. 목록과 명세가 어긋나지 않도록
+<strong>명세 변경 5차</strong>로 묶어 전달합니다.</p>
+
+<div class="scroller">
+<table>
+  <caption>표 4. 명세를 함께 고치는 8건</caption>
+  <thead><tr><th style="width:26%">항목</th><th>변경 내용</th></tr></thead>
+  <tbody>
+    <tr><td class="lbl">건물 주소 입력</td>
+        <td>도로명 주소를 직접 입력하는 칸 하나에서 <strong>우편번호 서비스로 찾기</strong>로 변경.
+            상세 주소만 직접 입력</td></tr>
+    <tr><td class="lbl">임대인 사업자구분</td>
+        <td>칸 이름 「구분」 → <strong>「사업자구분」</strong>, 선택지는 「개인사업자 · 법인사업자」 둘.
+            현재 「개인 · 법인 · 개인사업자」 세 개 중 두 개가 사실상 같음</td></tr>
+    <tr><td class="lbl">임대인 정보 필수 항목</td>
+        <td>사업자구분 · 이메일 · 연락처를 <strong>필수로 변경.</strong>
+            임대인 이메일이 있어야 월 마감 보고서를 보낼 수 있음</td></tr>
+    <tr><td class="lbl">발행 명의 미입력 경고</td>
+        <td>경고 상자 <strong>삭제.</strong> 발행 명의는 건물 등록 시 필수가 아니고 상세에서 채우므로
+            비어 있는 것이 문제가 아님</td></tr>
+    <tr><td class="lbl">카드 이름</td>
+        <td>「세금계산서 발행 명의」 → <strong>「세금계산서 정보」.</strong> 세 화면에서 같게 사용</td></tr>
+    <tr><td class="lbl">유닛 칸 이름</td>
+        <td>화면에 보이는 이름을 <strong>「유닛번호」로 통일.</strong>
+            현재 패널은 「유닛고유번호」, 검색창은 「유닛번호」</td></tr>
+    <tr><td class="lbl">종사업장번호</td>
+        <td>세금계산서 정보의 <strong>종사업장번호 칸 삭제.</strong> 받지 않는 정보이며,
+            현재는 숫자 대신 글자를 넣어도 저장됨</td></tr>
+    <tr><td class="lbl">냉난방방식 「기타」</td>
+        <td>「기타」를 고르면 <strong>직접 입력 칸 추가</strong>(예: 지열 냉난방).
+            현재는 무엇인지 적을 칸이 없어 「기타」로만 남음</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="fn">* 반영 시 명세 변경 누적 46건 → <strong>54건</strong>. 여덟 건 모두 화면 동작 범위이며 데이터 구조에 걸리지 않습니다.</p>
+</div>
+
+<div class="scroller">
+<table>
+  <caption>표 5. Stage 1 납품물 4건의 준비 현황</caption>
+  <thead><tr><th style="width:26%">납품물</th><th class="c" style="width:12%">작성</th><th>상태</th></tr></thead>
+  <tbody>
+    <tr><td class="lbl">① 기능정의서</td><td class="c">수탁</td>
+        <td><strong>완료</strong> — 11.15 전달(기획 완료 보고서 66쪽)</td></tr>
+    <tr><td class="lbl">② DB 설계서<br><span style="font-weight:400;color:var(--muted)">ERD · 테이블 명세</span></td>
+        <td class="c">개발</td>
+        <td><strong>스키마 v0.5 완료</strong>(11.30 병합). 남은 작업은 두 가지 —
+            명세 변경 4차의 알림 · 대시보드 · 발송 탭 반영과 ERD · 테이블 명세의 문서화.
+            설계 문서 작성이 시작되었습니다</td></tr>
+    <tr><td class="lbl">③ 메뉴구조 · 화면일람표 · 목업</td><td class="c">수탁</td>
+        <td>목업 11.26판 전달 완료. <strong>화면일람표를 34개 기준으로 갱신 중</strong></td></tr>
+    <tr><td class="lbl">④ 차수 구분표</td><td class="c">수탁</td>
+        <td>작성 중. 은행 거래내역 자동 수집의 1차 이동과 직접 입력 화면 폐지를 반영</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="fn">* 스키마 v0.5는 명세 변경 4차 중 <strong>정산액 대납 폐지</strong>를 반영한 판입니다. 나머지 항목은 이어서 반영합니다.</p>
+<p class="fn">* 납품일 <strong>2026. 12. 14</strong> · 검수 <strong>12. 15~12. 28</strong>. Phase 1 최종 납품일 · 계약 기간 · 범위 · 총액은 변동 없습니다.</p>
+
+<div class="kbox">
+  <p class="t">핵심 판단</p>
+  <p><strong>계약부터 청구서까지 한 구간이 처음으로 연결되었고, 화면 기준을 세우는 작업을 지금 시작했습니다.</strong>
+  계약 · 임차인, 관리비 정산, 청구서 발행이 모두 병합되어 <strong>19개 / 34개(56%)</strong>가 검증 환경에서 동작합니다.
+  수납은 12월 8일 예정이었으나 앞당겨 착수했습니다.
+  시험에서 정리한 95건 중 <strong>43건이 전 화면에 적용되는 기준</strong>이며,
+  남은 15개 화면을 만들기 전에 이를 확정하면 같은 수정을 두 번 하지 않습니다.
+  금액 계산이 틀린 항목은 없었습니다.</p>
+</div>
+
+<h2>차주 예정사항</h2>
+
+<div class="task">
+  <span class="badge wip">예정</span>
+  <span class="nm">발견사항 95건 전달 · 반영 — 공통 43건 우선</span>
+</div>
+<p class="sum">개발 측에 항목별로 전달. 전 화면에 걸리는 기준부터 반영해 남은 화면 작성에 미리 적용</p>
+
+<div class="task">
+  <span class="badge wip">예정</span>
+  <span class="nm">검증 환경 시험 2~4단계 — 계약 등록 → 관리비 정산 → 청구서 발행</span>
+</div>
+<p class="sum">1단계에서 만든 건물 · 유닛을 그대로 사용해 계약을 등록하고 정산 · 청구서까지 이어서 점검.
+<strong>금액 계산을 실제 화면에서 처음 검산</strong>합니다</p>
+
+<div class="task">
+  <span class="badge wip">예정</span>
+  <span class="nm">수납 화면 · 바로빌 연결 시험</span>
+</div>
+<p class="sum">거래내역 수집과 입금 맞추기를 먼저 확인하고 미납 · 연체료 · 환불 · 보증금으로 진행</p>
+
+<div class="task">
+  <span class="badge wip">예정</span>
+  <span class="nm">명세 변경 5차 8건 전달</span>
+</div>
+<p class="sum">시험에서 나온 명세 변경분. 누적 54건. 데이터 구조에 걸리는 항목은 없음</p>
+
+<div class="task">
+  <span class="badge wip">예정</span>
+  <span class="nm">진행 공유 회의 — 12.05</span>
+</div>
+<p class="sum">병합된 19개 화면을 함께 확인하고 발견사항 반영 범위와 12.14 납품물 상태를 점검</p>
+
+<h2>예측 및 발견된 리스크</h2>
+
+<div class="scroller">
+<table>
+  <caption>표 6. 리스크 · 영향 · 대응</caption>
+  <thead><tr><th style="width:21%">리스크</th><th style="width:30%">영향</th><th>대응</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="lbl">화면 기준의 선반영<br><span style="font-weight:400;color:var(--muted)">공통 43건</span></td>
+      <td>기준을 세우지 않고 남은 15개 화면을 만들면 나중에 전 화면을 다시 손대야 합니다.
+          수정 대상이 19개에서 34개로 늘어납니다</td>
+      <td><strong>공통 43건을 가장 먼저 반영</strong>하도록 전달 순서를 정했습니다.
+          기준 문서에 글자 · 칸 폭 · 버튼 · 알림의 선택지를 숫자로 적어 해석 차이를 없앴습니다</td>
+    </tr>
+    <tr>
+      <td class="lbl">청구 · 수납 구간<br><span style="font-weight:400;color:var(--muted)">남은 15개 중 6개</span></td>
+      <td>계약 상세의 청구 · 원장 탭과 재계약이 수납 · 보증금 화면을 기다립니다.
+          앞 화면이 늦어지면 뒤가 함께 밀립니다</td>
+      <td>금액 계산 부분이 이미 완료되어 화면 작업만 남았습니다.
+          <strong>수납 착수가 12월 8일에서 앞당겨졌습니다.</strong>
+          바로빌이 늦어도 엑셀 업로드가 대체 경로로 유지됩니다</td>
+    </tr>
+    <tr>
+      <td class="lbl">계좌조회 월 이용료<br><span style="font-weight:400;color:var(--muted)">부담 주체 미정 · 4주차</span></td>
+      <td>바로빌은 <strong>통장을 등록할 때 요금이 발생</strong>합니다.
+          부담 주체가 정해지지 않으면 운영 개시 시점에 통장 등록이 멈춥니다.
+          연결 시험이 이미 시작되어 확인 시점이 지났습니다</td>
+      <td>개발은 그대로 진행합니다. 9 · 10 · 11주차에 이어 다시 요청드립니다 → 협조 요청.
+          <strong>12.14 납품물의 운영 전환 점검표에 비용 항목으로 올립니다</strong></td>
+    </tr>
+    <tr>
+      <td class="lbl">명세 변경과 코딩의 병행<br><span style="font-weight:400;color:var(--muted)">누적 54건 예정</span></td>
+      <td>구조에 걸리는 변경이 추가되면 작성된 19개 화면까지 수정 대상이 됩니다</td>
+      <td>5차 8건은 모두 화면 동작 범위이며 데이터 구조에 걸리지 않습니다.
+          <strong>12.14 설계서 확정 이후에는 구조 변경을 받지 않습니다</strong> —
+          이후 변경은 화면 동작으로 한정하거나 2차로 이관</td>
+    </tr>
+    <tr>
+      <td class="lbl">연말 검수 기간<br><span style="font-weight:400;color:var(--muted)">Stage 1 검수 12.15~12.28</span></td>
+      <td>성탄 · 연말 휴일이 포함되어 실제 검토 가능일이 줄어듭니다.
+          검수 의견 회신이 늦어지면 공수 재산정도 함께 밀립니다</td>
+      <td>납품물 <strong>4건을 12.14에 전량 제출.</strong>
+          검수 의견 회신 기한을 <strong>2027. 01. 08</strong>로 두는 안을 요청 중</td>
+    </tr>
+    <tr>
+      <td class="lbl">운영사 격리 · 개인정보 마스킹</td>
+      <td>격리 누락 시 다른 운영사 자료 노출. 마스킹은 조회 · 검색 · 출력 · 내보내기 전 구간에 걸려
+          한 곳이라도 빠지면 그대로 보입니다</td>
+      <td>데이터베이스 수준 격리와 <strong>격리 자동 테스트를 산출물에 포함.</strong>
+          마스킹 적용 지점을 <strong>12.14 설계서에 모두 명시</strong>하고 자동 검증에 넣습니다</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2>협조 요청</h2>
+
+<div class="scroller">
+<table>
+  <caption>표 7. 확인 요청 4건</caption>
+  <thead><tr><th style="width:23%">항목</th><th>요청 내용</th><th class="c" style="width:14%">요청일</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="lbl">계좌조회 API<br><strong>월 이용료 부담</strong></td>
+      <td>바로빌은 <strong>통장을 등록할 때 요금이 발생</strong>합니다. 자동 수집은 개발이 끝난 뒤에도
+          매달 비용이 나가는 운영 항목이며, 건물과 통장이 늘수록 금액도 늡니다.
+          <strong>연결 시험이 이미 시작되었습니다.</strong> 12.14 납품물에 비용 항목으로 올리기 전에
+          부담 주체를 확인해 주시기 바랍니다. 9 · 10 · 11주차 보고에서 요청한 건입니다</td>
+      <td class="c">2026. 11. 13</td>
+    </tr>
+    <tr>
+      <td class="lbl">검증 환경<br><strong>확인과 의견</strong></td>
+      <td>이번 주에 <strong>계약 · 임차인 · 관리비 정산 · 청구서 발행 화면이 올라갔습니다.</strong>
+          수탁 측 시험에서 95건을 정리했으며, 발주처 관점에서 보시는 항목은 다릅니다.
+          접속해 보시고 의견을 주시면 같은 방식으로 반영합니다.
+          시험 계정이 필요하시면 회신해 주시기 바랍니다</td>
+      <td class="c">2026. 11. 20</td>
+    </tr>
+    <tr>
+      <td class="lbl">Stage 1 일정 조정<br>확인</td>
+      <td>Stage 1 납품 <strong>12. 14</strong> · 검수 <strong>12. 15~12. 28</strong>.
+          Phase 1 최종 납품일 · 계약 기간 · 범위 · 총액은 변동 없음. 8주차 보고에서 요청한 건입니다</td>
+      <td class="c">2026. 11. 06</td>
+    </tr>
+    <tr>
+      <td class="lbl">Stage 1 검수 의견<br>회신 기한</td>
+      <td>검수 기간에 성탄 · 연말 휴일이 포함되므로 회신 기한을 <strong>2027년 1월 8일</strong>로 두는 데 대한 동의 여부.
+          8주차 보고에서 요청한 건입니다</td>
+      <td class="c">2026. 11. 06</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="fn">* 네 건 모두 이전 보고에서 요청한 사항입니다. 이미 회신하셨다면 확인 처리된 것으로 보겠습니다.</p>
+<p class="fn">* 회신 전에도 표 5의 일정으로 개발을 진행합니다.</p>
+
+<p class="foot">
+BRIKKA 임대관리 시스템 상업용 전환 · 주간보고 12주차<br>
+기능정의서 원문: docs/기능정의서/ (v1.5) · 명세변경: docs/명세변경/ (1~47번) · 화면 목업: docs/목업/ (11.26판)
+</p>
+
+</div>
