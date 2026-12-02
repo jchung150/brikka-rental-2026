@@ -1330,15 +1330,15 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const snap = ST.dueStr('2026-07') === '2026-07-31' && ST.dueStr('2026-09') === '2026-10-05';
   ST.spOpen('b1', 'del'); const hd = ST.spHTML(); ST.spSave(); const notDel = ST.BUILDINGS.some(x => x.id === 'b1');
   r6.push(['요약 탭 — 건축일 · 사용승인일 따로 · 맨 아래 청구 정보 | 건물관리자, 위탁운영계약(수수료·운영방식 없음) | 운영 상태 · 변경 이력 없음 · 설정 탭 없음 · 관리자 패널 · 마감일이 청구일보다 앞이면 저장 안 됨 · 발행한 7월분은 그대로 · 유닛 있는 건물은 삭제 막힘',
-    sumOk && setOk && /type="checkbox"/.test(hp) && /class="fr"><span class="fk">청구일/.test(hr) && mg && kept && chg && snap && /지울 수 없는 건물입니다/.test(hd) && notDel]); }
+    sumOk && setOk && /class="tagin"/.test(hp) && /class="fk">청구일/.test(hr) && mg && kept && chg && snap && /지울 수 없는 건물입니다/.test(hd) && notDel]); }
 /* 요약 탭 카드 수정 — 기본 정보·건물 제원·임대인 정보·채권 정보·공용시설 추가·위탁운영계약이 패널로 열리고 저장됨 */
 { const BE = new Function(stub + bare + '; return {beOpen,beSave,beHTML,beMissing,facDel,BUILDINGS,get be(){return be;}};')();
   const b = BE.BUILDINGS[0];
   BE.beOpen('b1', 'basic'); BE.be.f.alias = '뉴진스'; BE.beSave(); const dup = BE.beMissing().some(m => /이미 쓰는 별칭/.test(m)); BE.be.f.alias = '카리나'; BE.be.f.addr2 = '지번 바꿈'; BE.beSave();
   BE.beOpen('b1', 'spec'); BE.be.f.mech = '6'; BE.beSave(); const pk = b.park === b.pk.up + b.pk.down + 6;
-  BE.beOpen('b1', 'owner'); BE.be.f.owners[0].share = '50'; BE.beSave(); const sh = BE.beMissing().some(m => /지분 합계/.test(m)); BE.be.f.owners[1].share = '50'; BE.beSave();
+  BE.beOpen('b1', 'owner'); BE.be.f.owners[0].share = '50'; BE.beSave(); const sh = BE.beMissing().some(m => /보유지분/.test(m)); BE.be.f.owners[1].share = '50'; BE.beSave();
   BE.beOpen('b1', 'bond'); BE.be.f.now = '1000000000'; BE.beSave();
-  BE.beOpen('b1', 'fac'); BE.be.f.n = '라운지'; BE.beSave(); const fac = b.fac.includes('라운지'); BE.facDel('b1', '라운지');
+  BE.beOpen('b1', 'fac'); BE.be.f.list.push('라운지'); BE.beSave(); const fac = b.fac.includes('라운지'); BE.facDel('b1', '라운지');
   BE.beOpen('b1', 'mgmt'); BE.be.f.me = '2028-02-29'; BE.beSave();
   r6.push(['요약 카드 수정 — 별칭 중복 막힘 · 지번 저장 · 기계식 6 → 총 주차면 다시 계산 · 지분 100% 아니면 막힘 · 채권 10억 · 공용시설 추가·삭제 · 위탁운영계약 종료일',
     dup && b.addr2 === '지번 바꿈' && pk && sh && b.owners[0].share === 50 && b.bondNow === 1e9 && fac && !b.fac.includes('라운지') && b.mgmtEnd === '2028-02-29']); }
@@ -1607,7 +1607,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 { const TX = new Function(stub + bare + '; seedJuly(); return {t요약,BUILDINGS,BTAX,beOpen,beSave,nbInit,nbTx,nbTxSet,PRO2,CTR2,ncInit,ncLookup,CTR3,get be(){return be;},get nb(){return nb;},get nc(){return nc;},set tab3c(v){tab3c=v;}};')();
   const bd = id => TX.BUILDINGS.find(b => b.id === id);
   const h1 = TX.t요약(bd('b1')), h2 = TX.t요약(bd('b2'));
-  const sum = /105-86-73318/.test(h1) && !/세금계산서 발행 명의 미입력/.test(h1) && /세금계산서 발행 명의 미입력/.test(h2) && /세금계산서 발행 명의가 없습니다/.test(h2);
+  const sum = /105-86-73318/.test(h1) && !/미입력/.test(h1) && !/미입력/.test(h2) && /등록된 세금계산서 정보가 없습니다/.test(h2) && /세금계산서 정보/.test(h1);   /* B-26 · B-35: 미입력 경고 없음 · 카드 이름 세금계산서 정보 */
   const keep = true;
   TX.beOpen('b2', 'tax'); const blank = TX.be.f.biz === '' && !TX.be.f.dflt;
   TX.be.f.n = '뉴진스하우스 공동사업자'; TX.be.f.sub = '12'; TX.beSave(); const subBad = TX.be !== null;
