@@ -366,6 +366,7 @@ tr.off td:not(:last-child):not(:nth-last-child(2)){opacity:.5}
 .tabs .cnt{background:var(--neutral-bg);color:var(--neutral);font-size:11px;padding:1px 7px;border-radius:99px;font-weight:500}
 
 .card{border:1px solid var(--line);border-radius:var(--r);background:var(--bg);margin-bottom:16px;overflow:hidden}
+.card:has(.msl){overflow:visible;position:relative;z-index:6}
 .card > .ct{padding:13px 16px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px}
 .card > .ct .sub{font-weight:400;color:var(--muted);font-size:12px}
 .card > .ct .ca{margin-left:auto;display:flex;gap:6px}
@@ -420,9 +421,12 @@ table{font-size:13.5px} th{font-size:12.5px}
 select:disabled{cursor:not-allowed}
 /* 칸 폭 3단계 — 짧게 160 · 중간 320 · 길게 640(기본). 칸은 카드를 따라 늘어나지 않는다 */
 .fr select,.fr input[type=text],.fr input[type=date],.fr input[type=email]{flex:0 1 640px;min-width:0}
+/* 칸 폭 다섯 단계(C-17) — 아주 짧게 80 · 짧게 160 · 중간 240 · 길게 320 · 아주 길게 480 */
+.fr .wxs{flex:0 1 80px !important;max-width:80px}
 .fr input[type=date],.fr .ws{flex:0 1 160px !important;max-width:160px}
-.fr .wm{flex:0 1 320px !important;max-width:320px}
-.fr .wl{flex:0 1 640px !important;max-width:640px}
+.fr .wm{flex:0 1 240px !important;max-width:240px}
+.fr .wl{flex:0 1 320px !important;max-width:320px}
+.fr .wxl{flex:0 1 480px !important;max-width:480px}
 /* ⓘ: 크게 · 진하게 · 누르는 영역 24px */
 .tip{width:16px;height:16px;border-color:var(--muted);color:var(--muted);font-size:11px;position:relative;margin-left:5px}
 .tip::after{content:'';position:absolute;inset:-5px}
@@ -1628,7 +1632,7 @@ addEventListener('click',()=>{if(MSO){MSO=null;render(true);}});
 function multiSel(list,picked,onAdd,onDel,ph){const k='ms'+ph, open=MSO===k, rest=list.filter(v=>!picked.includes(v));
   return `<div class="tagin" style="position:relative;flex:0 1 320px">${picked.map((v,i)=>`<span class="tagx">${v}<button type="button" title="빼기" onclick="event.stopPropagation();${onDel.replace('$i',i)}">✕</button></span>`).join('')}
     <button type="button" onclick="event.stopPropagation();MSO=MSO==='${k}'?null:'${k}';render(true)" style="border:0;background:transparent;flex:1 1 140px;min-width:140px;text-align:left;color:var(--muted);font:inherit;cursor:pointer;padding:4px 2px">${ph} ▾</button>
-    ${open?`<div style="position:absolute;left:-1px;right:-1px;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:0 8px 20px rgba(0,0,0,.12);z-index:40;max-height:240px;overflow:auto;padding:4px 0">
+    ${open?`<div class="msl" style="position:absolute;left:-1px;right:-1px;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:0 8px 20px rgba(0,0,0,.12);z-index:40;max-height:240px;overflow:auto;padding:4px 0">
       ${rest.length?rest.map(v=>`<div role="option" onclick="event.stopPropagation();MSO=null;${onAdd.replace('$v',`'${v}'`)}" style="padding:8px 12px;cursor:pointer" onmouseover="this.style.background='var(--pri-bg)'" onmouseout="this.style.background=''">${v}</div>`).join('')
         :'<div style="padding:8px 12px;color:var(--muted)">더 고를 사람이 없습니다</div>'}</div>`:''}</div>`;}
 /* 태그 입력 — Enter로 쌓고 ✕로 뺀다. 최대 max개, 같은 값은 한 번만 */
@@ -1646,8 +1650,8 @@ function nbInit(){
 }
 /* ═══ 세금계산서 발행 명의(공급자) — 건물마다 하나. 임대인(소유자 · 지분)과 따로 둔다 → 명세변경 26-2
    1차는 발행하지 않는다. 담당자가 홈택스에서 손으로 발행할 때 보고 옮긴다. 모두 선택 입력 · 계산 · 청구 · 수납에는 쓰지 않는다 ═══ */
-const TXF=[['biz','사업자등록번호','000-00-00000',300],['sub','종사업장번호','0000',150],['n','상호','',300],['ceo','대표자명','',300],['addr','사업장주소'],['addr2','상세주소','예: 3층'],
-  ['up','업태','예: 부동산업',300],['jong','종목','예: 비주거용 건물 임대업',300],['mail','담당 이메일','',300]];
+const TXF=[['biz','사업자등록번호','000-00-00000',240],['sub','종사업장번호','0000',160],['n','상호','',320],['ceo','대표자명','',240],['addr','사업장주소','',480],['addr2','상세주소','예: 3층',320],
+  ['up','업태','예: 부동산업',240],['jong','종목','예: 비주거용 건물 임대업',240],['mail','담당 이메일','',320]];
 const BTAX={
   /* 공동소유 — 소유자 각자가 아니라 공동사업자 번호 하나로 발행한다 */
   b1:{biz:'105-86-73318',sub:'',n:'카리나빌딩 공동사업자(카리나 외 1)',ceo:'카리나',addr:'서울특별시 마포구 양화로 156',up:'부동산업',jong:'비주거용 건물 임대업',mail:'tax@karina.co.kr'},
@@ -1764,21 +1768,21 @@ function PRO2(){
   const R=(k,body,req,ek,tip)=>`<div class="fr${ek&&E[ek]?' err':''}"><label class="fk">${k}${req?' <b style="color:var(--danger)">*</b>':''}${tipI(tip)}</label>${body}</div>${ek&&E[ek]?`<div class="ferr">${E[ek]}</div>`:''}`;
   const box=(b,head)=>`<div style="border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px 2px;margin-bottom:10px">${head||''}${b}</div>`;
   const card=(t,body,tip,act)=>`<div class="card" style="margin:0 0 16px"><div class="ct">${t}${tipI(tip)}${act?`<span class="ca">${act}</span>`:''}</div><div class="cc">${body}</div></div>`;
-  const pk=(f,l)=>`<span class="c2">${l}</span><input type="text" inputmode="numeric" value="${nb[f]}" onchange="nbSet('${f}',this.value)" style="max-width:64px;text-align:right">`;
+  const pk=(f,l)=>`<span class="c2">${l}</span><input type="text" inputmode="numeric" value="${nb[f]}" onchange="nbSet('${f}',this.value)" class="wxs" style="text-align:right">`;
   const basic=card('기본 정보',`
-      ${R('건물명',T('name','예: 카리나빌딩','wm'),1,'name')}
+      ${R('건물명',T('name','예: 카리나빌딩','wl'),1,'name')}
       ${R('건물별칭',T('alias','예: 카리나','wm'),1,'alias',BTIP.alias)}
       ${R('건물유형',S('kind',BKIND,'건물유형을 고르세요'),1,'kind')}
-      ${R('건물주소',T('addr','주소 찾기로 넣습니다','wl','')+`<button class="btn sm" onclick="nbAddr()">주소 찾기</button>`,1,'addr')}
-      ${R('상세주소',T('addr2','예: 3층'))}
+      ${R('건물주소',T('addr','주소 찾기로 넣습니다','wxl','')+`<button class="btn sm" onclick="nbAddr()">주소 찾기</button>`,1,'addr')}
+      ${R('상세주소',T('addr2','예: 3층','wl'))}
       ${R('건축일',D('built'))}
       ${R('사용승인일',D('approved'))}
 `);
   const spec=card('건물 제원',
       R('연면적',A('gross'),1,'gross')+R('임대면적',A('area'),1,'area')
       +nb.dong.map((g,i)=>R(i?'':'층수',`<input type="text" value="${g.n}" placeholder="동 이름" onchange="nbRow('dong',${i},'n',this.value)" style="max-width:120px">
-          <span class="c2">지상</span><input type="text" inputmode="numeric" value="${g.up}" onchange="nbRow('dong',${i},'up',this.value)" style="max-width:64px;text-align:right">
-          <span class="c2">지하</span><input type="text" inputmode="numeric" value="${g.down}" onchange="nbRow('dong',${i},'down',this.value)" style="max-width:64px;text-align:right">
+          <span class="c2">지상</span><input type="text" inputmode="numeric" value="${g.up}" onchange="nbRow('dong',${i},'up',this.value)" class="wxs" style="text-align:right">
+          <span class="c2">지하</span><input type="text" inputmode="numeric" value="${g.down}" onchange="nbRow('dong',${i},'down',this.value)" class="wxs" style="text-align:right">
           ${i?`<button class="btn sm" onclick="nb.dong.splice(${i},1);render(true)">삭제</button>`:''}`,i?0:1,i===nb.dong.length-1?'floors':'',i?'':BTIP.floors)).join('')
       +R('',`<button class="btn sm" onclick="nb.dong.push({n:'',up:'',down:''});render(true)">+ 동 추가</button>`)
       +R('주차면수',`${pk('pkUp','지상 자주식')}${pk('pkDown','지하 자주식')}${pk('pkMech','기계식')}<span class="c2" style="margin-left:6px">= 합계 <b style="color:var(--ink)">${nbPark().toLocaleString('ko-KR')}면</b></span>`,1,'park')
@@ -1790,11 +1794,11 @@ function PRO2(){
           <button class="btn sm" onclick="nbLookup(${i})">중복 조회</button>${i?`<button class="btn sm" style="margin-left:auto" onclick="nb.owners.splice(${i},1);render(true)">삭제</button>`:''}`,1,'ob'+i)
         +(o.found&&o.msg?`<div class="prev" id="nbfound${i}" style="margin:0 0 10px"><div class="pt">${o.found==='기존'?'등록된 임대인입니다':'등록되지 않은 번호입니다'}</div>
             ${o.found==='기존'?'이 임대인에 건물을 붙입니다. 임대인 정보는 임대인 상세에서 고칩니다.':'저장하면 새 임대인으로 등록됩니다.'}</div>`:'')
-        +R('이름 · 상호',`<input type="text" class="wm" value="${o.n}" onchange="nbRow('owners',${i},'n',this.value)">`,1,'on'+i)
+        +R('이름 · 상호',`<input type="text" class="wl" value="${o.n}" onchange="nbRow('owners',${i},'n',this.value)">`,1,'on'+i)
         +(o.found==='기존'?'':R('사업자구분',`<select class="wm" onchange="nbRow('owners',${i},'kind',this.value)"><option value="">사업자구분을 고르세요</option>${['개인사업자','법인사업자'].map(v=>`<option ${o.kind===v?'selected':''}>${v}</option>`).join('')}</select>`,1,'ok'+i)
-          +R('이메일',`<input type="email" class="wm" value="${o.email}" onchange="nbRow('owners',${i},'email',this.value)">`,1,'oe'+i)
+          +R('이메일',`<input type="email" class="wl" value="${o.email}" onchange="nbRow('owners',${i},'email',this.value)">`,1,'oe'+i)
           +R('연락처',`<input type="text" class="wm" value="${o.tel}" placeholder="010-0000-0000" onchange="nbRow('owners',${i},'tel',fmtTel(this.value))">`,1,'ot'+i))
-        +R('보유지분',`<input type="text" class="ws" inputmode="decimal" value="${o.share}" onchange="nbRow('owners',${i},'share',this.value)" style="text-align:right"><span class="c2">%</span>`,1,'os'+i),
+        +R('보유지분',`<input type="text" class="wxs" inputmode="decimal" value="${o.share}" onchange="nbRow('owners',${i},'share',this.value)" style="text-align:right"><span class="c2">%</span>`,1,'os'+i),
         nb.owners.length>1?`<div style="font-weight:600;margin:0 0 8px">임대인 ${i+1}</div>`:'')).join('')
       +(E.share?`<div class="ferr" style="margin:-4px 0 10px">${E.share}</div>`:'')
 ,
@@ -1807,7 +1811,7 @@ function PRO2(){
       +(nb.same?'':R('',`${bankSel(nb.fb,"nbSet('fb',$v)",'ws')}${T('fa','계좌번호','wm')}${T('fn','예금주','ws')}`)));
   /* 세금계산서 정보(B-35) — 임대인 정보와 따로. 비워 두고 나중에 채울 수 있다 */
   const taxc=card('세금계산서 정보',
-      TXF.map(([f,l,ph,w])=>R(l,`<input type="text" class="${w?(w<=160?'ws':'wm'):'wl'}" value="${nbTx(f)||''}" placeholder="${ph||''}" onchange="nbTxSet('${f}',${f==='biz'?'fmtBiz(this.value)':'this.value'})">${f==='addr'?`<button class="btn sm" onclick="nbTxSet('addr',TXADDR);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`:''}`,0,{sub:'sub',biz:'txb',mail:'txm'}[f]||'',f==='sub'?BTIP.sub:'')).join(''),
+      TXF.map(([f,l,ph,w])=>R(l,`<input type="text" class="${w?(w<=80?'wxs':w<=160?'ws':w<=240?'wm':w<=320?'wl':'wxl'):'wl'}" value="${nbTx(f)||''}" placeholder="${ph||''}" onchange="nbTxSet('${f}',${f==='biz'?'fmtBiz(this.value)':'this.value'})">${f==='addr'?`<button class="btn sm" onclick="nbTxSet('addr',TXADDR);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`:''}`,0,{sub:'sub',biz:'txb',mail:'txm'}[f]||'',f==='sub'?BTIP.sub:'')).join(''),
       nb.owners.length===1?BTIP.tax1:BTIP.taxN,
       nb.owners.map((o,i)=>`<button class="btn sm" ${o.biz.trim()?'':'disabled title="임대인의 사업자등록번호를 먼저 넣으세요"'} onclick="nbTxFrom(${i})">임대인 ${i+1}${josaGwa(i+1)} 같음</button>`).join(' '));
   const bond=card('채권 정보',
@@ -2221,9 +2225,9 @@ function beHTML(){
   const TITLE={basic:'기본 정보',spec:'건물 제원',owner:'임대인 정보',acct:'납부 계좌',tax:'세금계산서 정보',bond:'채권 정보',fac:'공용시설 추가',mgmt:'위탁운영계약'}[be.card];
   const TTIP={owner:BTIP.owner,tax:b.owners.length===1?BTIP.tax1:BTIP.taxN,bond:BTIP.bond,mgmt:BTIP.mg}[be.card]||'';
   let body='';
-  if(be.card==='basic') body=R('건물명',T('name','','wm'),1)+R('건물별칭',T('alias','','wm'),1,BTIP.alias)
+  if(be.card==='basic') body=R('건물명',T('name','','wl'),1)+R('건물별칭',T('alias','','wm'),1,BTIP.alias)
     +R('건물유형',`<select class="wm" onchange="be.f.kind=this.value"><option value="">건물유형을 고르세요</option>${BKIND.map(v=>`<option ${f.kind===v?'selected':''}>${v}</option>`).join('')}</select>`,1)
-    +R('건물주소',T('addr')+`<button class="btn sm" onclick="be.f.addr='서울특별시 중구 세종대로 110';render(true);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`,1)
+    +R('건물주소',T('addr','','wxl')+`<button class="btn sm" onclick="be.f.addr='서울특별시 중구 세종대로 110';render(true);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`,1)
     +R('상세주소',T('addr2','예: 3층'))+R('건축일',D('built'))+R('사용승인일',D('approved'));
   if(be.card==='spec') body=R('연면적',`<input type="text" class="ws" value="${f.gross}" oninput="be.f.gross=this.value" style="text-align:right">`+U('㎡'),1)
     +R('임대면적',`<input type="text" class="ws" value="${f.area}" oninput="be.f.area=this.value" style="text-align:right">`+U('㎡'),1)
@@ -2244,9 +2248,9 @@ function beHTML(){
       ${f.owners.length>1?`<div style="display:flex;justify-content:flex-end;margin:-2px 0 6px"><button class="btn sm" onclick="be.f.owners.splice(${i},1);render(true)">삭제</button></div>`:''}
       ${o.saved?R('이름 · 상호',`<span class="fv">${o.n}</span>`)+R('사업자등록번호',`<span class="fv">${o.biz}</span>`)
         :R('사업자등록번호',`<input type="text" class="wm" value="${o.biz}" placeholder="000-00-00000" oninput="be.f.owners[${i}].biz=this.value">`,1)
-        +R('이름 · 상호',`<input type="text" class="wm" value="${o.n}" oninput="be.f.owners[${i}].n=this.value">`,1)
+        +R('이름 · 상호',`<input type="text" class="wl" value="${o.n}" oninput="be.f.owners[${i}].n=this.value">`,1)
         +R('사업자구분',`<select class="wm" onchange="be.f.owners[${i}].kind=this.value"><option value="">사업자구분을 고르세요</option>${['개인사업자','법인사업자'].map(v=>`<option ${o.kind===v?'selected':''}>${v}</option>`).join('')}</select>`,1)
-        +R('이메일',`<input type="email" class="wm" value="${o.email||''}" oninput="be.f.owners[${i}].email=this.value">`,1)
+        +R('이메일',`<input type="email" class="wl" value="${o.email||''}" oninput="be.f.owners[${i}].email=this.value">`,1)
         +R('연락처',`<input type="text" class="wm" value="${o.tel||''}" placeholder="010-0000-0000" oninput="be.f.owners[${i}].tel=this.value">`,1)}
       ${R('보유지분',`<input type="text" class="ws" value="${o.share}" oninput="be.f.owners[${i}].share=this.value" style="text-align:right">${U('%')}`,1)}</div>`).join('')
     +`<button class="btn sm" style="margin-bottom:14px" onclick="be.f.owners.push({n:'',biz:'',kind:'',email:'',tel:'',share:''});render(true)">+ 임대인 추가</button>`;
@@ -2256,7 +2260,7 @@ function beHTML(){
   if(be.card==='bond') body=R('은행',bankSel(f.bb,"be.f.bb=$v;render(true)"))+R('지점',T('bbr','예: 서교동지점','wm'))+R('연락처',T('bt','','wm'))
     +R('채권최고금액',`<input type="text" class="ws" value="${f.max}" oninput="be.f.max=this.value" style="text-align:right">`+U('원'),0,BTIP.bmax)
     +R('실제채권금액',`<input type="text" class="ws" value="${f.now}" oninput="be.f.now=this.value" style="text-align:right">`+U('원'),0,BTIP.bnow);
-  if(be.card==='tax') body=R('',b.owners.map((o,i)=>`<button class="btn sm" onclick="Object.assign(be.f,txDef([BUILDINGS.find(x=>x.id===be.id).owners[${i}]],BUILDINGS.find(x=>x.id===be.id).addr,BUILDINGS.find(x=>x.id===be.id).addr2));render(true)">임대인 ${i+1}${josaGwa(i+1)} 같음</button>`).join(' '))+TXF.map(([k,l,ph,w])=>R(l,T(k,ph,w?(w<=160?'ws':'wm'):'wl')+(k==='addr'?`<button class="btn sm" onclick="be.f.addr=TXADDR;render(true);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`:''),0,k==='sub'?BTIP.sub:'')).join('');
+  if(be.card==='tax') body=R('',b.owners.map((o,i)=>`<button class="btn sm" onclick="Object.assign(be.f,txDef([BUILDINGS.find(x=>x.id===be.id).owners[${i}]],BUILDINGS.find(x=>x.id===be.id).addr,BUILDINGS.find(x=>x.id===be.id).addr2));render(true)">임대인 ${i+1}${josaGwa(i+1)} 같음</button>`).join(' '))+TXF.map(([k,l,ph,w])=>R(l,T(k,ph,w?(w<=80?'wxs':w<=160?'ws':w<=240?'wm':w<=320?'wl':'wxl'):'wl')+(k==='addr'?`<button class="btn sm" onclick="be.f.addr=TXADDR;render(true);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`:''),0,k==='sub'?BTIP.sub:'')).join('');
   if(be.card==='fac') body=R('공용시설',tagIn(f.list,20,"if(!be.f.list.includes($v)&&!BUILDINGS.find(x=>x.id===be.id).fac.includes($v)){be.f.list.push($v);render(true);setTimeout(()=>{const e=document.querySelector('.pn .tagin input');if(e)e.focus();},0)}","be.f.list.splice($i,1);render(true)",'이름을 넣고 Enter'));
   if(be.card==='mgmt') body=R('계약기간',D('ms')+'<span class="c2">~</span>'+D('me'),1);
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
