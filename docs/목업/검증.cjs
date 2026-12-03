@@ -58,7 +58,7 @@ run('CTR-2 입력 · 조회 · 토글', "nc=null;CTR2();ncSet('no','본관302호
 run('CTR-2 렌트프리', "nc=null;CTR2();ncSet('start','2026-11-01');ncSet('rf','있음');CTR2();ncSet('rfD','30');CTR2();ncSet('rfEnd','2026-10-01');ncSet('rfMgmt',true);CTR2();ncSet('rf','없음');ncSet('late',true);ncSet('lateD','2026-10-01');CTR2()");
 run('CTR-2 다른 건물', "nc=null;CTR2();ncSet('b','b2');CTR2()");
 run('PRO-1 필터', "f1p={q:'',b:'b1',vac:'0'};PRO1()");
-for (const t of ['요약', '유닛', '자료', '관리비'])
+for (const t of ['요약', '유닛', '자료', '청구항목'])
   run('PRO-3 ' + t, "tab3='" + t + "';PRO3('b1')");
 run('PRO-3 유닛 · 다음 계약', "CTRS.push({b:'b1',no:'본관302호',key:'b1본관302호@2026-11-01',ten:'(주)새임차',st:'준비중',base:'2026-11-01',it:[['임대료',3000000]]});tab3='유닛';PRO3('b1')");
 { const U = new Function(stub + bare + '; return BUILDINGS[0].units;')();
@@ -912,13 +912,13 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   r6.push(['해지 달 금액 고치기 — 임대료(공급가액) 칸에 일할 기본값 1,727,419 · 1,700,000으로 고치면 「일할 기본값에서 고침」 · 마지막 청구서 임대료 1,870,000(부가세 170,000) · 연체 내역 보기를 누르면 달마다 구간 표 · 원상복구비 등 부가세 합계 문구 없음',
     /value="1,727,419"/.test(h0) && /연체 내역 보기/.test(h0) && /청구년월 · 기간/.test(h1) && /26\.06월분 · /.test(h1) && /일할 기본값 1,727,419원에서 고침/.test(h2)
     && r && r.sup === 1700000 && r.vat === 170000 && r.amt === 1870000 && !/\+ 부가세/.test(h0)]); }
-/* 해지 패널 카드 — 정기 청구서처럼 건물 관리비 탭에서 쓰는 항목을 모두 올린다(주차비 · 기간 모르는 항목 포함) · 체크를 풀면 뺀다 · 연체료를 빼면 감면 */
+/* 해지 패널 카드 — 정기 청구서처럼 건물 청구항목 탭에서 쓰는 항목을 모두 올린다(주차비 · 기간 모르는 항목 포함) · 체크를 풀면 뺀다 · 연체료를 빼면 감면 */
 { const TC = new Function(stub + bare + '; seedJuly(); return {termOpen,termSet,termSave,termHTML,unbilled,BILLS,CTRS,FEE_CUT,get tm(){return tm;}};')();
   const k = 'b1별관301호', c = TC.CTRS.find(x => x.b === 'b1' && x.no === '별관301호'), U = TC.unbilled(c, '2026-08-17', 'now');
   TC.termOpen(k); TC.termSet('out', '2026-08-17'); TC.termSet('why', '퇴거'); TC.tm.est.parking = '50000'; TC.tm.est.elec = '300000'; TC.tm.off.elec = true; TC.tm.off['연체료'] = true;
   const h = TC.termHTML(); TC.termSave(false);
   const B = TC.BILLS.filter(i => i.k === k && (i.ym === '2026-08' || i.adhoc));
-  r6.push(['해지 패널 카드 — 관리비 탭 항목 전부(전기 · 수도 · 전력기금 · TV수신료 · 주차비 08.01~08.17 · 교통유발부담금 · 정화조청소비는 기간 없음) · 임대료 체크 잠김 · 체크 푼 전기요금은 발행 안 됨 · 주차비 퇴거 예상분 발행 · 연체료 빼면 청구 안 하고 정리일만 08.17(감면)',
+  r6.push(['해지 패널 카드 — 청구항목 탭 항목 전부(전기 · 수도 · 전력기금 · TV수신료 · 주차비 08.01~08.17 · 교통유발부담금 · 정화조청소비는 기간 없음) · 임대료 체크 잠김 · 체크 푼 전기요금은 발행 안 됨 · 주차비 퇴거 예상분 발행 · 연체료 빼면 청구 안 하고 정리일만 08.17(감면)',
     U.map(u => u.n).join() === '전기요금,수도요금,전력기금,TV수신료,주차비,교통유발부담금,정화조청소비' && U.find(u => u.n === '주차비').from === '2026-08-01' && !U.find(u => u.n === '정화조청소비').from
     && /계약 약정액이라 뺄 수 없습니다/.test(h) && /이번 회차 고지서 없음/.test(h)
     && !B.some(i => /전기요금 퇴거 예상분/.test(i.n)) && B.some(i => i.n === '주차비 퇴거 예상분' && i.sup === 50000)
@@ -1249,26 +1249,26 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   US.openCS('rent'); const lock = /<button class="tgl on" disabled title="계약서 약정 항목은 늘 사용합니다"/.test(US.csHTML());
   r6.push(['청구항목 사용 여부 — 수정 패널 스위치 · 미사용 가스요금을 켜고 저장 → 사용 · 관리비 정산 「+ 청구항목 추가」에 가스요금 · 전기요금을 끄고 저장 → 미사용 · 작성 중인 정산에서 빠짐 · 임대료 스위치 잠김 · 「이 청구항목 미사용」 확인 팝업 버튼 없음',
     off0 && hint && on && pick && hint2 && off && lock]); }
-/* 청구항목 설정 패널 — 칸 설명은 모두 ⓘ(마우스를 올리면) · 칸 아래 설명 문장 없음(우선순위 중복 오류만) · 관리비 탭 목록에 「검침값 참조」 없음 */
+/* 청구항목 설정 패널 — 칸 설명은 모두 ⓘ(마우스를 올리면) · 칸 아래 설명 문장 없음(우선순위 중복 오류만) · 청구항목 탭 목록에 「검침값 참조」 없음 */
 { const TP = new Function(stub + bare + '; return {openCS,csHTML,csSet,PRO3,set tab3(v){tab3=v;}};')();
   TP.openCS('gas'); const h = TP.csHTML(), tips = [...h.matchAll(/<span class="fk">([^<]+)<i class="tip" data-tip="([^"]+)">i<\/i>/g)].map(m => m[1]);
   const need = ['사용 여부', '발행 문서', '배분 우선순위', '배분 기준'].every(k => tips.includes(k)) && /data-tip="세금계산서\(과세\): 부가세 10%를 별도로 매긴다[^"]*계산서\(면세\)[^"]*일반내역서\(비과세\)[^"]*같은 문서끼리 묶여 계약당 1장으로 발행됩니다\."/.test(h)
     && /data-tip="끄면 이 건물에서 청구하지 않습니다[^"]*다시 켜면/.test(h) && /data-tip="사용량: [^"]*임대면적: [^"]*직접 입력: /.test(h) && !/class="hint"/.test(h) && /공용분은 언제나 전 유닛이 부담합니다/.test(h);
   TP.csSet('pr', 3); const dup = /class="hint"[^>]*color:var\(--danger\)">전기요금이\(가\) 이미 3번을 씁니다/.test(TP.csHTML());
-  TP.tab3 = '관리비'; const list = !/검침값 참조/.test(TP.PRO3('b1'));
-  r6.push(['청구항목 설정 패널 — 사용 여부 · 발행 문서 · 배분 우선순위 · 배분 기준 설명은 ⓘ(고른 값과 상관없이 고를 수 있는 값을 모두 설명) · 칸 아래 설명 문장 없음 · 우선순위 중복 오류만 칸 아래 빨간 글씨 · 관리비 탭 목록에 「검침값 참조」 없음',
+  TP.tab3 = '청구항목'; const list = !/검침값 참조/.test(TP.PRO3('b1'));
+  r6.push(['청구항목 설정 패널 — 사용 여부 · 발행 문서 · 배분 우선순위 · 배분 기준 설명은 ⓘ(고른 값과 상관없이 고를 수 있는 값을 모두 설명) · 칸 아래 설명 문장 없음 · 우선순위 중복 오류만 칸 아래 빨간 글씨 · 청구항목 탭 목록에 「검침값 참조」 없음',
     need && dup && list]); }
-/* 관리비 탭 사용여부 필터 — 미사용이면 가스요금 + 고정 줄 4개 · 사용이면 가스요금 없음 · 고정 줄은 늘 보임 */
+/* 청구항목 탭 사용여부 필터 — 미사용이면 가스요금 + 고정 줄 4개 · 사용이면 가스요금 없음 · 고정 줄은 늘 보임 */
 { const FC = new Function(stub + bare + '; return {PRO3,get fci(){return fci;},set tab3(v){tab3=v;}};')();
-  FC.tab3 = '관리비'; const nums = h => { const b = h.slice(h.indexOf('<tbody>'), h.indexOf('</tbody>')); return [...b.matchAll(/<td class="c"><b>(\d+)<\/b>/g)].map(m => +m[1]).join(); };
+  FC.tab3 = '청구항목'; const nums = h => { const b = h.slice(h.indexOf('<tbody>'), h.indexOf('</tbody>')); return [...b.matchAll(/<td class="c"><b>(\d+)<\/b>/g)].map(m => +m[1]).join(); };
   const h0 = FC.PRO3('b1'); FC.fci.use = '0'; const h1 = FC.PRO3('b1'); FC.fci.use = '1'; const h2 = FC.PRO3('b1'); FC.fci.use = '';
-  r6.push(['관리비 탭 사용여부 필터 — 「전체 사용여부」 · 미사용이면 가스요금(7)만 · 사용이면 가스요금만 빠짐(고정 줄 1 · 2 · 98 · 99는 사용) · 비정기 청구 · 연체료도 「사용」',
+  r6.push(['청구항목 탭 사용여부 필터 — 「전체 사용여부」 · 미사용이면 가스요금(7)만 · 사용이면 가스요금만 빠짐(고정 줄 1 · 2 · 98 · 99는 사용) · 비정기 청구 · 연체료도 「사용」',
     /전체 사용여부/.test(h0) && /비정기 청구<\/td><td><span class="bd ok">사용<\/span>/.test(h0) && /연체료<\/td><td><span class="bd ok">사용<\/span>/.test(h0) && nums(h0) === '1,2,3,4,5,6,7,8,9,10,98,99' && nums(h1) === '7' && nums(h2) === '1,2,3,4,5,6,8,9,10,98,99']); }
 /* 비정기 청구 · 연체료 줄도 누르면 상세(공통 규칙 · 수정 · 삭제 잠김) · 알림창(alert) 없음 — 저장을 막는 이유는 패널 안 빨간 글씨, 목업에서 안 하는 동작은 화면 아래 안내 */
 { const PX = new Function(stub + bare + '; return {PRO3,cdOpen,cdHTML,openCS,csHTML,csSet,csApply,MORE,get DRAWER(){return DRAWER;},set tab3(v){tab3=v;}};')();
-  PX.tab3 = '관리비'; PX.MORE.length = 0; const t = PX.PRO3('b1'), clk = /onclick="cdOpen\('adhoc'\)"/.test(t) && /onclick="cdOpen\('fee'\)"/.test(t);
-  PX.cdOpen('fee'); const hf = PX.cdHTML(), fee = /<div class="t">연체료<\/div>/.test(hf) && /임대차계약서/.test(hf) && /÷ 365/.test(hf) && /<button class="btn pri" disabled[^>]*>수정/.test(hf);
-  PX.cdOpen('adhoc'); const ha = PX.cdHTML(), adh = /<div class="t">비정기 청구<\/div>/.test(ha) && /<b>98<\/b>/.test(ha);
+  PX.tab3 = '청구항목'; PX.MORE.length = 0; const t = PX.PRO3('b1'), clk = /onclick="cdOpen\('adhoc'\)"/.test(t) && /onclick="cdOpen\('fee'\)"/.test(t);
+  PX.cdOpen('fee'); const hf = PX.cdHTML(), fee = /<div class="t">연체료<i class="tip"/.test(hf) && /임대차계약서/.test(hf) && /÷ 365/.test(hf) && /<button class="btn pri" disabled[^>]*>수정/.test(hf);
+  PX.cdOpen('adhoc'); const ha = PX.cdHTML(), adh = /<div class="t">비정기 청구<i class="tip"/.test(ha) && /<b>98<\/b>/.test(ha);
   PX.openCS(); PX.csSet('item', '__new'); PX.csApply(); const e1 = /color:var\(--danger\)">항목명을 입력하세요/.test(PX.csHTML()) && PX.DRAWER === 'chargeset';
   PX.csSet('name', '전기요금'); const e2 = /이미 있는 항목명입니다/.test(PX.csHTML());
   const src = require('fs').readFileSync(file, 'utf8'), noAlert = !/alert\(/.test(src) && /function say\(/.test(src);
@@ -1284,20 +1284,20 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const hp = MS.payHTML(), blk = /7월은 마감했습니다\. 그 달 날짜의 상계는 월 마감을 취소한 뒤 기록합니다/.test(hp) && /<button class="btn pri" disabled onclick="payConfirm\(\)">/.test(hp);
   MS.pm.date = '2026-08-10'; const open = !/월은 마감했습니다/.test(MS.payHTML());
   r6.push(['명세와 맞춤 — 마감한 달(7월) 날짜 상계는 확정 안 됨 · 마감한 달 보증금 예치 취소 안내는 「보증금 예치 · 반환으로」 · 청구는 「청구 추가 · 청구 감액으로」 · 보증금 반환 ⓘ에 옛 경로 없음', ok && blk && open]); }
-/* 배분 우선순위 고정 — 임대료 1 · 고정관리비 2 · 비정기 청구 98 · 연체료 99는 모든 건물 같음 · 나머지는 3~97 · 관리비 탭 맨 아래에 98 · 99 잠긴 줄 → 명세변경 23 */
+/* 배분 우선순위 고정 — 임대료 1 · 고정관리비 2 · 비정기 청구 98 · 연체료 99는 모든 건물 같음 · 나머지는 3~97 · 청구항목 탭 맨 아래에 98 · 99 잠긴 줄 → 명세변경 23 */
 { const PR = new Function(stub + bare + '; return {PRO3,openCS,csHTML,prioOf,BSET,PR_MIN,PR_MAX,set tab3(v){tab3=v;}};')();
   PR.BSET.rent = {pr: 7}; PR.BSET.mgmt = {pr: 9}; const fix = PR.prioOf('임대료') === 1 && PR.prioOf('고정관리비') === 2 && PR.prioOf('연체료') === 99;
   PR.openCS('rent'); const hr = PR.csHTML(), rLock = /type="number" min="3" max="97" step="1" value="1" disabled/.test(hr) && /1\(임대료\) · 2\(고정관리비\) · 98\(비정기 청구\) · 99\(연체료\)는 모든 건물에서 고정/.test(hr);
   PR.openCS('elec'); const he = PR.csHTML(), eOpen = /type="number" min="3" max="97" step="1" value="3" +\n/.test(he) || (/min="3" max="97"/.test(he) && !/value="3" disabled/.test(he));
-  PR.tab3 = '관리비'; const t = PR.PRO3('b1'), body = t.slice(t.indexOf('<tbody>'), t.indexOf('</tbody>'));
+  PR.tab3 = '청구항목'; const t = PR.PRO3('b1'), body = t.slice(t.indexOf('<tbody>'), t.indexOf('</tbody>'));
   const rows = [...body.matchAll(/<td class="c"><b>(\d+)<\/b>/g)].map(m => +m[1]);
   const tail = rows.slice(-2).join() === '98,99' && /비정기 청구/.test(body) && /연체료/.test(body) && /연체료<\/td>[\s\S]*?<td>임대차계약서<\/td>/.test(body) && rows.every((n, i) => !i || n > rows[i - 1]);
   const lockMark = [...body.matchAll(/<tr class="ni"[^>]*>\s*<td class="c"><b>(\d+)<\/b>/g)].map(m => m[1]).join() === '1,2,98,99' && !/>고정</.test(body) && !/fixr/.test(body);
-  r6.push(['배분 우선순위 고정 — 임대료 1 · 고정관리비 2(건물 설정이 있어도) · 수정 패널에서 잠김 · 다른 항목은 3~97 · 관리비 탭 맨 아래 비정기 청구 98 · 연체료 99(근거 문서 임대차계약서) 잠긴 줄 · 고정 번호 4줄은 이월 미납액 줄과 같은 연한 배경(「고정」 글자 없음)',
+  r6.push(['배분 우선순위 고정 — 임대료 1 · 고정관리비 2(건물 설정이 있어도) · 수정 패널에서 잠김 · 다른 항목은 3~97 · 청구항목 탭 맨 아래 비정기 청구 98 · 연체료 99(근거 문서 임대차계약서) 잠긴 줄 · 고정 번호 4줄은 이월 미납액 줄과 같은 연한 배경(「고정」 글자 없음)',
     fix && rLock && eOpen && PR.PR_MIN === 3 && PR.PR_MAX === 97 && tail && lockMark]); }
-/* 청구항목 상세 — 관리비 탭 더보기 ⋮(상세·수정) · 전기요금 상세에 계량기 보유 유닛과 최근 3개월 고지서 금액 · 임대료는 배분 기준 약정액 · 금액 안내 없음 */
+/* 청구항목 상세 — 청구항목 탭 더보기 ⋮(상세·수정) · 전기요금 상세에 계량기 보유 유닛과 최근 3개월 고지서 금액 · 임대료는 배분 기준 약정액 · 금액 안내 없음 */
 { const CD = new Function(stub + bare + '; return {cdOpen,cdHTML,ciDel,PRO3,MORE,BUILDINGS,BILL,set tab3(v){tab3=v;}};')();
-  CD.tab3 = '관리비'; CD.MORE.length = 0; const hrow = CD.PRO3('b1'); const dd = CD.MORE.some(x => x[0].t === '상세' && x[1].t === '수정');
+  CD.tab3 = '청구항목'; CD.MORE.length = 0; const hrow = CD.PRO3('b1'); const dd = CD.MORE.some(x => x[0].t === '상세' && x[1].t === '수정');
   CD.cdOpen('elec'); const h = CD.cdHTML(); CD.cdOpen('rent'); const r = CD.cdHTML();
   CD.MORE.length = 0; CD.PRO3('b1'); const dm = CD.MORE.find(x => x[0].go.includes("'임대료'")), dl = dm && dm[2].t === '삭제' && !!dm[2].off;
   CD.ciDel('rent'); const keepRent = CD.BUILDINGS[0].charge.some(c => c.it === '임대료');
@@ -1332,14 +1332,14 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   r6.push(['관련 계약 — 계약 고르면 귀속 대상 계약 · 카테고리 계약용(건물서류 지워짐) · 목록 제목 아래 「계약 · 본관801호 …」(관련 계약 칸 없음) · 계약 등록은 귀속 대상 고정 · 한 건씩 붙음',
     reset && /계약 · 카리나\|본관801호/.test(h) && /보증금관련/.test(h) && b.docs[0].k === 'b1본관801호' && /<th>파일 형식<\/th>/.test(t) && /<td>PDF<\/td>/.test(t) && !/· PDF ·/.test(t) && /\d{4}\.\d\d\.\d\d \d\d:\d\d<\/td>/.test(t) && !/<th>관련 계약<\/th>/.test(t)
     && /지금 등록 중인 계약/.test(hn) && !/관련 계약/.test(hn) && RC2.nc.files.length === 1 && RC2.nc.files[0].t === '사업자등록증']); }
-/* 감사 반영 — 계약 상세 자료 탭(관련 계약 문서) · 건물 목록 더보기(삭제는 유닛·계약 있으면 잠김) · 빈 관리비 탭에도 추가 버튼 */
+/* 감사 반영 — 계약 상세 자료 탭(관련 계약 문서) · 건물 목록 더보기(삭제는 유닛·계약 있으면 잠김) · 빈 청구항목 탭에도 추가 버튼 */
 { const AU = new Function(stub + bare + '; return {upOpen,upSave,upHTML,CTR3,PRO1,BUILDINGS,MORE,bDel,t청구,get up(){return up;},set tab3c(v){tab3c=v;}};')();
   const b = AU.BUILDINGS[0];
   AU.upOpen('b1', false, 'b1본관801호'); const hu = AU.upHTML(); Object.assign(AU.up.files[0], {t:'합의서.pdf', sz:'100 KB', ttl:'합의서', c:'계약서'}); AU.upSave();
   AU.tab3c = '자료'; const hc = AU.CTR3('b1본관801호');
   AU.MORE.length = 0; AU.PRO1(); const dm = AU.MORE.find(x => x[0].go.includes("pro-3/b1")); const lock = !!dm && dm.length === 2 && dm[0].t === '상세' && dm[1].t === '수정';   /* 더보기 = 상세 · 수정 */
   const nb = {id:'bx', name:'빈 건물', charge:[], units:[]}; const ec = AU.t청구(nb);
-  r6.push(['감사 반영 — 계약 상세 자료 탭에 그 계약 문서(합의서) · 귀속 대상 계약 · 건물 목록 더보기 상세 · 수정 · 빈 관리비 탭에 「+ 항목 추가」',
+  r6.push(['감사 반영 — 계약 상세 자료 탭에 그 계약 문서(합의서) · 귀속 대상 계약 · 건물 목록 더보기 상세 · 수정 · 빈 청구항목 탭에 「+ 항목 추가」',
     /계약 · 카리나\|본관801호/.test(hu) && !/관련 계약/.test(hu) && hc.includes('합의서') && !hc.includes('등기부등본') && lock && /항목 추가/.test(ec)]); }
 /* 요약 탭 아래쪽 — 청구 정보 · 건물관리자 · 위탁운영계약 · 운영 상태(패널로 수정). 설정 탭은 없다 */
 { const ST = new Function(stub + bare + '; return {PRO3,spOpen,spSave,spHTML,BUILDINGS,BLOG,dueStr,get sp(){return sp;},set tab3(v){tab3=v;}};')();
@@ -1368,7 +1368,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 주차 탭 — 실제 명부 31대를 한 줄에 한 대씩(계약 · 차량번호 순 · 계약은 칸) · 계약을 고르면 대수 · 무료 초과는 표 위 안내(누르면 그 계약) · 기타(건물 밖 · 본관501호 호텔 1대)는 무료 대수에 안 셈 → 명세변경 22 · 연락처 미확인 · 새로 넣을 때는 무료 초과 막힘 · 차량번호 중복 막힘 · 필터 */
 { const PT = new Function(stub + bare + '; return {PRO3,vehOpen,vehSave,vehMissing,vehDel,vehOf,vdOpen,vdHTML,CPARK,get vh(){return vh;},set tab3(v){tab3=v;},get fpk(){return fpk;},get VEH(){return VEH;}};')();
   PT.tab3 = '요약'; const sum = PT.PRO3('b1'); PT.tab3 = '주차'; const h0 = PT.PRO3('b1');
-  const order = h0.indexOf('>유닛<') < h0.indexOf('>주차<') && h0.indexOf('>주차<') < h0.indexOf('>관리비<');
+  const order = h0.indexOf('>유닛<') < h0.indexOf('>주차<') && h0.indexOf('>주차<') < h0.indexOf('>청구항목<');
   const rows = (h0.match(/onclick="vdOpen\('b1',\d+\)"><td class="c1"/g) || []).length;
   const flat = rows === 10 && /class="pgr"/.test(h0) && />4<\/button>/.test(h0) && /<th>차량번호<\/th><th>차량 소유자<\/th><th>연락처<\/th><th>차종<\/th><th>계약고유이름<\/th><th>주차구분<\/th>/.test(h0)
     && !/class="grp"/.test(h0) && !/전체 (펼치기|접기)/.test(h0) && !/무료 \d+대 초과/.test(h0) && !/무료 주차를 넘은 계약/.test(h0)
@@ -1384,7 +1384,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   PT.vehOpen('b1'); Object.assign(PT.vh, {k:'b1본관801호', plate:'88너8888', own:'김호텔', tel:'010-0000-0002', fee:'무료', loc:'기타', place:''}); PT.vehSave();
   const etc1 = PT.vehMissing().join() === '장소'; PT.vh.place = '아난티 호텔'; PT.vehSave(); PT.fpk.k = 'b1본관801호'; const h3 = PT.PRO3('b1'); PT.fpk.k = '';
   const etc = etc1 && PT.vehOf('b1본관801호').length === 6 && /기타 · 아난티 호텔/.test(h3) && /총 6대 · 무료 3대 \+ 월정액 2대 · 기타 1대/.test(h3);
-  r6.push(['주차 탭 — 유닛·주차·관리비 순 · 31대 한 단 명부(10대씩 쪽 나눔 · 차량번호 · 소유자 · 연락처 · 차종 · 계약고유이름 · 주차구분 · 요금부과) · 묶음 줄 · 펼치기 없음 · 계약을 고르면 「총 4대 · 무료 3대 + 월정액 0대 · 기타 1대」 · 무료 초과면 표 위 안내(누르면 그 계약) · 기타는 장소 필수 · 무료 대수에 안 셈 · 차량 줄을 누르면 상세 · 무료 초과로 새로 넣기 막힘 · 차량번호 중복 막힘',
+  r6.push(['주차 탭 — 유닛·주차·청구항목 순 · 31대 한 단 명부(10대씩 쪽 나눔 · 차량번호 · 소유자 · 연락처 · 차종 · 계약고유이름 · 주차구분 · 요금부과) · 묶음 줄 · 펼치기 없음 · 계약을 고르면 「총 4대 · 무료 3대 + 월정액 0대 · 기타 1대」 · 무료 초과면 표 위 안내(누르면 그 계약) · 기타는 장소 필수 · 무료 대수에 안 셈 · 차량 줄을 누르면 상세 · 무료 초과로 새로 넣기 막힘 · 차량번호 중복 막힘',
     order && !/등록 차량/.test(sum) && flat && pick && over && det && overFree && dupP && ok && etc]); }
 /* 주차 탭 검색 — 차량번호 · 소유자 · 연락처 · 계약고유이름 일부, 띄어쓰기 · 하이픈 무시 · 필터와 함께 · 계약 상세 주차 탭에는 검색 칸 없음 */
 { const PQ = new Function(stub + bare + '; return {PRO3,CTR3,get fpk(){return fpk;},set tab3(v){tab3=v;},set tab3c(v){tab3c=v;}};')();

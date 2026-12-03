@@ -809,7 +809,7 @@ BUILDINGS[0].units=UNITS.map(u=>{
     use:u.use||(u.st==='비운영중'?'기타':u.no==='본관101호'?'근린생활':'사무실'),...(u.memo?{memo:u.memo}:{})};
 });
 /* 청구항목 — 기준표 3.3. fixed는 고정액(계약 약정액), 나머지는 정산 항목이다.
-   pr은 기본 배분 우선순위다. 건물 관리 › 관리비 탭(PRO-3)에서 건물별로 덮어쓴다 → prioOf */
+   pr은 기본 배분 우선순위다. 건물 관리 › 청구항목 탭(PRO-3)에서 건물별로 덮어쓴다 → prioOf */
 const MASTER=[
  {code:'rent', name:'임대료',        bill:'세금계산서', unit:null, cycle:'매월',   tax:true,  src:'', doc:'임대차계약서', fixed:true, pr:1},
  {code:'mgmt', name:'고정관리비',     bill:'세금계산서', unit:null, cycle:'매월',   tax:true,  src:'', doc:'임대차계약서', fixed:true, pr:2},
@@ -929,7 +929,7 @@ function curItem(step){
   const list=stepItems(step);
   return list.find(m=>m.code===pCode) || list[0] || null;
 }
-/* 계량기 보유 유닛 (유닛 × 청구항목) — PRO-3 관리비 탭 / PRO-4 검침 설정 */
+/* 계량기 보유 유닛 (유닛 × 청구항목) — PRO-3 청구항목 탭 / PRO-4 검침 설정 */
 const ALL_U=UNITS.map(u=>u.no);
 /* 계기배율 — 계량기가 실사용량을 그대로 재지 않는 경우의 환산 계수.
    본관101호 에스씨케이컴퍼니는 1/30 계량기라 지침에 30을 곱해야 실사용량이 된다.
@@ -951,7 +951,7 @@ let METER={
  gas:  ['본관101호','본관B201호','별관201호'],
  fund: [], tv: [], traffic: [], septic: [], parking: [],
 };
-/* 건물별 항목 설정 — 정본은 PRO-3 관리비 탭 */
+/* 건물별 항목 설정 — 정본은 PRO-3 청구항목 탭 */
 let BSET={
  elec:{basis:'사용량',ref:null},
  water:{basis:'사용량+임대면적',ref:null},
@@ -962,11 +962,11 @@ let BSET={
  parking:{basis:'직접 입력',ref:null},
 };
 const DEFSET={basis:'임대면적',ref:null};
-/* ═══ 건물별 정산 자료 — 관리비 정산 · 청구서 발행 · 건물 관리비 탭이 보는 건물을 바꾸면 유닛 · 검침 · 설정 · 배율이 모두 그 건물 것으로 바뀐다.
+/* ═══ 건물별 정산 자료 — 관리비 정산 · 청구서 발행 · 건물 청구항목 탭이 보는 건물을 바꾸면 유닛 · 검침 · 설정 · 배율이 모두 그 건물 것으로 바뀐다.
    화면 코드는 UNITS · BILL · BILL_M · METER · BSET · CTMUL · SAVED · BLD를 그대로 쓰고, useB가 그 묶음을 갈아 끼운다 ═══ */
 let SB='b1', BLD=BUILDINGS[0];
 const SD={b1:{units:UNITS,BM:BILL_M,meter:METER,bset:BSET,ct:CTMUL,saved:SAVED,bld:BUILDINGS[0]}};
-/* 새로 등록한 건물 — 정산 자료는 없고, 관리비 탭(청구항목 설정)만 쓰는 건물 자신의 묶음. 유닛은 건물 유닛 탭을 따른다 */
+/* 새로 등록한 건물 — 정산 자료는 없고, 청구항목 탭(청구항목 설정)만 쓰는 건물 자신의 묶음. 유닛은 건물 유닛 탭을 따른다 */
 function lightSD(id){const b=BUILDINGS.find(x=>x.id===id); if(!b) return null;
   const d=b._sd||(b._sd={units:[],BM:{'2026-08':{}},meter:b.meter||(b.meter={}),bset:{},ct:{},saved:{},bld:b});
   d.units.splice(0,d.units.length,...(b.units||[]).map(u=>({no:u.no,st:u.st,ten:u.ten||'',ar:+u.area||0})));
@@ -1172,7 +1172,7 @@ function closeDrawer(){DRAWER=null;cs=null;render();}
 function dToggle(c){dPick.includes(c)?dPick=dPick.filter(x=>x!==c):dPick.push(c);render();}
 function dApply(){dPick.forEach(c=>{BILL[c].on=true;});DRAWER=null;dPick=[];render();}
 function delItem(code){BILL[code].on=false;render();}
-/* 새 회차를 열면 올라와 있는 항목 — 건물 관리비 탭에서 반복주기가 매월인 정산 항목 → PAY-10 */
+/* 새 회차를 열면 올라와 있는 항목 — 건물 청구항목 탭에서 반복주기가 매월인 정산 항목 → PAY-10 */
 function monthlyItems(bid){
   const b=BUILDINGS.find(x=>x.id===bid)||BUILDINGS[0];
   return (b.charge||[]).filter(x=>x.use&&!x.fixed&&x.cycle==='매월').map(x=>codeOf(x.it));
@@ -1503,7 +1503,7 @@ function drawerHTML(){
       ${rest.length? rest.map(card).join('')
         : '<div class="empty"><div class="t">추가할 항목이 없습니다</div>모든 항목이 이미 선택되어 있습니다.</div>'}
       ${rest.length?`<div class="hint" style="margin-top:16px">
-        배분 설정은 <b>건물 관리 › 관리비 탭(PRO-3)</b>에서 정합니다.</div>`:''}
+        배분 설정은 <b>건물 관리 › 청구항목 탭(PRO-3)</b>에서 정합니다.</div>`:''}
     </div>
     <div class="df">
       <button class="btn" onclick="closeDrawer()">취소</button>
@@ -1766,7 +1766,7 @@ function nbSave(){
     mgmtStart:nb.mg?nb.ms:'',mgmtEnd:nb.mg?nb.me:'',fee:nb.mg&&nb.fv?(nb.fk==='요율'?`임대료의 ${nb.fv}%`:`월 ${numOf(nb.fv).toLocaleString('ko-KR')}원`):'—',mode:'임대인 직수취',
     bondBank:[nb.bb.trim(),nb.bbr.trim()].filter(Boolean).join(' '),bondTel:nb.bt.trim(),bondMax:numOf(nb.bmax),bondNow:numOf(nb.bnow),
     fac:[],units:[],docs:[],billDay:nbBill(),dueDay:nbDue(),
-    /* 임대료 · 고정관리비는 모든 건물에 늘 있다(계약서 약정 항목). 나머지 청구항목은 관리비 탭에서 추가한다 */
+    /* 임대료 · 고정관리비는 모든 건물에 늘 있다(계약서 약정 항목). 나머지 청구항목은 청구항목 탭에서 추가한다 */
     charge:['임대료','고정관리비'].map(it=>({it,use:1,bill:'세금계산서',cycle:'매월',meter:'',mtr:'',basis:'',doc:'임대차계약서',fixed:true}))});
   const tx=txTrim(Object.fromEntries(TXF.map(([f])=>[f,nbTx(f)]))); if(txAny(tx)) BTAX[id]=tx;
   if(BPHOTO.new){BPHOTO[id]=BPHOTO.new;delete BPHOTO.new;}
@@ -1946,8 +1946,8 @@ function bopHTML(){
 }
 function PRO3(id){
   const b=BUILDINGS.find(x=>x.id===id)||BUILDINGS[0];
-  const T=['요약','계약','유닛','주차','관리비','보고서','자료','이력','발송'];
-  const body=({'요약':t요약,'계약':t계약,'유닛':t유닛,'주차':t주차,'관리비':t청구,'보고서':t보고서,'자료':t자료,'이력':b=>histHTML(histB(b),'b'+b.id,b.id),'발송':b=>mailTab(mailOfB(b.id),'mb'+b.id)}[tab3]||t요약)(b);
+  const T=['요약','계약','유닛','주차','청구항목','보고서','자료','이력','발송'];
+  const body=({'요약':t요약,'계약':t계약,'유닛':t유닛,'주차':t주차,'청구항목':t청구,'보고서':t보고서,'자료':t자료,'이력':b=>histHTML(histB(b),'b'+b.id,b.id),'발송':b=>mailTab(mailOfB(b.id),'mb'+b.id)}[tab3]||t요약)(b);
   return `
   <div class="ph">
     <div class="bsw">
@@ -2750,15 +2750,19 @@ function t자료(b,ck){
   return `${tabBar(fb,docBtns(L,`upOpen('${b.id}',false${ck?`,'${ck}'`:''})`))}<div class="tbl"><div class="tw">${docTable(L,PG.rows)}</div>${PG.pager}</div>`;
 }
 
-/* ═══ 청구항목 상세 — 관리비 탭의 더보기 「상세」. 설정을 한눈에 본다. 고치려면 「수정」 → PRO-3 ═══ */
+/* ═══ 청구항목 상세 — 청구항목 탭의 더보기 「상세」. 설정을 한눈에 본다. 고치려면 「수정」 → PRO-3 ═══ */
 let cd=null;
 /* 청구항목 삭제 — 이 건물 목록에서 빼고, 확정 전 정산에서도 뺀다. 이미 발행한 청구·원장은 항목 이름으로 남는다. 임대료·고정관리비는 빼지 않는다 */
-function ciDel(code){const b=BLD, c=b.charge.find(x=>codeOf(x.it)===code); if(!c||c.fixed) return;
+/* 지울 수 있나 — 임대료 · 고정관리비는 늘 있다. 한 번이라도 청구한 항목은 지우지 않고 미사용으로 바꾼다(지난 청구 · 원장이 이 항목을 쓴다) */
+const ciBilled=code=>Object.values(BILL_M||{}).some(B=>B&&B[code]&&B[code].on&&((B[code].supply||0)+(B[code].vat||0))>0);
+const ciDelOff=(c,code)=>c.fixed?'임대료 · 고정관리비는 모든 건물에 늘 있어 지울 수 없습니다':ciBilled(code)?'이미 청구한 적이 있어 지울 수 없습니다. 더 받지 않으려면 수정에서 미사용으로 바꾸세요':'';
+function ciDelAsk(code){cd={code,del:true};DRAWER='cidet';render(true);}
+function ciDel(code){const b=BLD, c=b.charge.find(x=>codeOf(x.it)===code); if(!c||ciDelOff(c,code)) return;
   b.charge=b.charge.filter(x=>x!==c); if(BILL[code]) BILL[code].on=false; DRAWER=null; cd=null; render(true);}
 const PSEUDO={
-  adhoc:{t:'비정기 청구',n:98,bill:'등록할 때 고름(세금계산서 · 계산서 · 일반내역서)',cy:'청구할 때마다',bs:'안분하지 않음 · 그 계약에만',doc:'건마다 다름',
+  adhoc:{t:'비정기 청구',n:98,bill:'등록할 때 고름',cy:'청구할 때마다',bs:'안분하지 않음 · 그 계약에만',doc:'건마다 다름',
     amt:'계약 상세 › 청구 추가에서 건마다 금액과 발행 문서를 정합니다. 등록하면 비정기 청구서가 바로 발행되고 원장에 오늘 날짜로 청구가 기록됩니다. 엘리베이터 사용료 · 수리비 · 위약금 · 원상복구비 등입니다.'},
-  fee:{t:'연체료',n:99,bill:'일반내역서 <span class="c2">비과세</span>',cy:'정기 청구서 발행 · 연체료 포함 수납 때',bs:'안분하지 않음 · 그 계약에만',doc:'임대차계약서',
+  fee:{t:'연체료',n:99,bill:'일반내역서 <span class="c2">비과세</span>',cy:'정기 청구서 발행 · 수납 때',bs:'안분하지 않음 · 그 계약에만',doc:'임대차계약서',
     amt:'미납액 × 연체이자율(계약마다, 기본 연 8%) × 연체일수 ÷ 365. 정기 청구서를 발행할 때 전날까지, 연체료 포함으로 받을 때 받은 날까지 청구합니다. 비정기 청구와 연체료 자체에는 붙지 않습니다.'}};
 function cdOpen(code){cd={code};DRAWER='cidet';render(true);}
 function cdHTML(){
@@ -2767,16 +2771,16 @@ function cdHTML(){
   const px=PSEUDO[cd.code];
   if(px){const R=(k,v)=>`<div class="fr"><span class="fk">${k}</span><span class="fv">${v}</span></div>`;
     return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
-    <div class="dh"><div><div class="t">${px.t}</div><div class="s">${BLD.name} · 청구항목 상세</div></div>
+    <div class="dh"><div><div class="t">${px.t}${tipI(px.amt)}</div><div class="s">${BLD.name} · 청구항목 상세</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fg"><div class="fl">설정 · 모든 건물 같음</div>
         ${R('사용 여부','<span class="bd ok">사용</span>')}${R('배분 우선순위',`<b>${px.n}</b>`)}${R('발행 문서',px.bill)}
         ${R('반복주기',px.cy)}${R('배분 기준',px.bs)}${R('근거 문서',px.doc)}</div>
-      <div class="fg"><div class="fl">금액</div><div class="c2" style="margin:0;white-space:normal">${px.amt}</div></div>
     </div>
     <div class="df"><button class="btn pri" disabled title="모든 건물에서 같아 바꿀 수 없습니다">수정</button>
-      <button class="btn" disabled title="모든 건물에서 같아 뺄 수 없습니다">삭제</button></div>
+      <button class="btn danger" disabled title="모든 건물에서 같아 뺄 수 없습니다">삭제</button>
+      <button class="btn" onclick="closeDrawer()">닫기</button></div>
   </div></div>`;}
   const b=BLD, m=M(cd.code), c=b.charge.find(x=>codeOf(x.it)===cd.code)||{}, st=resolve(cd.code), bill=c.bill||m.bill;
   const R=(k,v)=>`<div class="fr"><span class="fk">${k}</span><span class="fv">${v}</span></div>`;
@@ -2798,11 +2802,14 @@ function cdHTML(){
           <div style="display:flex;flex-wrap:wrap;gap:5px">${mt.length?mt.map(n=>`<span class="tag">${n}</span>`).join(''):'<span class="c2" style="margin:0">없음</span>'}</div></div>`:''}
       `}
     </div>
-    <div class="df"><button class="btn pri" onclick="closeDrawer();openCS('${cd.code}')">수정</button>
-      <button class="btn" ${c.fixed?'disabled title="계약서 약정 항목은 건물에서 빼지 않습니다"':''} onclick="ciDel('${cd.code}')">삭제</button></div>
+    ${cd.del?`<div class="df" style="flex-wrap:wrap"><div style="flex-basis:100%;margin-bottom:8px;color:var(--danger)">${c.it||m.name}${josaEul?josaEul(c.it||m.name):'을'} 이 건물에서 지웁니다. 되돌릴 수 없습니다</div>
+      <button class="btn danger" onclick="ciDel('${cd.code}')">삭제</button><button class="btn" onclick="cd.del=false;render(true)">취소</button></div>`
+    :`<div class="df"><button class="btn pri" onclick="closeDrawer();openCS('${cd.code}')">수정</button>
+      <button class="btn danger" ${ciDelOff(c,cd.code)?`disabled title="${ciDelOff(c,cd.code)}"`:''} onclick="cd.del=true;render(true)">삭제</button>
+      <button class="btn" onclick="closeDrawer()">닫기</button></div>`}
   </div></div>`;
 }
-/* 관리비 탭 필터 — 사용여부만. 고정 번호 줄(임대료 1 · 고정관리비 2 · 비정기 청구 98 · 연체료 99)은 늘 사용이라 「미사용」에서는 빠진다 */
+/* 청구항목 탭 필터 — 사용여부만. 고정 번호 줄(임대료 1 · 고정관리비 2 · 비정기 청구 98 · 연체료 99)은 늘 사용이라 「미사용」에서는 빠진다 */
 let fci={use:''};
 const setFci=(k,v)=>{fci[k]=v;render(true);};
 function t청구(b){
@@ -2829,9 +2836,9 @@ function t청구(b){
         <td>${c.fixed?'<span style="color:var(--muted)">계약 약정액</span>':(c.basis||'—')}</td>
         <td>${c.doc||`${st.by||m.src||''} ${st.doc||m.doc||''}`.trim()||'—'}</td>
         <td class="c">${moreCell([{t:'상세',go:`cdOpen(codeOf('${c.it}'))`},{t:'수정',go:`openCS(codeOf('${c.it}'))`},
-          {t:'삭제',go:`ciDel(codeOf('${c.it}'))`,off:c.fixed?'계약서 약정 항목은 건물에서 빼지 않습니다':''}])}</td></tr>`}).join('')}
+          {t:'삭제',go:`ciDelAsk(codeOf('${c.it}'))`,off:ciDelOff(c,codeOf(c.it))}])}</td></tr>`}).join('')}
         ${/* 비정기 청구 · 연체료 — 청구항목이 아니지만 배분 순서를 한눈에 보도록 맨 아래에 잠긴 줄로. 모든 건물 같음 · 늘 사용 */
-          fci.use==='0'?'':[[98,'비정기 청구','등록할 때 고름','청구할 때마다','엘리베이터 사용료 · 수리비 · 위약금 등',''],[99,'연체료','일반내역서 <span class="c2" style="margin:0 0 0 4px">비과세</span>','정기 청구서 · 수납 때','연 % 이율로 계산','임대차계약서']].map(([n,t,d,cy,bs,doc])=>`<tr class="ni" style="cursor:pointer" onclick="cdOpen('${n===98?'adhoc':'fee'}')">
+          fci.use==='0'?'':[PSEUDO.adhoc,PSEUDO.fee].map(x=>[x.n,x.t,x.bill.replace('<span class="c2">','<span class="c2" style="margin:0 0 0 4px">'),x.cy,x.bs,x.doc]).map(([n,t,d,cy,bs,doc])=>`<tr class="ni" style="cursor:pointer" onclick="cdOpen('${n===98?'adhoc':'fee'}')">
           <td class="c"><b>${n}</b></td><td class="c1">${t}</td><td><span class="bd ok">사용</span></td>
           <td style="white-space:nowrap">${d}</td><td>${cy}</td><td><span style="color:var(--muted)">${bs}</span></td><td>${doc||'<span style="color:var(--faint)">—</span>'}</td>
           <td class="c">${moreCell([{t:'상세',go:`cdOpen('${n===98?'adhoc':'fee'}')`},{t:'수정',off:'모든 건물에서 같아 바꿀 수 없습니다'},{t:'삭제',off:'모든 건물에서 같아 뺄 수 없습니다'}])}</td></tr>`).join('')}</tbody>
@@ -2960,7 +2967,7 @@ function stBillOne(m){
   </div>
   <div class="hint">
     ${m.src} ${m.doc}의 금액을 그대로 옮겨 적으세요. 이 금액을 아래에서 유닛별로 나눕니다.<br>
-    배분 기준${isMetered(m.code)?'과 계량기 설정':''}은 <b>건물 관리 › 관리비</b>에서 바꿉니다.</div>`;
+    배분 기준${isMetered(m.code)?'과 계량기 설정':''}은 <b>건물 관리 › 청구항목</b>에서 바꿉니다.</div>`;
 }
 
 /* ── 2단계 · 검침 ── */
@@ -3868,7 +3875,7 @@ function TMPMAN(){
   ${card('처음 시작할 때','건물 하나를 이 순서대로 한 번만 하면 됩니다. 건물이 여러 개면 건물마다 반복합니다.',
     step(1,'건물 등록','건물 관리 › 새로운 건물 등록','주소 · 임대인 · 입금 받을 계좌 · 청구일과 납부마감일을 넣습니다. '+L('건물 등록','pro-2'),'청구일과 납부마감일은 모든 임차인에게 똑같이 적용됩니다.')
    +step(2,'유닛 등록','건물 상세 › 유닛 탭 › 유닛 등록','유닛마다 면적을 넣고, 전기 · 수도 · 가스 계량기가 달려 있으면 체크합니다. '+L('건물 관리','pro-1'),'관리비는 면적과 계량기로 나눕니다. 계량기를 빠뜨리면 그 유닛은 사용량으로 나눠지지 않습니다.')
-   +step(3,'관리비 항목 설정','건물 상세 › 관리비 탭','이 건물이 받는 관리비 항목(전기요금 · 수도요금 · 정화조청소비 등)을 켜고, 어떻게 나눌지(면적 · 사용량) 정합니다.','이 단계를 건너뛰면 임대료 · 고정관리비만 청구됩니다.')
+   +step(3,'청구항목 설정','건물 상세 › 청구항목 탭','이 건물이 받는 청구항목(전기요금 · 수도요금 · 정화조청소비 등)을 켜고, 어떻게 나눌지(면적 · 사용량) 정합니다.','이 단계를 건너뛰면 임대료 · 고정관리비만 청구됩니다.')
    +step(4,'계약 등록','계약 관리 › 새로운 계약 등록','임차인 정보와 임대료 · 고정관리비 · 보증금을 넣습니다. '+L('계약 등록','ctr-2'),'이미 입주해 있는 임차인은 계약상태를 <b>진행중</b>으로 고릅니다. 새 계약은 <b>준비중</b>으로 넣고, 입주하면 진행중으로 바꿉니다.')
    +step(5,'받은 보증금 넣기','계약 상세 › 원장 › 보증금 예치','이미 받은 보증금이 있으면 금액과 받은 날을 넣습니다.','넣지 않으면 보증금 잔액이 0원으로 보입니다.'))}
   ${card('매달 할 일','청구일이 오기 전부터 이 순서로 합니다. 해야 할 일은 대시보드에 모여 있습니다. '+L('대시보드','dash-1'),
@@ -4461,7 +4468,7 @@ function ISSUE0(){
       if(sm('amt')===0) return null;
       return {...S,supply:sm('supply'),vat:sm('vat'),amt:sm('amt')};
     };
-    /* 청구 대상 — 계약의 고정액 약정 + 건물 관리비 탭의 정산 항목 전부. 정산 항목은 계약에 두지 않고 건물을 따른다 */
+    /* 청구 대상 — 계약의 고정액 약정 + 건물 청구항목 탭의 정산 항목 전부. 정산 항목은 계약에 두지 않고 건물을 따른다 */
     const bd=BUILDINGS.find(x=>x.id===c.b)||{}, varItems=(bd.charge||[]).filter(x=>x.use&&!x.fixed).map(x=>[x.it]);
     const items=[...c.it.filter(x=>itemCalc(x[0])==='고정액'),...varItems];
     const lines=items.map(x=>lineOf(x,c.units||c.no)).filter(Boolean)
@@ -4608,7 +4615,7 @@ function PAY1(){
     <b>약정</b>(임대료·고정관리비)은 계약에 등록된 청구 약정에서, <b>정산</b> 항목은
     <b>관리비 정산(PAY-10)</b> 확정 결과에서 가져온다.<br>
     <b>근거</b>는 그 금액을 뒷받침하는 문서다. 임차인이 산출 근거를 물으면 이 문서를 보여준다.
-    항목별 근거 문서는 <b>건물 관리 › 관리비</b>에서 정한다.<br>
+    항목별 근거 문서는 <b>건물 관리 › 청구항목</b>에서 정한다.<br>
     <b>이번 회차 대상 항목만 올라온다.</b> 고정액은 약정의 반복주기로, 정산은
     <b>관리비 정산에서 선택한 항목</b>으로 정해진다. 격월·반기 항목의 비대상 회차는
     관리비 정산에서 이미 빠졌으므로 여기에 나오지 않는다.<br>
@@ -6466,7 +6473,7 @@ function ciHTML(){
       <button class="btn pri" ${ok?'':'disabled'} onclick="ciSave()">저장</button></div>
   </div></div>`;
 }
-/* 계약마다 다른 것은 고정액(임대료·고정관리비)뿐이다. 전기·수도 같은 정산 항목은 계약에 두지 않고 건물 관리비 탭을 그대로 따른다 → PAY-3 */
+/* 계약마다 다른 것은 고정액(임대료·고정관리비)뿐이다. 전기·수도 같은 정산 항목은 계약에 두지 않고 건물 청구항목 탭을 그대로 따른다 → PAY-3 */
 /* 임대료 인상 예약 — 요약 탭 카드(화면 폭 전체). 적용일부터 자동으로 새 금액 → PAY-3 · 4.2.7 */
 function CTR3adj(c,k){
   const d8=d=>d.replace(/-/g,'.'), dash='<span style="color:var(--faint)">—</span>';
@@ -6754,7 +6761,7 @@ function termMode(k,out){const c=CTRS.find(x=>ckey(x)===k); if(!out||!c) return 
   const ym=out.slice(0,7); if(ym<SETTLE.ym||closedBy(c.b,ym,TODAY_S)) return 'none'; if(c.b!=='b1') return 'other'; if(ym>SETTLE.ym) return 'later';
   const z=ISS[k]; if(z) return z.term?'done':'after';
   return dnum(out)<dnum(billOn(ym))?'now':'reg';}
-/* 정산 항목 카드 — 정기 청구서처럼 건물 관리비 탭에서 쓰는 항목을 모두 올린다. 담당자는 금액을 넣거나 체크를 풀어 뺀다.
+/* 정산 항목 카드 — 정기 청구서처럼 건물 청구항목 탭에서 쓰는 항목을 모두 올린다. 담당자는 금액을 넣거나 체크를 풀어 뺀다.
    청구 전 기간 = 「마지막으로 정기 청구서에 실은 정산 기간의 다음날 ~ 해지일」. 그 몫을 퇴거 예상분으로 받는다 → 확인요청 답변 질문 2-2 · 9
      고지서 기간이 있는 항목   now: 이번 회차 정산을 싣지 않으므로 이번 정산 기간의 첫날부터 · reg · after: 이번 정산 기간 끝 다음날부터
      직접 입력 항목(주차비)    now: 그 달 1일부터(달 단위 요금) · reg · after: 이번 회차 정기 청구서에 실리므로 카드 없음
