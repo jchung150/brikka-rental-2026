@@ -692,6 +692,8 @@ const MENU=[
    {id:'user-2',n:'사용자 관리',sid:'USER-2',i:'users'},
    {id:'sys-1',n:'운영사 관리',sid:'SYS-1',i:'cog'},
    {id:'user-1',n:'프로필',sid:'USER-1',i:'user'}]},
+ /* 임시 — 사용 매뉴얼 초안(대표 검토용). 배포용 매뉴얼로 옮기면 지운다 */
+ {id:'tmp-man',n:'사용 매뉴얼 (임시)',sid:'삭제 예정',i:'file'},
  /* 임시 — 메일 문구 검토용(초안, 대표 검토 중 · 명세변경에는 아직 없음). 검토가 끝나면 지운다 */
  {id:'tmp-mail',n:'메일 문구 (임시)',sid:'삭제 예정',i:'mail'},
  /* 임시 — 문서 검토용. 보내는 PDF를 화면 크기로 크게 본다. 검토가 끝나면 지운다 */
@@ -3847,6 +3849,33 @@ function TMPREP(){
   <div class="hint">건물 상세 › 보고서 탭에서 보내는 PDF와 같은 내용입니다(마감 전인 달은 숫자가 바뀔 수 있음). 문구 · 칸 · 순서를 여기서 보고 고칠 곳을 말씀해 주세요. 검토가 끝나면 이 메뉴는 지웁니다.</div>`;
 }
 /* ═══ UI/UX 정보 (임시) — 발견사항_261201.md 공통(C) 기준을 한 화면에 모은 대표 검토용. 검토가 끝나면 지운다 ═══ */
+/* 임시 — 사용 매뉴얼 초안. 처음 시작할 때와 매달 할 일을 순서대로. 단계마다 어디서 · 무엇을 · 놓치기 쉬운 점 하나 */
+function TMPMAN(){
+  const L=(t,to)=>`<span class="c" style="color:var(--pri);cursor:pointer" onclick="go('${to}')">${t} →</span>`;
+  const step=(n,t,where,body,tip)=>`<div style="display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)">
+      <div style="flex:none;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">${n}</div>
+      <div style="min-width:0;line-height:1.7"><div style="font-weight:700;font-size:15px">${t}</div>
+        <div class="c2" style="margin:0;white-space:normal">${where}</div>
+        <div style="margin-top:4px">${body}</div>
+        ${tip?`<div style="margin-top:6px;padding:8px 10px;background:var(--pri-bg);border-radius:var(--r-sm);font-size:13px">${tip}</div>`:''}</div></div>`;
+  const card=(t,sub,steps)=>`<div class="card"><div class="ct">${t}</div><div class="cc" style="padding-bottom:6px"><div class="c2" style="margin:0 0 10px;white-space:normal">${sub}</div>${steps}</div></div>`;
+  return `<div class="ph"><h1>사용 매뉴얼 (임시)</h1><span class="sid">삭제 예정</span></div>
+  ${card('처음 시작할 때','건물 하나를 이 순서대로 한 번만 하면 됩니다. 건물이 여러 개면 건물마다 반복합니다.',
+    step(1,'건물 등록','건물 관리 › 새로운 건물 등록','주소 · 임대인 · 입금 받을 계좌 · 청구일과 납부마감일을 넣습니다. '+L('건물 등록','pro-2'),'청구일과 납부마감일은 모든 임차인에게 똑같이 적용됩니다.')
+   +step(2,'유닛 등록','건물 상세 › 유닛 탭 › 유닛 등록','유닛마다 면적을 넣고, 전기 · 수도 · 가스 계량기가 달려 있으면 체크합니다. '+L('건물 관리','pro-1'),'관리비는 면적과 계량기로 나눕니다. 계량기를 빠뜨리면 그 유닛은 사용량으로 나눠지지 않습니다.')
+   +step(3,'관리비 항목 설정','건물 상세 › 관리비 탭','이 건물이 받는 관리비 항목(전기요금 · 수도요금 · 정화조청소비 등)을 켜고, 어떻게 나눌지(면적 · 사용량) 정합니다.','이 단계를 건너뛰면 임대료 · 고정관리비만 청구됩니다.')
+   +step(4,'계약 등록','계약 관리 › 새로운 계약 등록','임차인 정보와 임대료 · 고정관리비 · 보증금을 넣습니다. '+L('계약 등록','ctr-2'),'이미 입주해 있는 임차인은 계약상태를 <b>진행중</b>으로 고릅니다. 새 계약은 <b>준비중</b>으로 넣고, 입주하면 진행중으로 바꿉니다.')
+   +step(5,'받은 보증금 넣기','계약 상세 › 원장 › 보증금 예치','이미 받은 보증금이 있으면 금액과 받은 날을 넣습니다.','넣지 않으면 보증금 잔액이 0원으로 보입니다.'))}
+  ${card('매달 할 일','청구일이 오기 전부터 이 순서로 합니다. 해야 할 일은 대시보드에 모여 있습니다. '+L('대시보드','dash-1'),
+    step(1,'관리비 정산','관리비 정산','고지서 금액과 계량기 검침값을 넣고 확정합니다. '+L('관리비 정산','pay-10'),'확정하지 않으면 그 달 청구서를 발행할 수 없습니다.')
+   +step(2,'청구서 발행','청구서 발행','금액을 확인하고 발행합니다. 메일로 보낼지 함께 고릅니다. '+L('청구서 발행','pay-1'),'')
+   +step(3,'입금 확인','입금 매칭','통장에 들어온 돈을 어느 청구서의 입금인지 맞춥니다. 대부분은 자동으로 맞춰지고, 남은 것만 직접 고릅니다. '+L('입금 매칭','pay-13'),'맞추지 않은 입금은 미납으로 남습니다.')
+   +step(4,'미납 챙기기','미납 관리','납부마감일이 지나도 안 낸 임차인을 보고 연락합니다. '+L('미납 관리','pay-2'),''))}
+  ${card('계약이 바뀔 때','',
+    step('·','임대료가 오를 때','계약 상세 › 임대료 인상 예약','적용일과 새 금액을 넣어 두면 그날부터 새 금액으로 청구합니다.','')
+   +step('·','재계약','계약 상세 › 재계약','기간과 금액만 새로 넣습니다. 보증금과 주차 차량은 그대로 넘어갑니다.','')
+   +step('·','나갈 때','계약 상세 › 해지 처리','해지일을 넣고, 보증금은 원장에서 미납을 빼고 돌려줍니다.',''))}`;
+}
 function TMPUX(){
   const card=(t,body,id)=>`<div class="card"><div class="ct">${t}${id?`<span class="c2" style="margin:0 0 0 6px;font-weight:400">${id}</span>`:''}</div><div class="cc" style="padding-bottom:14px">${body}</div></div>`;
   const tbl=(head,rows)=>`<div class="tw" style="border:1px solid var(--line);border-radius:var(--r-sm);margin:4px 0 10px"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td style="white-space:normal">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -7590,6 +7619,7 @@ function render(keep){
   else if(id==='tmp-mail'){html=TMPMAIL();crumb='<b>메일 문구 (임시)</b>';}
   else if(id==='tmp-rep'){html=TMPREP();crumb='<b>월 마감 보고서 (임시)</b>';}
   else if(id==='tmp-stmt'){html=TMPSTMT();crumb='<b>원장 명세서 (임시)</b>';}
+  else if(id==='tmp-man'){html=TMPMAN();crumb='<b>사용 매뉴얼 (임시)</b>';}
   else if(id==='tmp-ux'){html=TMPUX();crumb='<b>UI/UX 정보 (임시)</b>';}
   else{html=TODO(id);const g=MENU.find(m=>m.items&&m.items.some(i=>i.id===id));
     const m=ALL.find(i=>i.id===id);
