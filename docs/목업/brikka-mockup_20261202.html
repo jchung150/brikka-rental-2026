@@ -794,6 +794,11 @@ const ROOF=999;
 const flName=fl=>fl===ROOF?'옥상':fl>0?fl+'층':'지하 '+Math.abs(fl)+'층';
 const flKind=fl=>fl===ROOF?'옥상':fl<0?'지하':'지상';
 const flOf=(fk,fl)=>fk==='옥상'?ROOF:(fk==='지하'?-1:1)*parseInt(fl);
+/* 층 드롭다운 — 건물 등록 때 넣은 층수(동마다 지하 N층 ~ 지상 N층 + 옥상)만 고른다. 값은 「지상|5」 꼴 */
+function flSel(b,dong,fk,fl,on,cls){const g=(b.dong||[]).find(x=>x.n===dong)||{up:b.up,down:b.down}, o=[];
+  for(let i=g.down;i>=1;i--) o.push(['지하|'+i,'지하 '+i+'층']); for(let i=1;i<=g.up;i++) o.push(['지상|'+i,i+'층']); o.push(['옥상|','옥상']);
+  const cur=fk&&(fk==='옥상'?'옥상|':fk+'|'+fl);
+  return `<select class="${cls||'ws'}" onchange="${on}">${cur&&o.some(x=>x[0]===cur)?'':'<option value="">층을 고르세요</option>'}${o.map(([v,t])=>`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`).join('')}</select>`;}
 /* 건물 상세 유닛 탭 — 층은 유닛 번호에서, 용도는 예시값. 전용면적은 임대면적의 62%(예시) */
 BUILDINGS[0].units=UNITS.map(u=>{
   const b=u.no.match(/B(\d)\d\d호$/), m=u.no.match(/(\d+)(층|호)$/);
@@ -2425,6 +2430,8 @@ function unMissing(){const b=BUILDINGS.find(x=>x.id===un.bid), m=[];
   if(!un.no.trim()) m.push('유닛번호'); else if(b.units.some(u=>u.no===un.no.trim())) m.push('유닛번호(이 건물에 이미 있음)');
   if(!un.fl) m.push('층'); if(!un.use) m.push('유닛용도'); if(!(parseFloat(un.area)>0)) m.push('임대면적');
   if(parseFloat(un.net)>parseFloat(un.area)) m.push('전용면적(임대면적보다 클 수 없음)');
+  if(String(un.area).trim()&&!/^[\d,]+(\.\d+)?$/.test(String(un.area).trim())) m.push('임대면적(숫자만)');
+  if(String(un.net).trim()&&!/^[\d,]+(\.\d+)?$/.test(String(un.net).trim())) m.push('전용면적(숫자만)');
   return m;}
 function unSave(){un.tried=true; if(unMissing().length){render(true);return;}
   const b=BUILDINGS.find(x=>x.id===un.bid), area=parseFloat(un.area), net=parseFloat(un.net)||0;
@@ -2450,7 +2457,7 @@ function unHTML(){
     <div class="db">
       <div class="fsub" style="margin-top:0">위치</div>
         ${b.dong&&b.dong.length>1?R('동',S('dong',b.dong.map(g=>g.n),'','ws'),1):''}
-        ${R('층',S('fk',['지상','지하','옥상'],'','ws')+`<input type="text" inputmode="numeric" value="${un.fl}" onchange="unSet('fl',this.value)" style="max-width:64px;text-align:right"><span class="c2">층</span>`,1)}
+        ${R('층',flSel(b,un.dong,un.fl?un.fk:'',un.fl,"const [k,n]=this.value.split('|');un.fk=k;unSet('fl',k==='옥상'?String(roofNo(BUILDINGS.find(x=>x.id===un.bid),un.dong)):n)"),1)}
         ${R('유닛번호',T('no','층을 고르면 채워집니다','wm'),1,UTIP.no)}
       <div class="fsub">유닛 정보</div>
         ${R('유닛용도',S('use',UNIT_USE,'유닛용도를 고르세요'),1)}
@@ -2549,7 +2556,7 @@ function udHTML(){
     const S=(k,opts,dis)=>`<select ${dis?'disabled':''} onchange="ud.f.${k}=this.value;render(true)" style="${inp}">${opts.map(o=>`<option ${f[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
     body=`<div class="fg"><div class="fl">유닛 정보</div>
       ${b.dong?R('동',S('dong',b.dong.map(g=>g.n))):''}
-      ${R('층',S('fk',['지상','지하','옥상'])+(f.fk==='옥상'?'':`<input type="text" inputmode="numeric" value="${f.fl}" oninput="ud.f.fl=this.value" style="${inp};max-width:60px"><span class="c2" style="margin:0">층</span>`))}
+      ${R('층',flSel(b,f.dong,f.fk,f.fl,"const [k,n]=this.value.split('|');ud.f.fk=k;ud.f.fl=n;render(true)"))}
       ${R('유닛번호',had?`<span class="fv">${u.no} <span class="lock">계약이 있었던 유닛은 바꿀 수 없음</span></span>`:T('no',160))}
       ${R('유닛용도',S('use',UNIT_USE))}
       ${R('임대면적',T('area',110)+'<span class="c2" style="margin:0">㎡</span>')}
