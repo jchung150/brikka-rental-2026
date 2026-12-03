@@ -2421,9 +2421,9 @@ const meterUsed=(b,code)=>b.charge.some(c=>c.use&&codeOf(c.it)===code);
 function setMeters(no,on){Object.keys(on).forEach(code=>{const L=METER[code]||(METER[code]=[]), i=L.indexOf(no);
   if(on[code]&&i<0) L.push(no); if(!on[code]&&i>=0) L.splice(i,1); SAVED[code]=null;});}
 let un=null;
-/* 동 칸 — 늘 보인다. 동이 하나뿐이면 그 동(이름이 없으면 「—」)으로 잠그고 이유를 한 줄로 */
+/* 동 칸 — 늘 보인다. 동이 하나뿐이면 그 동(이름이 없으면 「—」)을 값으로 보여 준다 */
 const dongOne=b=>!(b.dong&&b.dong.length>1);
-const dongLock=b=>`<span class="fv">${(b.dong&&b.dong[0].n)||'—'} <span class="lock">동이 하나인 건물입니다</span></span>`;
+const dongLock=b=>`<span class="fv">${(b.dong&&b.dong[0].n)||'—'}</span>`;
 /* 유닛 임대면적 합계 = 건물 임대면적(B-63 · B-65 · 명세변경 59). except: 수정 중인 유닛은 빼고 센다 */
 const uSum=(b,except)=>Math.round(b.units.filter(u=>u.no!==except).reduce((a,u)=>a+(+u.area||0),0)*100)/100;
 const uRest=(b,except)=>Math.round(((+b.area||0)-uSum(b,except))*100)/100;
