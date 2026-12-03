@@ -6622,7 +6622,7 @@ function cpkOpen(k){const c=CTRS.find(x=>ckey(x)===k), b=BUILDINGS.find(x=>x.id=
 function cx3Open(k,mode){const c=CTRS.find(x=>ckey(x)===k), A=c.ag||{};
   const CP=CPARTY[k]||{}, PX=CPROXY[k]||{};
   cx3={k,mode,rf:{rb:'',ra:'',rn:'',...(CREF[k]||{})},ppl:pplOf(c).map(x=>({...x})),diff:!!CPARTY[k],cp:{n:'',biz:'',ceo:'',tel:'',mail:'',addr:'',rb:'',ra:'',rn:'',...CP},px_on:!!CPROXY[k],px:{n:'',tel:'',mail:'',addr:'',...PX},
-    kind:ctrKind(c),start:c.base,end:ctrEnd(c),dep:String(ctrDeposit(c)),
+    kind:ctrKind(c),st:c.st,start:c.base,end:ctrEnd(c),dep:String(ctrDeposit(c)),
     has:!!c.ag,an:A.n||'',aceo:A.ceo||'',ano:A.no||'',atel:A.tel||'',aaddr:A.addr||'',afee:A.fee||'',memo:c.memo||''};DRAWER='c3x';render(true);}
 function chvOpen(k){cx3={k,mode:'hvac',hv:(CHVAC[k]||[]).map(x=>({...x,q:String(x.q)}))};if(!cx3.hv.length) cx3.hv.push({n:'',q:'1',t:'',m:''});DRAWER='c3x';render(true);}
 const hvOk=()=>cx3.hv.every(x=>x.n.trim()&&parseInt(x.q)>0&&x.t);
@@ -6632,7 +6632,7 @@ function cx3Save(){const c=CTRS.find(x=>ckey(x)===cx3.k);
   if(cx3.mode==='park'){const b=BUILDINGS.find(x=>x.id===c.b);
     CPARK[cx3.k]={...(CPARK[cx3.k]||{}),free:parseInt(cx3.free)||0};}
   else if(cx3.mode==='ctr'){if(!cx3.start||!cx3.end||dnum(cx3.end)<dnum(cx3.start)) return;
-    Object.assign(c,{base:cx3.start,end:cx3.end});}
+    Object.assign(c,{base:cx3.start,end:cx3.end}); if((c.st==='준비중'||c.st==='진행중')&&!(c.prev&&c.st==='준비중')) c.st=cx3.st;}
   else if(cx3.mode==='dep'){Object.assign(c,{dep:numOf(cx3.dep)}); if(cx3.rf.ra.trim()) CREF[cx3.k]={rb:cx3.rf.rb.trim(),ra:cx3.rf.ra.trim(),rn:cx3.rf.rn.trim()}; else delete CREF[cx3.k];}
   else if(cx3.mode==='ag') c.ag=cx3.an.trim()?{n:cx3.an.trim(),ceo:cx3.aceo,no:cx3.ano,tel:cx3.atel,addr:cx3.aaddr,fee:String(cx3.afee).trim()}:null;
   else if(cx3.mode==='memo') c.memo=cx3.memo.trim();
@@ -6661,7 +6661,11 @@ function cx3HTML(){
     :cx3.mode==='ctr'?F('유닛',`<span class="fv">${c.no} <span class="c2" style="margin:0">수정 불가</span></span>`)
       +F('임차인',`<span class="fv">${c.ten} <span class="c2" style="margin:0">임차인 관리에서 고칩니다</span></span>`)
       +F('사업자구분',`<span class="fv">${ctrKind(c)} <span class="c2" style="margin:0">임차인 관리에서 고칩니다</span></span>`)
-      +F('계약상태',`<span class="fv">${c.st} <span class="c2" style="margin:0">해지 처리로 바뀝니다</span></span>`)
+      +F('계약상태',(c.st==='준비중'||c.st==='진행중')&&!(c.prev&&c.st==='준비중')
+        ?`<select onchange="cx3.st=this.value;render(true)" style="${inp};width:120px">${['준비중','진행중'].map(v=>`<option ${cx3.st===v?'selected':''}>${v}</option>`).join('')}</select><i class="tip" data-tip="종료됨 · 파기됨은 해지 처리로 바뀝니다">i</i>`
+        :`<span class="fv">${c.st} <span class="c2" style="margin:0">${c.prev&&c.st==='준비중'?'연장 계약은 시작일에 진행중이 됩니다':'해지 처리로 바뀝니다'}</span></span>`)
+      +(cx3.st!==c.st&&cx3.st==='진행중'?`<div class="hint" style="color:var(--warn)">${ledgerOf(ckey(c)).bal.임대보증금<ctrDeposit(c)?'보증금을 아직 다 받지 않았습니다. ':''}진행중으로 바꾸면 청구 약정에 따라 청구가 시작됩니다. 청구서 발송은 따로 합니다.</div>`
+        :cx3.st!==c.st&&cx3.st==='준비중'?`<div class="hint" style="color:var(--warn)">준비중으로 바꾸면 청구가 멈추고, 다음 청구일에 청구서를 발행하지 않습니다.</div>`:'')
       +F('계약시작일',I('start',160,'date'))+F('계약종료일',I('end',160,'date'))
       +`<div class="hint" style="color:var(--warn)">계약시작일을 바꾸면 계약 기간 · 유닛상태 · 공실률 집계가 바뀝니다. 청구는 기산일을 따르므로 바뀌지 않습니다.</div>`
       +`<div style="margin-top:14px">`+`<label class="ck" style="display:flex;margin-bottom:10px"><input type="checkbox" ${cx3.diff?'checked':''} onchange="cx3.diff=this.checked;render(true)">임차인과 계약자가 다름</label>`
