@@ -1370,9 +1370,8 @@ function csHTML(){
       <div class="s">${BLD.name}${cs.editing?' · 수정':''}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
-      ${cs.fixed?'<div class="prev" style="margin:0 0 14px"><div class="pt">계약서 약정 항목</div>임대료·고정관리비는 금액·반복주기·근거 문서·배분 방식이 계약서로 정해집니다. 이 건물에서는 <b>발행 문서</b>만 바꿉니다. 배분 우선순위는 임대료 1 · 고정관리비 2로 고정입니다. 금액은 계약 상세 › 임대료·관리비에서 바꿉니다.</div>':''}
       <div class="fg"><div class="fl">항목</div>
-        <div class="fr"><span class="fk">청구항목</span>
+        <div class="fr"><span class="fk">청구항목${cs.fixed?tipI('임대료와 고정관리비는 계약서대로 청구합니다. 여기서는 발행 문서만 고를 수 있습니다. 금액은 계약 상세 › 임대료 · 관리비에서 바꿉니다'):''}</span>
           <select onchange="csSet('item',this.value)" ${cs.fixed?'disabled':''}>
             ${MASTER.map(x=>`<option value="${x.code}" ${!cs.neu&&x.code===cs.item?'selected':''}
               ${used.includes(x.name)&&x.code!==cs.item?'disabled':''}>${x.name}${
@@ -1764,7 +1763,9 @@ function nbSave(){
     acct,acctName:nb.rn.trim(),feeAcct:nb.same?acct:`${nb.fb.trim()} ${nb.fa.trim()}`,feeAcctName:nb.same?nb.rn.trim():nb.fn.trim(),
     mgmtStart:nb.mg?nb.ms:'',mgmtEnd:nb.mg?nb.me:'',fee:nb.mg&&nb.fv?(nb.fk==='요율'?`임대료의 ${nb.fv}%`:`월 ${numOf(nb.fv).toLocaleString('ko-KR')}원`):'—',mode:'임대인 직수취',
     bondBank:[nb.bb.trim(),nb.bbr.trim()].filter(Boolean).join(' '),bondTel:nb.bt.trim(),bondMax:numOf(nb.bmax),bondNow:numOf(nb.bnow),
-    fac:[],units:[],docs:[],charge:[],billDay:nbBill(),dueDay:nbDue()});
+    fac:[],units:[],docs:[],billDay:nbBill(),dueDay:nbDue(),
+    /* 임대료 · 고정관리비는 모든 건물에 늘 있다(계약서 약정 항목). 나머지 청구항목은 관리비 탭에서 추가한다 */
+    charge:['임대료','고정관리비'].map(it=>({it,use:1,bill:'세금계산서',cycle:'매월',meter:'',mtr:'',basis:'',doc:'임대차계약서',fixed:true}))});
   const tx=txTrim(Object.fromEntries(TXF.map(([f])=>[f,nbTx(f)]))); if(txAny(tx)) BTAX[id]=tx;
   if(BPHOTO.new){BPHOTO[id]=BPHOTO.new;delete BPHOTO.new;}
   nb=null; tab3='요약'; go('pro-3/'+id); say('건물을 등록했습니다');
