@@ -205,7 +205,7 @@ tr.vacr td{background:var(--warn-bg)}
 .ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px}
 .fr .fk b{font-weight:600}
 .ulist{border:1px solid var(--line);border-radius:var(--r-sm);max-height:196px;overflow-y:auto}
-.ulist .ur{display:flex;align-items:center;gap:9px;padding:7px 11px;cursor:pointer;
+.ulist .ur{display:flex;align-items:center;gap:16px;padding:10px 14px;cursor:pointer;
   border-bottom:1px solid var(--line-2);font-size:12.5px}
 .ulist .ur:last-child{border-bottom:0}
 .ulist .ur:hover{background:var(--side-hov)}
@@ -213,10 +213,10 @@ tr.vacr td{background:var(--warn-bg)}
 .ulist .ur .ck2{width:15px;height:15px;border:1.5px solid var(--line);border-radius:3px;flex:none;
   display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px}
 .ulist .ur.on .ck2{background:var(--pri);border-color:var(--pri)}
-.ulist .ur .un2{font-weight:500;width:52px;flex:none}
+.ulist .ur .un2{font-weight:500;min-width:84px;white-space:nowrap;flex:none}
 .ulist .ur .ut2{color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 color:var(--faint);font-variant-numeric:tabular-nums}
-.utool{display:flex;gap:6px;align-items:center;margin-bottom:7px;font-size:11.5px;color:var(--muted)}
+.utool{display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:11.5px;color:var(--muted)}
 .utool button{border:1px solid var(--line);background:var(--bg);padding:3px 9px;border-radius:99px;
   cursor:pointer;font-size:11.5px;color:var(--ink-2);font-family:inherit}
 .utool button:hover{background:var(--side-hov)}
@@ -1055,8 +1055,10 @@ function loadCS(code){
       ct:{...(CTMUL[code]||{})},
       /* 고정액 — 근거는 임대차계약서, 금액은 계약마다의 약정액. 두 값은 바꾸지 않는다 */
       doc:m.fixed?'계약서':b.doc||m.doc||'고지서', by:m.fixed?'임대차계약서':b.by||m.src||'',
-      fixed:!!m.fixed, pr:prioOf(m.name), use:row?!!row.use:true, use0:row?!!row.use:true};
+      fixed:!!m.fixed, pr:row||m.fixed?prioOf(m.name):freePr(), use:row?!!row.use:true, use0:row?!!row.use:true};
 }
+/* 새 항목의 배분 우선순위 기본값 — 이 건물에서 아직 쓰지 않은 가장 작은 번호 */
+const freePr=()=>{const u=new Set(BLD.charge.map(c=>prioOf(c.it)));for(let n=1;n<=PR_MAX;n++) if(!u.has(n)) return n;return PR_MAX;};
 function openCS(code){
   /* 건물당 청구항목은 최대 97개 — 우선순위 1~97과 짝(98 비정기 청구 · 99 연체료) */
   if(!code&&BLD.charge.length>=PR_MAX) return;   /* 「+ 항목 추가」 버튼이 잠긴다 */
@@ -1068,7 +1070,7 @@ function openCS(code){
   DRAWER='chargeset'; render();
 }
 function csNew(){
-  cs={neu:true, item:null, name:'', bill:'세금계산서', cycle:'매월', pr:18, use:true, use0:true,
+  cs={neu:true, item:null, name:'', bill:'세금계산서', cycle:'매월', pr:freePr(), use:true, use0:true,
       useMeter:false, meters:[], ct:{},
       basis:'임대면적', ref:null, editing:false};
 }
@@ -1425,8 +1427,7 @@ function csHTML(){
       ${cs.useMeter?`<div class="fg"><div class="fl">계량기 보유 유닛</div>
         <div class="utool">
           <button onclick="csAll(true)">전체 선택</button>
-          <button onclick="csAll(false)">전체 해제</button>
-          <span class="cnt2">${nM} / ${nAll}개 선택</span></div>
+          <button onclick="csAll(false)">전체 해제</button></div>
         <div class="ulist">${U.map(u=>{const on=cs.meters.includes(u.no);return `
           <div class="ur ${on?'on':''}">
             <div class="ck2" onclick="csUnit('${u.no}')">${on?'✓':''}</div>
@@ -2748,7 +2749,7 @@ function t자료(b,ck){
   return `${tabBar(fb,docBtns(L,`upOpen('${b.id}',false${ck?`,'${ck}'`:''})`))}<div class="tbl"><div class="tw">${docTable(L,PG.rows)}</div>${PG.pager}</div>`;
 }
 
-/* ═══ 청구항목 상세 — 관리비 탭의 더보기 「상세」. 설정을 한눈에 보고, 최근 3개월 고지서 금액을 본다. 고치려면 「수정」 → PRO-3 ═══ */
+/* ═══ 청구항목 상세 — 관리비 탭의 더보기 「상세」. 설정을 한눈에 보고, 최근 3개월 청구 금액을 본다. 고치려면 「수정」 → PRO-3 ═══ */
 let cd=null;
 /* 청구항목 삭제 — 이 건물 목록에서 빼고, 확정 전 정산에서도 뺀다. 이미 발행한 청구·원장은 항목 이름으로 남는다. 임대료·고정관리비는 빼지 않는다 */
 function ciDel(code){const b=BLD, c=b.charge.find(x=>codeOf(x.it)===code); if(!c||c.fixed) return;
@@ -2791,12 +2792,12 @@ function cdHTML(){
         ${R('반복주기',c.fixed?'매월':(c.cycle||m.cycle||'—'))}
         ${R('배분 기준',c.fixed?'계약 약정액':(c.basis||'—')+(c.ref?` <span class="c2">${c.ref} 검침값 참조</span>`:''))}
         ${R('근거 문서',c.doc||`${st.by||m.src||''} ${st.doc||m.doc||''}`.trim()||'—')}</div>
-      ${c.fixed?`<div class="fg"><div class="fl">금액</div><div class="c2" style="margin:0;white-space:normal">계약마다 정한 약정액을 그대로 청구합니다. 계약 상세 › 요약 › 임대정보에서 봅니다</div></div>`
+      ${c.fixed?''
       :`${m.unit&&!c.ref?`<div class="fg"><div class="fl">계량기 보유 유닛 · ${mt.length}개</div>
           <div style="display:flex;flex-wrap:wrap;gap:5px">${mt.length?mt.map(n=>`<span class="tag">${n}</span>`).join(''):'<span class="c2" style="margin:0">없음</span>'}</div></div>`:''}
-        <div class="fg"><div class="fl">최근 고지서 금액</div>
+        <div class="fg"><div class="fl">최근 청구 금액</div>
           <div class="tw" style="border:1px solid var(--line);border-radius:var(--r-sm)"><table>
-            <thead><tr><th>청구년월</th><th class="n">고지서 금액</th></tr></thead>
+            <thead><tr><th>청구년월</th><th class="n">청구 금액</th></tr></thead>
             <tbody>${months.map(([ym,v])=>`<tr><td>${ym.replace('-','년 ').replace(/년 0/,'년 ')}월</td><td class="n">${v==null?'<span style="color:var(--faint)">—</span>':won(v)}</td></tr>`).join('')}</tbody>
           </table></div></div>`}
     </div>
@@ -2839,7 +2840,7 @@ function t청구(b){
           <td class="c">${moreCell([{t:'상세',go:`cdOpen('${n===98?'adhoc':'fee'}')`},{t:'수정',off:'모든 건물에서 같아 바꿀 수 없습니다'},{t:'삭제',off:'모든 건물에서 같아 뺄 수 없습니다'}])}</td></tr>`).join('')}</tbody>
     </table></div>
   </div>
-  <div class="hint">이 건물에서 받는 청구항목입니다. 배분 우선순위 순서로 보입니다. 줄을 누르면 설정과 최근 고지서 금액을 봅니다.<br>
+  <div class="hint">이 건물에서 받는 청구항목입니다. 배분 우선순위 순서로 보입니다. 줄을 누르면 설정과 최근 청구 금액을 봅니다.<br>
     임대료 · 고정관리비는 계약서에서 정한 항목이라 건물에서 뺄 수 없습니다.<br>
     배분 우선순위 1(임대료) · 2(고정관리비) · 98(비정기 청구) · 99(연체료)는 모든 건물에서 같은 고정 번호라 연한 배경으로 구분합니다. 다른 청구항목은 3~97 중에서 건물마다 정합니다. 비정기 청구 · 연체료는 청구항목이 아니지만 배분 순서를 보이려고 맨 아래에 둡니다.</div>
 `;
