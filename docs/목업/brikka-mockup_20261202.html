@@ -6069,7 +6069,8 @@ function ncLookup(){
   /* 조회 결과는 3초 뒤 사라진다(B-05 · K-04) — 그 줄만 지운다 */
   clearTimeout(nc.msgT); nc.msgT=setTimeout(()=>{if(!nc) return; nc.msg=false; const e=typeof document!=='undefined'&&document.getElementById('ncfound'); if(e) e.remove();},3000);
 }
-const ncUnits=b=>SD[b]?SD[b].units:[];
+/* 계약을 걸 유닛 — 건물 상세 유닛 탭에 등록한 유닛(새로 등록한 건물도 같다) */
+const ncUnits=b=>{const x=BUILDINGS.find(y=>y.id===b);return x&&x.units&&x.units.length?x.units:SD[b]?SD[b].units:[];};
 /* 같은 유닛의 진행중 계약과 기간이 겹치면 막는다. 준비중 계약과 겹치면 알리기만 한다 */
 function ncClash(){
   if(!nc.no) return null;
@@ -6193,7 +6194,7 @@ function CTR2(rk){
           ?`<option value="${x.id}" disabled>${x.name} (비운영중)</option>`:`<option value="${x.id}" ${nc.b===x.id?'selected':''}>${x.name}</option>`).join('')}</select>`,1)
       +R('유닛',RW?LS(nc.no):U.length?S('no',[['','유닛을 고르세요'],...U.map(u=>{const on=CTRS.find(c=>c.b===nc.b&&c.no===u.no&&c.st==='진행중');
           return [u.no,`${u.no} · ${u.st==='비운영중'?'비운영중':on?`${on.ten} (${d8(ctrEnd(on))} 종료)`:'공실'}`];})])
-          :'<span class="c2" style="margin:0">목업의 유닛 자료는 카리나빌딩뿐입니다</span>',1)
+          :'<span class="c2" style="margin:0">이 건물에 등록된 유닛이 없습니다. 건물 상세 › 유닛 탭에서 먼저 등록하세요</span>',1)
       +(cl&&!RW?`<div class="prev ${cl.block?'warn2':''}" style="margin:0 0 10px"><div class="pt">${cl.block?'기간이 겹치는 진행중 계약이 있습니다':'기간이 겹치는 준비중 계약이 있습니다'}</div>
           ${cl.c.ten} · ${d8(cl.c.base)} - ${d8(cl.end)}.
           ${cl.block?`계약시작일을 <b>${d8(new Date((dnum(cl.end)+1)*864e5).toISOString().slice(0,10))}</b> 이후로 정해야 등록할 수 있습니다.`:'저장은 할 수 있습니다.'}</div>`:'')
