@@ -1207,8 +1207,8 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   Object.assign(UN.un, {no:'본관801호', fl:'8', use:'사무실', area:'330'}); const dup = UN.unMissing().some(x => /이미 있음/.test(x));
   Object.assign(UN.un, {no:'별관B1', dong:'별관', fk:'지하', fl:'1', area:'120', net:'130'}); const big = UN.unMissing().some(x => /임대면적보다/.test(x));
   UN.un.net = '96'; const h = UN.unHTML(); UN.unSave(); const u = b.units.at(-1); UN.tab3 = '유닛'; UN.setFu('q', '별관B1'); const t = UN.PRO3('b1'); UN.setFu('q', '');
-  r6.push(['유닛 등록 — 필수 빠지면 막힘 · 번호 중복 · 전용면적 > 임대면적 막힘 · 별관 지하 1층 등록 · 전용률 80.0% · 유닛 탭 목록에서 검색됨',
-    blocked && dup && big && /80\.0%/.test(h) && b.units.length === n0 + 1 && u.no === '별관B1' && u.fl === -1 && u.st === '공실' && t.includes('별관B1')]); }
+  r6.push(['유닛 등록 — 필수 빠지면 막힘 · 번호 중복 · 전용면적 > 임대면적 막힘 · 별관 지하 1층 등록 · 전용률 80%(C-46) · 유닛 탭 목록에서 검색됨',
+    blocked && dup && big && /전용률 80%/.test(h) && b.units.length === n0 + 1 && u.no === '별관B1' && u.fl === -1 && u.st === '공실' && t.includes('별관B1')]); }
 /* 유닛 탭 — 목록(카드 아님) · 검색 · 동 · 층 · 상태 · 용도 필터 · 한 쪽 10줄 */
 { const UL = new Function(stub + bare + '; return {PRO3,BUILDINGS,setFu,set tab3(v){tab3=v;}};')();
   UL.tab3 = '유닛'; const b = UL.BUILDINGS[0], nr = h => (h.match(/<tr class="mrow" onclick="udOpen/g) || []).length, h0 = UL.PRO3('b1');
