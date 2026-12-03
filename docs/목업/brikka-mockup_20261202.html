@@ -2423,6 +2423,8 @@ function t주차(b,fixK){
 const UNIT_USE=['사무실','근린생활','창고','기타'];
 /* 계량기 종류 — 사용량 단위가 있는 항목(전기 · 수도 · 가스). 이 건물이 지금 청구하지 않는 항목도 보여 준다. 계량기는 물건이라 청구와 상관없이 달려 있을 수 있다 */
 const meterItems=b=>!SD[b.id]?[]:MASTER.filter(m=>m.unit&&!m.fixed).map(m=>m.code);
+/* 유닛 목록 계량기 칸 — 달린 계량기 종류만 「전기 · 수도 · 가스」 순서로 */
+const uMeterTx=(b,u)=>meterItems(b).filter(c=>(METER[c]||[]).includes(u.no)).map(c=>M(c).name.replace(/요금$/,'')).join(' · ');
 const meterUsed=(b,code)=>b.charge.some(c=>c.use&&codeOf(c.it)===code);
 function setMeters(no,on){Object.keys(on).forEach(code=>{const L=METER[code]||(METER[code]=[]), i=L.indexOf(no);
   if(on[code]&&i<0) L.push(no); if(!on[code]&&i>=0) L.splice(i,1); SAVED[code]=null;});}
@@ -2612,13 +2614,13 @@ function t유닛(b){
   const gap=uRest(b);
   const band=gap>0&&b.units.length?`<div class="fnd wa3" style="margin:0 0 10px"><span class="h">유닛 임대면적 합계 ${uSum(b).toLocaleString('ko-KR')}㎡ · 건물 임대면적 ${(+b.area).toLocaleString('ko-KR')}㎡ · ${gap.toLocaleString('ko-KR')}㎡ 모자랍니다</span>모자란 동안은 관리비 정산을 확정할 수 없습니다.</div>`:'';
   return `${band}${tabBar(fb,add)}<div class="tbl"><div class="tw"><table>
-    <thead><tr><th>유닛고유번호</th><th>용도</th><th>상태</th><th class="n">임대면적</th><th class="n">전용면적</th><th>임차인</th><th class="c">더보기</th></tr></thead>
+    <thead><tr><th>유닛고유번호</th><th>용도</th><th>상태</th><th class="n">임대면적</th><th class="n">전용면적</th><th>계량기</th><th>임차인</th><th class="c">더보기</th></tr></thead>
     <tbody>${P.length?P.map(u=>`<tr class="mrow" onclick="udOpen('${b.id}','${u.no}')">
       <td>${u.no}</td><td>${u.use}</td><td>${stb(u.st)}</td>
       <td class="n">${m2(u.area)}</td><td class="n">${u.net?m2(u.net):'—'}</td>
-      <td>${u.ten||dash}</td>
+      <td>${uMeterTx(b,u)||dash}</td><td>${u.ten||dash}</td>
       <td class="c">${moreCell([{t:'상세',go:`udOpen('${b.id}','${u.no}')`},{t:'수정',go:`udOpen('${b.id}','${u.no}');udEdit()`},{t:'삭제',go:`udOpen('${b.id}','${u.no}');ud.del=true;render(true)`,off:unitCtrs(b.id,u.no).length?'계약이 있었던 유닛은 삭제할 수 없습니다':''}])}</td></tr>`).join('')
-      :`<tr><td colspan="7" style="text-align:center;padding:28px 0;color:var(--muted)">${U.length?'조건에 맞는 유닛이 없습니다':'등록된 유닛이 없습니다'}</td></tr>`}</tbody></table></div>
+      :`<tr><td colspan="8" style="text-align:center;padding:28px 0;color:var(--muted)">${U.length?'조건에 맞는 유닛이 없습니다':'등록된 유닛이 없습니다'}</td></tr>`}</tbody></table></div>
     ${pagerHTML(L.length,cur,`(p=>{hp['un${b.id}']=p;render(true);})`)}</div>
   <div class="hint">줄을 누르면 오른쪽에 유닛 상세가 열립니다. 거기서 고치거나 지우고, 계약 이력에서 계약 상세로 갈 수 있습니다.<br>
     검색은 유닛고유번호 · 임차인 이름 일부로 찾습니다. 목업의 용도 · 전용면적은 예시값입니다.</div>`;
