@@ -1050,8 +1050,9 @@ function loadCS(code){
   const row=BLD.charge.find(c=>c.it===m.name);
   const mt=[...(METER[code]||[])];
   cs={neu:false, item:code, name:m.name, bill:m.bill, cycle:m.cycle,
-      useMeter:mt.length>0, meters:mt,
-      basis:m.fixed?'계약 약정액':b.basis||'임대면적', ref:b.ref||null, editing:!!row,
+      /* 새로 추가하는 계량기 항목(전기 · 수도 · 가스)은 사용량이 기본 — 계량기 유닛은 유닛 탭에서 체크한 유닛 */
+      useMeter:mt.length>0||(!row&&!!m.unit), meters:mt.length||row||!m.unit?mt:UNITS.map(u=>u.no),
+      basis:m.fixed?'계약 약정액':b.basis||(!row&&m.unit?'사용량':'임대면적'), ref:b.ref||null, editing:!!row,
       ct:{...(CTMUL[code]||{})},
       /* 고정액 — 근거는 임대차계약서, 금액은 계약마다의 약정액. 두 값은 바꾸지 않는다 */
       doc:m.fixed?'계약서':b.doc||m.doc||'고지서', by:m.fixed?'임대차계약서':b.by||m.src||'',
@@ -2749,7 +2750,7 @@ function t자료(b,ck){
   return `${tabBar(fb,docBtns(L,`upOpen('${b.id}',false${ck?`,'${ck}'`:''})`))}<div class="tbl"><div class="tw">${docTable(L,PG.rows)}</div>${PG.pager}</div>`;
 }
 
-/* ═══ 청구항목 상세 — 관리비 탭의 더보기 「상세」. 설정을 한눈에 보고, 최근 3개월 청구 금액을 본다. 고치려면 「수정」 → PRO-3 ═══ */
+/* ═══ 청구항목 상세 — 관리비 탭의 더보기 「상세」. 설정을 한눈에 본다. 고치려면 「수정」 → PRO-3 ═══ */
 let cd=null;
 /* 청구항목 삭제 — 이 건물 목록에서 빼고, 확정 전 정산에서도 뺀다. 이미 발행한 청구·원장은 항목 이름으로 남는다. 임대료·고정관리비는 빼지 않는다 */
 function ciDel(code){const b=BLD, c=b.charge.find(x=>codeOf(x.it)===code); if(!c||c.fixed) return;
@@ -2795,11 +2796,7 @@ function cdHTML(){
       ${c.fixed?''
       :`${m.unit&&!c.ref?`<div class="fg"><div class="fl">계량기 보유 유닛 · ${mt.length}개</div>
           <div style="display:flex;flex-wrap:wrap;gap:5px">${mt.length?mt.map(n=>`<span class="tag">${n}</span>`).join(''):'<span class="c2" style="margin:0">없음</span>'}</div></div>`:''}
-        <div class="fg"><div class="fl">최근 청구 금액</div>
-          <div class="tw" style="border:1px solid var(--line);border-radius:var(--r-sm)"><table>
-            <thead><tr><th>청구년월</th><th class="n">청구 금액</th></tr></thead>
-            <tbody>${months.map(([ym,v])=>`<tr><td>${ym.replace('-','년 ').replace(/년 0/,'년 ')}월</td><td class="n">${v==null?'<span style="color:var(--faint)">—</span>':won(v)}</td></tr>`).join('')}</tbody>
-          </table></div></div>`}
+      `}
     </div>
     <div class="df"><button class="btn pri" onclick="closeDrawer();openCS('${cd.code}')">수정</button>
       <button class="btn" ${c.fixed?'disabled title="계약서 약정 항목은 건물에서 빼지 않습니다"':''} onclick="ciDel('${cd.code}')">삭제</button></div>
@@ -2840,7 +2837,7 @@ function t청구(b){
           <td class="c">${moreCell([{t:'상세',go:`cdOpen('${n===98?'adhoc':'fee'}')`},{t:'수정',off:'모든 건물에서 같아 바꿀 수 없습니다'},{t:'삭제',off:'모든 건물에서 같아 뺄 수 없습니다'}])}</td></tr>`).join('')}</tbody>
     </table></div>
   </div>
-  <div class="hint">이 건물에서 받는 청구항목입니다. 배분 우선순위 순서로 보입니다. 줄을 누르면 설정과 최근 청구 금액을 봅니다.<br>
+  <div class="hint">이 건물에서 받는 청구항목입니다. 배분 우선순위 순서로 보입니다. 줄을 누르면 설정을 봅니다.<br>
     임대료 · 고정관리비는 계약서에서 정한 항목이라 건물에서 뺄 수 없습니다.<br>
     배분 우선순위 1(임대료) · 2(고정관리비) · 98(비정기 청구) · 99(연체료)는 모든 건물에서 같은 고정 번호라 연한 배경으로 구분합니다. 다른 청구항목은 3~97 중에서 건물마다 정합니다. 비정기 청구 · 연체료는 청구항목이 아니지만 배분 순서를 보이려고 맨 아래에 둡니다.</div>
 `;

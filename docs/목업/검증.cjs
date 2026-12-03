@@ -1302,8 +1302,8 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   CD.MORE.length = 0; CD.PRO3('b1'); const dm = CD.MORE.find(x => x[0].go.includes("'임대료'")), dl = dm && dm[2].t === '삭제' && !!dm[2].off;
   CD.ciDel('rent'); const keepRent = CD.BUILDINGS[0].charge.some(c => c.it === '임대료');
   CD.ciDel('septic'); const gone = !CD.BUILDINGS[0].charge.some(c => c.it === '정화조청소비') && CD.BILL.septic.on === false;
-  r6.push(['청구항목 상세 — 줄을 누르면 상세 · 더보기 ⋮ 상세·수정·삭제(임대료 잠김) · 정화조청소비 삭제 · 전기요금 계량기 보유 유닛 · 최근 청구 금액 3개월 · 8월 8,491,672원 · 임대료는 배분 기준 약정액 · 금액 안내 없음',
-    dd && dl && keepRent && gone && /onclick="cdOpen\(codeOf\('전기요금'\)\)"/.test(hrow) && /계량기 보유 유닛/.test(h) && /최근 청구 금액/.test(h) && /8,491,672/.test(h) && /약정액/.test(r) && !/계약마다 정한/.test(r) && !/최근 청구 금액/.test(r)]); }
+  r6.push(['청구항목 상세 — 줄을 누르면 상세 · 더보기 ⋮ 상세·수정·삭제(임대료 잠김) · 정화조청소비 삭제 · 전기요금 계량기 보유 유닛 · 최근 청구 금액 없음 · 임대료는 배분 기준 약정액 · 금액 안내 없음',
+    dd && dl && keepRent && gone && /onclick="cdOpen\(codeOf\('전기요금'\)\)"/.test(hrow) && /계량기 보유 유닛/.test(h) && !/최근 청구 금액/.test(h) && /약정액/.test(r) && !/계약마다 정한/.test(r) && !/최근 청구 금액/.test(r)]); }
 /* 자료 탭 — 체크 선택 삭제 · 더보기(상세·다운로드·삭제) · 삭제 사유 필수 */
 { const DC = new Function(stub + bare + '; return {PRO3,pick:k=>{selG[k]=true;},docOpen,docHTML,docDelOpen,docDel,BUILDINGS,MORE,get dc(){return dc;},set tab3(v){tab3=v;}};')();
   const b = DC.BUILDINGS[0], n0 = b.docs.length; DC.tab3 = '자료';
