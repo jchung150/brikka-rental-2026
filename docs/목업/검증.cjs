@@ -1195,24 +1195,24 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
     && ord1 === '원상복구비,엘리베이터 사용료,파손 수리비,위약금']); }
 /* 유닛 번호 자동 채움(B-40) */
 { const UA = new Function(stub + bare + '; return {unOpen,unSet,BUILDINGS,get un(){return un;}};')();
-  const b = UA.BUILDINGS[1]; UA.unOpen(b.id); UA.unSet('fl','5'); const a5 = /^.*5\d\d호$/.test(UA.un.no);
+  const b = UA.BUILDINGS[1]; UA.unOpen(b.id); UA.unSet('ho','1'); UA.unSet('fl','5'); const a5 = /^.*5\d\d호$/.test(UA.un.no);
   UA.unSet('fk','옥상'); const roof = UA.un.fl !== '' && /호$/.test(UA.un.no);
-  UA.unSet('no','직접'); UA.unSet('fl','3'); const keep = UA.un.no === '직접';
+  const keep = !('noT' in UA.un);   /* 유닛번호는 동 · 층 · 호수로 만든다 — 직접 치지 않는다(명세변경 61) */
   r6.push(['유닛 번호 자동 채움 — 층을 고르면 번호 · 옥상도 숫자 · 직접 고친 번호는 그대로',
     a5 && roof && keep]); }
 /* 유닛 등록 — 필수 빠지면 막힘 · 번호 중복 막힘 · 전용면적 > 임대면적 막힘 · 지하층 · 카드에 생김 */
-{ const UN = new Function(stub + bare + '; return {unOpen,unSave,unMissing,unHTML,BUILDINGS,PRO3,setFu,get un(){return un;},set tab3(v){tab3=v;}};')();
+{ const UN = new Function(stub + bare + '; return {unOpen,unSet,unSave,unMissing,unHTML,BUILDINGS,PRO3,setFu,get un(){return un;},set tab3(v){tab3=v;}};')();
   const b = UN.BUILDINGS[0], n0 = b.units.length; b.area += 500;
-  UN.unOpen('b1'); UN.unSave(); const blocked = b.units.length === n0 && UN.unMissing().includes('유닛번호');
-  Object.assign(UN.un, {no:'본관801호', fl:'8', use:'사무실', area:'330'}); const dup = UN.unMissing().some(x => /이미 있음/.test(x));
-  Object.assign(UN.un, {no:'별관B1', dong:'별관', fk:'지하', fl:'1', area:'120', net:'130'}); const big = UN.unMissing().some(x => /임대면적보다/.test(x));
-  UN.un.net = '96'; const h = UN.unHTML(); UN.unSave(); const u = b.units.at(-1); UN.tab3 = '유닛'; UN.setFu('q', '별관B1'); const t = UN.PRO3('b1'); UN.setFu('q', '');
+  UN.unOpen('b1'); UN.unSave(); const blocked = b.units.length === n0 && UN.unMissing().includes('호수(1~99)');
+  Object.assign(UN.un, {dong:'본관', fk:'지상', fl:'8', use:'사무실', area:'330'}); UN.unSet('ho','1'); const dup = UN.unMissing().some(x => /이미 있음/.test(x));
+  Object.assign(UN.un, {dong:'별관', fk:'지하', fl:'1', area:'120', net:'130'}); UN.unSet('ho','1'); const big = UN.unMissing().some(x => /임대면적보다/.test(x));
+  UN.un.net = '96'; const h = UN.unHTML(); UN.unSave(); const u = b.units.at(-1); UN.tab3 = '유닛'; UN.setFu('q', '별관B101호'); const t = UN.PRO3('b1'); UN.setFu('q', '');
   r6.push(['유닛 등록 — 필수 빠지면 막힘 · 번호 중복 · 전용면적 > 임대면적 막힘 · 별관 지하 1층 등록 · 전용률 80%(C-46) · 유닛 탭 목록에서 검색됨',
-    blocked && dup && big && /전용률 80%/.test(h) && b.units.length === n0 + 1 && u.no === '별관B1' && u.fl === -1 && u.st === '공실' && t.includes('별관B1')]); }
+    blocked && dup && big && /전용률 80%/.test(h) && b.units.length === n0 + 1 && u.no === '별관B101호' && u.fl === -1 && u.st === '공실' && t.includes('별관B101호')]); }
 /* 유닛 탭 — 목록(카드 아님) · 검색 · 동 · 층 · 상태 · 용도 필터 · 한 쪽 10줄 */
 { const UL = new Function(stub + bare + '; return {PRO3,BUILDINGS,setFu,set tab3(v){tab3=v;}};')();
   UL.tab3 = '유닛'; const b = UL.BUILDINGS[0], nr = h => (h.match(/<tr class="mrow" onclick="udOpen/g) || []).length, h0 = UL.PRO3('b1');
-  const th = /<th>유닛번호<\/th><th>동<\/th><th>층<\/th><th>용도<\/th><th>상태<\/th>/.test(h0) && !/class="units"/.test(h0) && ['전체 동', '전체 층', '전체 상태', '전체 용도'].every(x => h0.includes(x)) && /id="uq"/.test(h0);
+  const th = /<th>유닛번호<\/th><th>용도<\/th><th>상태<\/th>/.test(h0) && !/<th>동<\/th>/.test(h0) && !/class="units"/.test(h0) && ['전체 동', '전체 층', '전체 상태', '전체 용도'].every(x => h0.includes(x)) && /id="uq"/.test(h0);
   const pg = nr(h0) === Math.min(10, b.units.length);
   UL.setFu('st', '공실'); const hv = UL.PRO3('b1'); UL.setFu('st', ''); UL.setFu('dong', '별관'); const hd = UL.PRO3('b1'); UL.setFu('dong', ''); UL.setFu('q', '아이씨비'); const hq = UL.PRO3('b1'); UL.setFu('q', '');
   const ok = th && pg && nr(hv) === Math.min(10, b.units.filter(u => u.st === '공실').length) && nr(hd) > 0 && !/<b>본관/.test(hd) && nr(hq) === Math.min(10, b.units.filter(u => /아이씨비/.test(u.ten || '')).length) && nr(hq) >= 1;
@@ -1221,18 +1221,18 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 { const UD = new Function(stub + bare + '; return {udOpen,udEdit,udSave,udDel,udHTML,unOpen,unSave,BUILDINGS,get ud(){return ud;},get un(){return un;}};')();
   const b = UD.BUILDINGS[0];
   UD.udOpen('b1', '본관801호'); const h1 = UD.udHTML(); UD.udEdit(); const h2 = UD.udHTML();
-  b.area += 300; UD.unOpen('b1'); Object.assign(UD.un, {no:'본관9층', fl:'9', use:'사무실', area:'200'}); UD.unSave();
-  UD.udOpen('b1', '본관9층'); UD.udEdit(); const h3 = UD.udHTML(); const dup = !/oninput="ud\.f\.no/.test(h3) && /<span class="fv">본관9층<\/span>/.test(h3);   /* 위치(동 · 층 · 번호)는 등록 뒤 바꾸지 않는다(B-72) */
-  UD.ud.f.area = '210'; UD.udSave(); const ed = b.units.find(u => u.no === '본관9층');
+  b.area += 300; UD.unOpen('b1'); Object.assign(UD.un, {dong:'본관', fk:'지상', fl:'3', ho:'9', use:'사무실', area:'200'}); UD.un.no = '본관309호'; UD.unSave();
+  UD.udOpen('b1', '본관309호'); UD.udEdit(); const h3 = UD.udHTML(); const dup = !/oninput="ud\.f\.no/.test(h3) && /<span class="fv"><b>본관309호<\/b><\/span>/.test(h3);   /* 위치(동 · 층 · 번호)는 등록 뒤 바꾸지 않는다(B-72) */
+  UD.ud.f.area = '210'; UD.udSave(); const ed = b.units.find(u => u.no === '본관309호');
   const kept = true; UD.udDel();
   r6.push(['유닛 상세 패널 — 본관801호(계약 있음) 삭제 잠김 · 위치(동 · 층 · 번호) 잠김 · 계약 이력 링크 · 면적 수정 · 사유 없이 삭제',
-    /계약이 있었던 유닛은 삭제할 수 없습니다/.test(h1) && /ctr-3\/b1본관801호/.test(h1) && /<th>계약기간<\/th>/.test(h1) && /<span class="fv">본관801호<\/span>/.test(h2)
-    && dup && ed && ed.area === 210 && kept && !b.units.some(u => u.no === '본관9층')]); }
+    /계약이 있었던 유닛은 삭제할 수 없습니다/.test(h1) && /ctr-3\/b1본관801호/.test(h1) && /<th>계약기간<\/th>/.test(h1) && /<span class="fv"><b>본관801호<\/b><\/span>/.test(h2)
+    && dup && ed && ed.area === 210 && kept && !b.units.some(u => u.no === '본관309호')]); }
 /* 계량기 — 유닛 등록 때 체크 · 유닛 상세에서 떼기 · 다시 달기 · 같은 기록(METER) */
 { const MT = new Function(stub + bare + '; return {unOpen,unSave,udOpen,udEdit,udSave,udHTML,unHTML,meterItems,METER,BUILDINGS,get ud(){return ud;},get un(){return un;}};')();
   const b = MT.BUILDINGS[0], its = MT.meterItems(b); b.area += 500;
-  MT.unOpen('b1'); const h = MT.unHTML(); Object.assign(MT.un, {no:'본관9층', fl:'9', use:'사무실', area:'200'}); MT.un.mt.elec = true; MT.unSave();
-  const on1 = MT.METER.elec.includes('본관9층') && !MT.METER.water.includes('본관9층');
+  MT.unOpen('b1'); const h = MT.unHTML(); Object.assign(MT.un, {dong:'본관', fk:'지상', fl:'3', ho:'9', use:'사무실', area:'200'}); MT.un.no = '본관309호'; MT.un.mt.elec = true; MT.unSave();
+  const on1 = MT.METER.elec.includes('본관309호') && !MT.METER.water.includes('본관309호');
   MT.udOpen('b1', '본관601호'); MT.udEdit(); MT.ud.mt.elec = false; MT.udSave(); const off = !MT.METER.elec.includes('본관601호');
   MT.udOpen('b1', '본관601호'); MT.udEdit(); MT.ud.mt.elec = true; MT.udSave(); const back = MT.METER.elec.includes('본관601호');
   r6.push(['계량기 — 계량기 항목은 전기요금·수도요금·가스요금(카리나빌딩은 가스를 청구하지 않아도 표시) · 등록 때 전기만 체크 · 본관601호 계량기 떼기 · 다시 달기',
