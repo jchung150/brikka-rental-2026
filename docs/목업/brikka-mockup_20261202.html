@@ -1092,7 +1092,7 @@ const CS_TIP={
   use:'끄면 이 건물에서 청구하지 않습니다. 작성 중인 정산에서도 빠지고, 지난 정산 · 원장은 그대로입니다. 항목과 설정은 남습니다.\n다시 켜면 관리비 정산의 「+ 청구항목 추가」에서 이 달 정산에 넣습니다.\n임대료 · 고정관리비는 끌 수 없습니다.',
   bill:BILLDOC.map(b=>`${b.k}(${b.t}): ${b.d}`).join('\n')+'\n같은 문서끼리 묶여 계약당 1장으로 발행됩니다.',
   cycle:'고지서가 나오는 주기입니다(이번만 · 매월 · 격월 · 분기 · 반기 · 연1회).\n임대료 · 고정관리비는 매월이 기본이고, 다른 주기는 계약 상세 › 요약 › 임대정보에서 계약마다 바꿉니다.',
-  pr:'입금이 모자랄 때 먼저 채우는 순서입니다. 숫자가 작을수록 먼저입니다.\n3~97 중에서 건물마다 정하고, 건물 안에서 겹칠 수 없습니다.\n1(임대료) · 2(고정관리비) · 98(비정기 청구) · 99(연체료)는 모든 건물에서 고정입니다.',
+  pr:'입금이 모자랄 때 먼저 채우는 순서입니다. 숫자가 작을수록 먼저입니다.\n3~97 중에서 건물마다 정하고, 건물 안에서 겹칠 수 없습니다.\n1(임대료) · 2(고정관리비) · 98(비정기 청구) · 99(연체료)는 모든 건물에서 고정입니다.\n순서는 청구항목 탭의 「순서 바꾸기」에서 바꿉니다. 새 항목은 맨 뒤 빈 번호로 들어갑니다.',
   basis:BASIS.map(o=>`${o.k}: ${o.d}`).join('\n')+'\n계약 약정액(임대료 · 고정관리비): 나누지 않고 계약마다 등록된 약정액을 그대로 청구한다.\n공용분은 언제나 전 유닛이 부담합니다. 계량기가 있어도 복도 · 화장실을 쓰기 때문입니다. 특정 유닛을 빼려면 정산 때 배율을 0으로 두세요.'};
 const needMeter=b=>!!(BASIS.find(o=>o.k===b)||{}).m;
 function csBasis(v){
@@ -1396,9 +1396,7 @@ function csHTML(){
             ${(cs.fixed?['매월']:CYCLES).map(c=>`<option value="${c}" ${cs.cycle===c?'selected':''}>${c}</option>`).join('')}
           </select></div>
         <div class="fr"><span class="fk">배분 우선순위${TIP(CS_TIP.pr)}</span>
-          <input class="inp w" type="number" min="${PR_MIN}" max="${PR_MAX}" step="1" value="${cs.pr}" ${cs.fixed?'disabled':''}
-            onchange="csSet('pr',Math.max(PR_MIN,Math.min(PR_MAX,parseInt(this.value)||PR_MAX)))"></div>
-        ${(()=>{const d=!cs.fixed&&prDup();return d?`<div class="hint" style="margin:-3px 0 0 114px;color:var(--danger)">${d}이(가) 이미 ${cs.pr}번을 씁니다. 다른 번호를 넣으세요.</div>`:'';})()}
+          <span class="fv"><b>${cs.pr}</b></span></div>
       </div>
 
       <div class="fg"><div class="fl">근거 문서${cs.fixed?' · 계약서 약정이라 바꿀 수 없습니다':''}</div>
@@ -2812,9 +2810,35 @@ function cdHTML(){
 /* 청구항목 탭 필터 — 사용여부만. 고정 번호 줄(임대료 1 · 고정관리비 2 · 비정기 청구 98 · 연체료 99)은 늘 사용이라 「미사용」에서는 빠진다 */
 let fci={use:''};
 const setFci=(k,v)=>{fci[k]=v;render(true);};
+/* 순서 바꾸기 — 목록이 편집 상태가 되어 줄을 끌거나 ↑ ↓로 옮긴다. 저장하면 위에서부터 3, 4, 5…로 다시 매긴다. 고정 번호 줄(1 · 2 · 98 · 99)은 잠김 */
+let ciOrd=null, ciDrag=null;
+const ciMovable=b=>[...b.charge].filter(c=>!c.fixed).sort((x,y)=>prioOf(x.it)-prioOf(y.it)).map(c=>codeOf(c.it));
+function ciOrdOpen(b){ciOrd=ciMovable(BUILDINGS.find(x=>x.id===b)||BLD);render(true);}
+function ciMove(i,j){if(!ciOrd||i==null||j<0||j>=ciOrd.length||i===j) return; const [x]=ciOrd.splice(i,1); ciOrd.splice(j,0,x); render(true);}
+function ciOrdSave(){ciOrd.forEach((code,i)=>{BSET[code]={...(BSET[code]||{}),pr:PR_MIN+i};}); ciOrd=null; render(true); say('순서를 저장했습니다');}
+function ciOrdHTML(b){
+  const cell=(c,n,lock)=>{const m=M(codeOf(c.it)), st=resolve(codeOf(c.it)), bill=c.bill||m.bill;
+    return `<td class="c"><b>${n}</b></td><td class="c1">${c.it}</td><td>${c.use?'<span class="bd ok">사용</span>':'<span class="bd mu">미사용</span>'}</td>
+      <td style="white-space:nowrap">${bill||'—'}</td><td>${c.fixed?'계약 약정액':(c.basis||'—')}</td>`;};
+  const fx=b.charge.filter(c=>c.fixed).sort((x,y)=>prioOf(x.it)-prioOf(y.it));
+  const lockRow=(c,n)=>`<tr class="ni"><td class="c" style="color:var(--faint)">🔒</td>${cell(c,n)}<td></td></tr>`;
+  const rows=ciOrd.map((code,i)=>{const c=b.charge.find(x=>codeOf(x.it)===code);
+    return `<tr draggable="true" ondragstart="ciDrag=${i}" ondragover="event.preventDefault()" ondrop="ciMove(ciDrag,${i})" style="cursor:grab">
+      <td class="c" style="color:var(--muted);font-size:16px">⠿</td>${cell(c,PR_MIN+i)}
+      <td class="c" style="white-space:nowrap"><button class="btn sm" ${i?'':'disabled'} onclick="ciMove(${i},${i-1})" aria-label="위로">↑</button>
+        <button class="btn sm" ${i<ciOrd.length-1?'':'disabled'} onclick="ciMove(${i},${i+1})" aria-label="아래로">↓</button></td></tr>`;}).join('');
+  const ps=[PSEUDO.adhoc,PSEUDO.fee].map(x=>`<tr class="ni"><td class="c" style="color:var(--faint)">🔒</td><td class="c"><b>${x.n}</b></td><td class="c1">${x.t}</td><td><span class="bd ok">사용</span></td><td>${x.bill}</td><td>${x.bs}</td><td></td></tr>`).join('');
+  return `${tabBar(`<span class="c2" style="margin:0;white-space:normal">줄을 끌거나 ↑ ↓로 옮기세요. 저장하면 위에서부터 ${PR_MIN}, ${PR_MIN+1}, ${PR_MIN+2}…로 번호가 바뀝니다</span>`,
+      `<button class="btn pri" onclick="ciOrdSave()">저장</button><button class="btn" onclick="ciOrd=null;render(true)">취소</button>`)}
+  <div class="tbl"><div class="tw"><table>
+    <thead><tr><th class="c" style="width:44px"></th><th class="c">배분 우선순위</th><th>청구항목</th><th>사용여부</th><th>발행 문서</th><th>배분 기준</th><th class="c">옮기기</th></tr></thead>
+    <tbody>${fx.map(c=>lockRow(c,prioOf(c.it))).join('')}${rows}${ps}</tbody></table></div></div>`;
+}
 function t청구(b){
+  if(ciOrd) return ciOrdHTML(b);
   const fsel=`<select onchange="setFci('use',this.value)">${[['','전체 사용여부'],['1','사용'],['0','미사용']].map(([v,t])=>`<option value="${v}" ${fci.use===v?'selected':''}>${t}</option>`).join('')}</select>`;
-  const add=tabBar(b.charge.length?fsel:'',`<button class="btn pri" ${b.charge.length>=PR_MAX?'disabled title="건물당 청구항목은 97개까지입니다"':''} onclick="openCS()">+ 항목 추가</button>`);
+  const nMv=ciMovable(b).length;
+  const add=tabBar(b.charge.length?fsel:'',`<button class="btn" ${nMv<2?'disabled title="옮길 청구항목이 둘 이상일 때 바꿀 수 있습니다"':''} onclick="ciOrdOpen('${b.id}')">순서 바꾸기</button><button class="btn pri" ${b.charge.length>=PR_MAX?'disabled title="건물당 청구항목은 97개까지입니다"':''} onclick="openCS()">+ 청구항목 추가</button>`);
   if(!b.charge.length) return `${add}<div class="tbl">
     <div class="empty"><div class="t">등록된 청구항목이 없습니다</div>이 건물에서 받을 청구항목을 추가하세요.</div></div>`;
   return `

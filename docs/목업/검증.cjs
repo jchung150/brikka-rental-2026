@@ -1254,9 +1254,9 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   TP.openCS('gas'); const h = TP.csHTML(), tips = [...h.matchAll(/<span class="fk">([^<]+)<i class="tip" data-tip="([^"]+)">i<\/i>/g)].map(m => m[1]);
   const need = ['사용 여부', '발행 문서', '배분 우선순위', '배분 기준'].every(k => tips.includes(k)) && /data-tip="세금계산서\(과세\): 부가세 10%를 별도로 매긴다[^"]*계산서\(면세\)[^"]*일반내역서\(비과세\)[^"]*같은 문서끼리 묶여 계약당 1장으로 발행됩니다\."/.test(h)
     && /data-tip="끄면 이 건물에서 청구하지 않습니다[^"]*다시 켜면/.test(h) && /data-tip="사용량: [^"]*임대면적: [^"]*직접 입력: /.test(h) && !/class="hint"/.test(h) && /공용분은 언제나 전 유닛이 부담합니다/.test(h);
-  TP.csSet('pr', 3); const dup = /class="hint"[^>]*color:var\(--danger\)">전기요금이\(가\) 이미 3번을 씁니다/.test(TP.csHTML());
+  const dup = /배분 우선순위<i class="tip"[^>]*>i<\/i><\/span>\s*<span class="fv"><b>\d+<\/b><\/span>/.test(h) && /순서 바꾸기/.test(h);
   TP.tab3 = '청구항목'; const list = !/검침값 참조/.test(TP.PRO3('b1'));
-  r6.push(['청구항목 설정 패널 — 사용 여부 · 발행 문서 · 배분 우선순위 · 배분 기준 설명은 ⓘ(고른 값과 상관없이 고를 수 있는 값을 모두 설명) · 칸 아래 설명 문장 없음 · 우선순위 중복 오류만 칸 아래 빨간 글씨 · 청구항목 탭 목록에 「검침값 참조」 없음',
+  r6.push(['청구항목 설정 패널 — 사용 여부 · 발행 문서 · 배분 우선순위 · 배분 기준 설명은 ⓘ(고른 값과 상관없이 고를 수 있는 값을 모두 설명) · 칸 아래 설명 문장 없음 · 배분 우선순위는 읽기만(순서 바꾸기에서) · 청구항목 탭 목록에 「검침값 참조」 없음',
     need && dup && list]); }
 /* 청구항목 탭 사용여부 필터 — 미사용이면 가스요금 + 고정 줄 4개 · 사용이면 가스요금 없음 · 고정 줄은 늘 보임 */
 { const FC = new Function(stub + bare + '; return {PRO3,get fci(){return fci;},set tab3(v){tab3=v;}};')();
@@ -1287,13 +1287,13 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 배분 우선순위 고정 — 임대료 1 · 고정관리비 2 · 비정기 청구 98 · 연체료 99는 모든 건물 같음 · 나머지는 3~97 · 청구항목 탭 맨 아래에 98 · 99 잠긴 줄 → 명세변경 23 */
 { const PR = new Function(stub + bare + '; return {PRO3,openCS,csHTML,prioOf,BSET,PR_MIN,PR_MAX,set tab3(v){tab3=v;}};')();
   PR.BSET.rent = {pr: 7}; PR.BSET.mgmt = {pr: 9}; const fix = PR.prioOf('임대료') === 1 && PR.prioOf('고정관리비') === 2 && PR.prioOf('연체료') === 99;
-  PR.openCS('rent'); const hr = PR.csHTML(), rLock = /type="number" min="3" max="97" step="1" value="1" disabled/.test(hr) && /1\(임대료\) · 2\(고정관리비\) · 98\(비정기 청구\) · 99\(연체료\)는 모든 건물에서 고정/.test(hr);
-  PR.openCS('elec'); const he = PR.csHTML(), eOpen = /type="number" min="3" max="97" step="1" value="3" +\n/.test(he) || (/min="3" max="97"/.test(he) && !/value="3" disabled/.test(he));
+  PR.openCS('rent'); const hr = PR.csHTML(), rLock = /<span class="fv"><b>1<\/b><\/span>/.test(hr) && /1\(임대료\) · 2\(고정관리비\) · 98\(비정기 청구\) · 99\(연체료\)는 모든 건물에서 고정/.test(hr);
+  PR.openCS('elec'); const he = PR.csHTML(), eOpen = /<span class="fv"><b>3<\/b><\/span>/.test(he) && !/type="number" min="3"/.test(he);
   PR.tab3 = '청구항목'; const t = PR.PRO3('b1'), body = t.slice(t.indexOf('<tbody>'), t.indexOf('</tbody>'));
   const rows = [...body.matchAll(/<td class="c"><b>(\d+)<\/b>/g)].map(m => +m[1]);
   const tail = rows.slice(-2).join() === '98,99' && /비정기 청구/.test(body) && /연체료/.test(body) && /연체료<\/td>[\s\S]*?<td>임대차계약서<\/td>/.test(body) && rows.every((n, i) => !i || n > rows[i - 1]);
   const lockMark = [...body.matchAll(/<tr class="ni"[^>]*>\s*<td class="c"><b>(\d+)<\/b>/g)].map(m => m[1]).join() === '1,2,98,99' && !/>고정</.test(body) && !/fixr/.test(body);
-  r6.push(['배분 우선순위 고정 — 임대료 1 · 고정관리비 2(건물 설정이 있어도) · 수정 패널에서 잠김 · 다른 항목은 3~97 · 청구항목 탭 맨 아래 비정기 청구 98 · 연체료 99(근거 문서 임대차계약서) 잠긴 줄 · 고정 번호 4줄은 이월 미납액 줄과 같은 연한 배경(「고정」 글자 없음)',
+  r6.push(['배분 우선순위 고정 — 임대료 1 · 고정관리비 2(건물 설정이 있어도) · 수정 패널은 번호만 보임 · 다른 항목은 3~97 · 청구항목 탭 맨 아래 비정기 청구 98 · 연체료 99(근거 문서 임대차계약서) 잠긴 줄 · 고정 번호 4줄은 이월 미납액 줄과 같은 연한 배경(「고정」 글자 없음)',
     fix && rLock && eOpen && PR.PR_MIN === 3 && PR.PR_MAX === 97 && tail && lockMark]); }
 /* 청구항목 상세 — 청구항목 탭 더보기 ⋮(상세·수정) · 전기요금 상세에 계량기 보유 유닛과 최근 3개월 고지서 금액 · 임대료는 배분 기준 약정액 · 금액 안내 없음 */
 { const CD = new Function(stub + bare + '; return {cdOpen,cdHTML,ciDel,PRO3,MORE,BUILDINGS,BILL,set tab3(v){tab3=v;}};')();
