@@ -718,7 +718,7 @@ const BUILDINGS=[
  {id:'b1',name:'카리나빌딩',alias:'카리나',kind:'오피스빌딩',
   addr:'서울특별시 마포구 양화로 156',addr2:'',
   owner:'카리나',ownerBiz:'105-81-42117',owners:[{n:'카리나',biz:'105-81-42117',share:60},{n:'윈터',biz:'214-07-63390',share:40}],built:'2009-04-10',approved:'2009-11-20',mgrs:['김관리','박현장'],
-  area:4820.5,gross:6240.8,up:8,down:2,dong:[{n:'본관',up:8,down:2},{n:'별관',up:3,down:0}],park:32,pk:{up:5,down:0,mech:27},hvac:['EHP(시스템에어컨)'],
+  area:3515.0,gross:6240.8,up:8,down:2,dong:[{n:'본관',up:8,down:2},{n:'별관',up:3,down:0}],park:32,pk:{up:5,down:0,mech:27},hvac:['EHP(시스템에어컨)'],
   unitCnt:14,vacCnt:0,opCnt:0,vac:0,
   acct:'국민은행 812-01-0455-118',acctName:'카리나',feeAcct:'국민은행 812-01-0455-118',feeAcctName:'카리나',
   mgmtStart:'2025-03-01',mgmtEnd:'2027-02-28',fee:'임대료의 5%',mode:'임대인 직수취',
@@ -749,7 +749,7 @@ const BUILDINGS=[
 
  {id:'b2',name:'뉴진스하우스',alias:'뉴진스',kind:'오피스빌딩',addr:'서울특별시 용산구 이촌로 248',addr2:'',
   owner:'뉴진스',ownerBiz:'220-13-88402',owners:[{n:'뉴진스',biz:'220-13-88402',share:60},{n:'민지',biz:'110-24-55031',share:40}],built:'2015-02-03',approved:'2016-06-28',mgrs:['이담당'],
-  area:2085.0,gross:2840.6,up:7,down:1,park:14,pk:{up:4,down:10,mech:0},hvac:['EHP(시스템에어컨)'],unitCnt:11,vacCnt:0,opCnt:0,vac:0,
+  area:1755.0,gross:2840.6,up:7,down:1,park:14,pk:{up:4,down:10,mech:0},hvac:['EHP(시스템에어컨)'],unitCnt:11,vacCnt:0,opCnt:0,vac:0,
   acct:'신한은행 140-012-772301',acctName:'뉴진스',feeAcct:'신한은행 140-012-772415',feeAcctName:'뉴진스 관리비',
   mgmtStart:'2024-09-18',mgmtEnd:'2026-09-17',fee:'월 2,400,000원',mode:'임대인 직수취',
   bondBank:'신한은행 이촌동지점',bondTel:'02-797-1120',bondMax:4200000000,bondNow:3100000000,
@@ -2191,6 +2191,7 @@ function beMissing(){const b=BUILDINGS.find(x=>x.id===be.id), f=be.f, m=[];
     else if(BUILDINGS.some(x=>x.id!==b.id&&x.alias===f.alias.trim())) m.push('건물별칭(이미 쓰는 별칭)'); if(!f.addr.trim()) m.push('건물주소');}
   if(be.card==='spec'){const aN=v=>parseFloat(String(v||'').replace(/,/g,''));
     if(!(aN(f.gross)>0)) m.push('연면적'); if(!(aN(f.area)>0)) m.push('임대면적'); else if(aN(f.area)>aN(f.gross)) m.push('임대면적(연면적보다 클 수 없음)');
+    else if(aN(f.area)<uSum(b)) m.push(`임대면적(유닛 합계 ${uSum(b).toLocaleString('ko-KR')}㎡보다 작을 수 없음)`);
     if(f.dong.some(g=>!(numOf(g.up)>0)||String(g.down).trim()==='')) m.push('층수(지하가 없으면 0)');
     if(['up','down','mech'].some(k=>String(f[k]).trim()==='')) m.push('주차면수(없으면 0)');}
   if(be.card==='acct'){if(!f.rb.trim()||!f.ra.trim()||!f.an.trim()) m.push('임대료 납부 계좌'); if(!f.same&&(!f.fb.trim()||!f.fa.trim()||!f.fn.trim())) m.push('관리비 납부 계좌');}
@@ -2411,6 +2412,10 @@ const meterUsed=(b,code)=>b.charge.some(c=>c.use&&codeOf(c.it)===code);
 function setMeters(no,on){Object.keys(on).forEach(code=>{const L=METER[code]||(METER[code]=[]), i=L.indexOf(no);
   if(on[code]&&i<0) L.push(no); if(!on[code]&&i>=0) L.splice(i,1); SAVED[code]=null;});}
 let un=null;
+/* 유닛 임대면적 합계 = 건물 임대면적(B-63 · B-65 · 명세변경 59). except: 수정 중인 유닛은 빼고 센다 */
+const uSum=(b,except)=>Math.round(b.units.filter(u=>u.no!==except).reduce((a,u)=>a+(+u.area||0),0)*100)/100;
+const uRest=(b,except)=>Math.round(((+b.area||0)-uSum(b,except))*100)/100;
+const uNum=v=>parseFloat(String(v||'').replace(/,/g,''));
 /* 유닛 번호 자동 채움(B-40) — 동 + (지하면 B) + 층 + 두 자리 순번 + 호. 옥상은 지상 최고층 다음 숫자(본관 지상 7층 → 본관801호)
    이미 있는 번호는 건너뛴다. 사람이 번호를 고치면(noT) 그 뒤로는 자동으로 바꾸지 않는다 */
 const roofNo=(b,dong)=>{const g=(b.dong||[]).find(x=>x.n===dong);return (g?g.up:b.up)+1;};
@@ -2431,14 +2436,18 @@ function unMissing(){const b=BUILDINGS.find(x=>x.id===un.bid), m=[];
   if(!un.fl) m.push('층'); if(!un.use) m.push('유닛용도'); if(!(parseFloat(un.area)>0)) m.push('임대면적');
   if(parseFloat(un.net)>parseFloat(un.area)) m.push('전용면적(임대면적보다 클 수 없음)');
   if(String(un.area).trim()&&!/^[\d,]+(\.\d+)?$/.test(String(un.area).trim())) m.push('임대면적(숫자만)');
+  else if(uNum(un.area)>uRest(b)) m.push(`임대면적(남은 임대면적 ${uRest(b).toLocaleString('ko-KR')}㎡보다 큼)`);
   if(String(un.net).trim()&&!/^[\d,]+(\.\d+)?$/.test(String(un.net).trim())) m.push('전용면적(숫자만)');
   return m;}
-function unSave(){un.tried=true; if(unMissing().length){render(true);return;}
+function unSave(more){un.tried=true; if(unMissing().length){render(true);return;}
   const b=BUILDINGS.find(x=>x.id===un.bid), area=parseFloat(un.area), net=parseFloat(un.net)||0;
   b.units.push({no:un.no.trim(),st:un.st,ten:'',fl:flOf(un.fk,un.fl),area,net:net||Math.round(area*0.62*10)/10,use:un.use,dong:un.dong,memo:un.memo.trim()});
   setMeters(un.no.trim(),Object.fromEntries(meterItems(b).map(c=>[c,!!un.mt[c]])));
   b.unitCnt=b.units.length; b.vacCnt=b.units.filter(u=>u.st==='공실').length;
-  DRAWER=null;un=null;render(true);say('유닛을 등록했습니다');}
+  const dong=un.dong; DRAWER=null;un=null;
+  if(more&&uRest(b)>0){unOpen(b.id); un.dong=dong; render(true); setTimeout(()=>{const e=document.querySelector('.pn select');if(e)e.focus();},30);}
+  else render(true);
+  say('유닛을 등록했습니다');}
 /* 유닛 ⓘ 문구(B-43) */
 const UTIP={st:'임대인이 직접 쓰거나 공사 중일 때만 비운영중으로 바꾸세요. 계약을 등록하면 사용중이 됩니다.',
   area:'계약서에 적힌 면적입니다. 관리비를 나누는 기준이 됩니다.',
@@ -2461,9 +2470,8 @@ function unHTML(){
         ${R('유닛번호',T('no','층을 고르면 채워집니다','wm'),1,UTIP.no)}
       <div class="fsub">유닛 정보</div>
         ${R('유닛용도',S('use',UNIT_USE,'유닛용도를 고르세요'),1)}
-        ${R('임대면적',T('area','','ws')+'<span class="c2">㎡</span>',1,UTIP.area)}
+        ${R('임대면적',T('area','','ws')+`<span class="c2">㎡ · 남은 임대면적 <b style="color:${uRest(b)>0?'var(--ink)':'var(--danger)'}">${uRest(b).toLocaleString('ko-KR')}㎡</b> / 건물 ${(+b.area).toLocaleString('ko-KR')}㎡</span>`,1,UTIP.area)}
         ${R('전용면적',T('net','','ws')+`<span class="c2">㎡${area>0&&net>0?` · 전용률 <b style="color:var(--ink)">${(net/area*100).toFixed(1)}%</b>`:''}</span>`)}
-      <div class="fsub">상태 · 기타</div>
         ${R('유닛상태',S('st',['공실','비운영중']),0,UTIP.st)}
         ${R('메모',T('memo'))}
       ${meterItems(b).length?`<div class="fsub">계량기${tipI(UTIP.mt)}</div>
@@ -2471,6 +2479,7 @@ function unHTML(){
       ${miss.length?`<div class="fnd wa3" style="margin:10px 0 0"><span class="h">저장할 수 없습니다</span>아래 칸을 채우거나 고쳐 주세요: <b>${miss.join(' · ')}</b></div>`:''}
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">취소</button>
+      ${uRest(b)>0?'<button class="btn" onclick="unSave(true)">저장하고 하나 더</button>':''}
       <button class="btn pri" onclick="unSave()">저장</button></div>
   </div></div>`;
 }
@@ -2486,7 +2495,8 @@ function ubList(){const b=BUILDINGS.find(x=>x.id===ub.bid), taken=[], L=[];
   ub.fl.forEach(f=>{for(let i=0;i<(parseInt(f.n)||0);i++){const no=unAutoNo(b,f.dong,f.fk,String(f.fl),taken); if(!no) continue; taken.push(no);
     const r=ub.rows[no]||(ub.rows[no]={use:f.fk==='지하'?'창고':f.fk==='옥상'?'기타':'사무실',area:'',net:''}); L.push({no,f,r});}});
   return L;}
-function ubSave(){ub.tried=true; const L=ubList(); if(!L.length||L.some(x=>!x.r.use||!(parseFloat(x.r.area)>0))){render(true);return;}
+const ubTot=L=>Math.round(L.reduce((a,x)=>a+(uNum(x.r.area)||0),0)*100)/100;
+function ubSave(){ub.tried=true; const L=ubList(), bb=BUILDINGS.find(x=>x.id===ub.bid); if(!L.length||L.some(x=>!x.r.use||!(parseFloat(x.r.area)>0))||ubTot(L)!==uRest(bb)){render(true);return;}
   const b=BUILDINGS.find(x=>x.id===ub.bid);
   L.forEach(x=>{const area=parseFloat(x.r.area), net=parseFloat(x.r.net)||0;
     b.units.push({no:x.no,st:'공실',ten:'',fl:x.f.fk==='옥상'?ROOF:(x.f.fk==='지하'?-1:1)*x.f.fl,area,net:net||area,use:x.r.use,dong:x.f.dong,memo:''});});
@@ -2511,7 +2521,9 @@ function ubHTML(){
           <td class="n"><input class="inp" value="${x.r.area}" onchange="ub.rows['${x.no}'].area=this.value" style="${ub.tried&&!(parseFloat(x.r.area)>0)?'border-color:var(--danger)':''}"></td>
           <td class="n"><input class="inp" value="${x.r.net}" onchange="ub.rows['${x.no}'].net=this.value"></td></tr>`).join('')}</tbody></table></div>`
         :'<div class="c2" style="padding:8px 0">층마다 개수를 넣으면 여기에 번호가 보입니다.</div>'}
+      ${L.length?`<div class="c2" style="margin:8px 0 0">임대면적 합계 <b style="color:${ubTot(L)===uRest(b)?'var(--ok)':'var(--ink)'}">${ubTot(L).toLocaleString('ko-KR')}㎡</b> / 남은 임대면적 ${uRest(b).toLocaleString('ko-KR')}㎡</div>`:''}
       ${bad?`<div class="ferr" style="margin:8px 0 0">유닛마다 임대면적을 넣으세요</div>`:''}
+      ${ub.tried&&L.length&&ubTot(L)!==uRest(b)?`<div class="ferr" style="margin:8px 0 0">임대면적 합계가 남은 임대면적(${uRest(b).toLocaleString('ko-KR')}㎡)과 같아야 만들 수 있습니다</div>`:''}
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">취소</button>
       <button class="btn pri" onclick="ubSave()">유닛 ${L.length}개 만들기</button></div>
@@ -2531,6 +2543,7 @@ function udMissing(){const b=BUILDINGS.find(x=>x.id===ud.bid), f=ud.f, m=[];
   if(!f.no.trim()) m.push('유닛번호'); else if(f.no.trim()!==ud.no&&b.units.some(u=>u.no===f.no.trim())) m.push('유닛번호(이 건물에 이미 있음)');
   if(f.fk!=='옥상'&&!f.fl) m.push('층'); if(!(parseFloat(f.area)>0)) m.push('임대면적');
   if(parseFloat(f.net)>parseFloat(f.area)) m.push('전용면적(임대면적보다 클 수 없음)');
+  if(uNum(f.area)>uRest(b,ud.no)) m.push(`임대면적(남은 임대면적 ${uRest(b,ud.no).toLocaleString('ko-KR')}㎡보다 큼)`);
   return m;}
 function udSave(){if(udMissing().length){ud.tried=true;render(true);return;}
   const b=BUILDINGS.find(x=>x.id===ud.bid), u=b.units.find(x=>x.no===ud.no), f=ud.f;
@@ -2554,12 +2567,13 @@ function udHTML(){
   if(ud.edit){const f=ud.f, miss=ud.tried?udMissing():[];
     const T=(k,w)=>`<input type="text" value="${f[k]}" oninput="ud.f.${k}=this.value" onchange="render(true)" style="${inp};${w?`max-width:${w}px`:'width:100%'}">`;
     const S=(k,opts,dis)=>`<select ${dis?'disabled':''} onchange="ud.f.${k}=this.value;render(true)" style="${inp}">${opts.map(o=>`<option ${f[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
-    body=`<div class="fg"><div class="fl">유닛 정보</div>
+    body=`<div class="fg"><div class="fl">위치</div>
       ${b.dong?R('동',S('dong',b.dong.map(g=>g.n))):''}
       ${R('층',flSel(b,f.dong,f.fk,f.fl,"const [k,n]=this.value.split('|');ud.f.fk=k;ud.f.fl=n;render(true)"))}
-      ${R('유닛번호',had?`<span class="fv">${u.no} <span class="lock">계약이 있었던 유닛은 바꿀 수 없음</span></span>`:T('no',160))}
+      ${R('유닛번호',had?`<span class="fv">${u.no} <span class="lock">계약이 있었던 유닛은 바꿀 수 없음</span></span>`:T('no',160))}</div>
+      <div class="fg"><div class="fl">유닛 정보</div>
       ${R('유닛용도',S('use',UNIT_USE))}
-      ${R('임대면적',T('area',110)+'<span class="c2" style="margin:0">㎡</span>')}
+      ${R('임대면적',T('area',110)+`<span class="c2" style="margin:0">㎡ · 남은 임대면적 ${uRest(b,u.no).toLocaleString('ko-KR')}㎡</span>`)}
       ${R('전용면적',T('net',110)+'<span class="c2" style="margin:0">㎡</span>')}
       ${R('유닛상태',u.st==='사용중'?`<span class="fv">사용중 <span class="lock">계약으로 정해짐</span></span>`:S('st',['공실','비운영중']))}
       ${R('메모',T('memo'))}</div>
@@ -2603,7 +2617,9 @@ function t유닛(b){
   const fb=`${qBox('uq',fu.q,'setFu')}${S('dong',uniq(unitDong),'전체 동')}${S('fl',fls.map(f=>[String(f),flName(f)]),'전체 층')}${S('st',['사용중','공실','비운영중'],'전체 상태')}${S('use',uniq(u=>u.use).sort(),'전체 용도')}`;
   const L=U.filter(u=>qHit(fu.q,[u.no,u.ten])&&(!fu.dong||unitDong(u)===fu.dong)&&(!fu.fl||String(u.fl)===fu.fl)&&(!fu.st||u.st===fu.st)&&(!fu.use||u.use===fu.use));
   const N=Math.max(1,Math.ceil(L.length/HPER)), cur=Math.min(hp['un'+b.id]||1,N), P=L.slice((cur-1)*HPER,cur*HPER), dash='<span style="color:var(--faint)">—</span>';
-  return `${tabBar(fb,add)}<div class="tbl"><div class="tw"><table>
+  const gap=uRest(b);
+  const band=gap>0?`<div class="fnd wa3" style="margin:0 0 10px"><span class="h">유닛 임대면적 합계 ${uSum(b).toLocaleString('ko-KR')}㎡ · 건물 임대면적 ${(+b.area).toLocaleString('ko-KR')}㎡ · ${gap.toLocaleString('ko-KR')}㎡ 모자랍니다</span>모자란 동안은 관리비 정산을 확정할 수 없습니다.</div>`:'';
+  return `${band}${tabBar(fb,add)}<div class="tbl"><div class="tw"><table>
     <thead><tr><th>유닛번호</th><th>동</th><th>층</th><th>용도</th><th>상태</th><th class="n">임대면적</th><th class="n">전용면적</th><th>임차인</th><th class="c">더보기</th></tr></thead>
     <tbody>${P.length?P.map(u=>`<tr class="mrow" onclick="udOpen('${b.id}','${u.no}')">
       <td><b>${u.no}</b></td><td>${unitDong(u)||dash}</td><td>${flName(u.fl)}</td><td>${u.use}</td><td>${stb(u.st)}</td>
@@ -2903,7 +2919,8 @@ function pay10Head(sel){
     <select onchange="f10b=this.value;render()">${BUILDINGS.filter(b=>b.id!=='b3').map(b=>`<option value="${b.id}" ${f10b===b.id?'selected':''}>${b.name}</option>`).join('')}</select>
     <select onchange="f10ym=this.value;render()">${[['2026-08','2026년 8월분'],['2026-07','2026년 7월분'],['2026-06','2026년 6월분']]
       .map(([v,t])=>`<option value="${v}" ${f10ym===v?'selected':''}>${t}</option>`).join('')}</select>
-    <div class="act">${f10ym!=='2026-08'?'':(()=>{const un=(sel||[]).filter(x=>!SAVED[x.code]);
+    <div class="act">${f10ym!=='2026-08'?'':(()=>{const un=(sel||[]).filter(x=>!SAVED[x.code]), gb=BUILDINGS.find(x=>x.id===f10b), gap=gb?uRest(gb):0;
+      if(gap>0) return `<span class="c2" style="margin:0 8px 0 0;color:var(--warn)">유닛 임대면적이 ${gap.toLocaleString('ko-KR')}㎡ 모자랍니다 · <span style="color:var(--pri);cursor:pointer" onclick="tab3='유닛';go('pro-3/${gb.id}')">유닛 탭으로 이동 →</span></span><button class="btn pri" disabled>정산 확정</button>`;
       return `<button class="btn pri" ${un.length?'disabled':''} onclick="say('정산 확정 → 산출 결과를 고정합니다. 청구 건은 청구서 발행 때 만들어집니다')">정산 확정</button>`;})()}</div>
   </div>
   ${!sel?'':`<div class="itab">
