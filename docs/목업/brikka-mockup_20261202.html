@@ -966,9 +966,15 @@ const DEFSET={basis:'임대면적',ref:null};
    화면 코드는 UNITS · BILL · BILL_M · METER · BSET · CTMUL · SAVED · BLD를 그대로 쓰고, useB가 그 묶음을 갈아 끼운다 ═══ */
 let SB='b1', BLD=BUILDINGS[0];
 const SD={b1:{units:UNITS,BM:BILL_M,meter:METER,bset:BSET,ct:CTMUL,saved:SAVED,bld:BUILDINGS[0]}};
+/* 새로 등록한 건물 — 정산 자료는 없고, 관리비 탭(청구항목 설정)만 쓰는 건물 자신의 묶음. 유닛은 건물 유닛 탭을 따른다 */
+function lightSD(id){const b=BUILDINGS.find(x=>x.id===id); if(!b) return null;
+  const d=b._sd||(b._sd={units:[],BM:{'2026-08':{}},meter:b.meter||(b.meter={}),bset:{},ct:{},saved:{},bld:b});
+  d.units.splice(0,d.units.length,...(b.units||[]).map(u=>({no:u.no,st:u.st,ten:u.ten||'',ar:+u.area||0})));
+  return d;}
 function useB(b){
-  if(!SD[b]||b===SB) return;
-  const d=SD[b]; SB=b;
+  const d=SD[b]||lightSD(b);
+  if(!d||b===SB) return;
+  SB=b;
   UNITS=d.units; BILL_M=d.BM; METER=d.meter; BSET=d.bset; CTMUL=d.ct; SAVED=d.saved; BLD=d.bld;
   BILL=(PAST_CTX&&BILL_M[PAST_CTX])||BILL_M['2026-08'];
 }
@@ -1143,7 +1149,7 @@ function csApply(){
   const A=csAuto();
   METER[code]=cs.useMeter?[...cs.meters]:[];
   CTMUL[code]=cs.useMeter?{...(cs.ct||{})}:{};   /* 계기배율도 함께 저장한다 */
-  if(METER[code].length) BILL[code].read=BILL[code].read||{};
+  if(METER[code].length){BILL[code]=BILL[code]||{on:false,date:'',use:null,supply:0,vat:0,read:null,adj:{}}; BILL[code].read=BILL[code].read||{};}
   BSET[code]={basis:cs.basis,doc:cs.doc,by:cs.by,pr:cs.pr,
     ref:cs.ref};
   const m=M(code), bc=BLD.charge, row=bc.find(c=>c.it===m.name);
@@ -7590,7 +7596,7 @@ function render(keep){
     if(g&&!OPEN[g.k]){OPEN[g.k]=true;LS.set('brikka.open',OPEN);} render.last=id;}
   paintNav(h);
   /* 정산 자료를 보는 건물 — 관리비 정산은 고른 건물, 청구서 발행은 그 회차 건물, 건물 상세는 그 건물 */
-  useB(id==='pay-10'?f10b:id==='pay-1'?f1.b:id==='pro-3'&&SD[arg]?arg:'b1');
+  useB(id==='pay-10'?f10b:id==='pay-1'?f1.b:id==='pro-3'&&BUILDINGS.some(x=>x.id===arg)?arg:'b1');
   /* 은행 거래내역을 보는 건물 — 입금 매칭 · 수납 내역은 고른 건물. 나머지 화면은 카리나빌딩 */
   useRC(id==='pay-13'||id==='pay-6'?RC.f.b:'b1');
   let html,crumb;
