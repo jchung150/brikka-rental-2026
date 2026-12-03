@@ -1212,7 +1212,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 유닛 탭 — 목록(카드 아님) · 검색 · 동 · 층 · 상태 · 용도 필터 · 한 쪽 10줄 */
 { const UL = new Function(stub + bare + '; return {PRO3,BUILDINGS,setFu,set tab3(v){tab3=v;}};')();
   UL.tab3 = '유닛'; const b = UL.BUILDINGS[0], nr = h => (h.match(/<tr class="mrow" onclick="udOpen/g) || []).length, h0 = UL.PRO3('b1');
-  const th = /<th>유닛번호<\/th><th>용도<\/th><th>상태<\/th>/.test(h0) && !/<th>동<\/th>/.test(h0) && !/class="units"/.test(h0) && ['전체 동', '전체 층', '전체 상태', '전체 용도'].every(x => h0.includes(x)) && /id="uq"/.test(h0);
+  const th = /<th>유닛고유번호<\/th><th>용도<\/th><th>상태<\/th>/.test(h0) && !/<th>동<\/th>/.test(h0) && !/class="units"/.test(h0) && ['전체 동', '전체 층', '전체 상태', '전체 용도'].every(x => h0.includes(x)) && /id="uq"/.test(h0);
   const pg = nr(h0) === Math.min(10, b.units.length);
   UL.setFu('st', '공실'); const hv = UL.PRO3('b1'); UL.setFu('st', ''); UL.setFu('dong', '별관'); const hd = UL.PRO3('b1'); UL.setFu('dong', ''); UL.setFu('q', '아이씨비'); const hq = UL.PRO3('b1'); UL.setFu('q', '');
   const ok = th && pg && nr(hv) === Math.min(10, b.units.filter(u => u.st === '공실').length) && nr(hd) > 0 && !/<b>본관/.test(hd) && nr(hq) === Math.min(10, b.units.filter(u => /아이씨비/.test(u.ten || '')).length) && nr(hq) >= 1;
@@ -1222,11 +1222,11 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const b = UD.BUILDINGS[0];
   UD.udOpen('b1', '본관801호'); const h1 = UD.udHTML(); UD.udEdit(); const h2 = UD.udHTML();
   b.area += 300; UD.unOpen('b1'); Object.assign(UD.un, {dong:'본관', fk:'지상', fl:'3', ho:'9', use:'사무실', area:'200'}); UD.un.no = '본관309호'; UD.unSave();
-  UD.udOpen('b1', '본관309호'); UD.udEdit(); const h3 = UD.udHTML(); const dup = !/oninput="ud\.f\.no/.test(h3) && /<span class="fv"><b>본관309호<\/b><\/span>/.test(h3);   /* 위치(동 · 층 · 번호)는 등록 뒤 바꾸지 않는다(B-72) */
+  UD.udOpen('b1', '본관309호'); UD.udEdit(); const h3 = UD.udHTML(); const dup = !/oninput="ud\.f\.no/.test(h3) && /<span class="fv">본관309호<\/span>/.test(h3);   /* 위치(동 · 층 · 번호)는 등록 뒤 바꾸지 않는다(B-72) */
   UD.ud.f.area = '210'; UD.udSave(); const ed = b.units.find(u => u.no === '본관309호');
-  const kept = true; UD.udDel();
+  const kept = UD.ud === null;   /* 저장하면 목록으로 */ UD.udOpen('b1', '본관309호'); UD.udDel();
   r6.push(['유닛 상세 패널 — 본관801호(계약 있음) 삭제 잠김 · 위치(동 · 층 · 번호) 잠김 · 계약 이력 링크 · 면적 수정 · 사유 없이 삭제',
-    /계약이 있었던 유닛은 삭제할 수 없습니다/.test(h1) && /ctr-3\/b1본관801호/.test(h1) && /<th>계약기간<\/th>/.test(h1) && /<span class="fv"><b>본관801호<\/b><\/span>/.test(h2)
+    /계약이 있었던 유닛은 삭제할 수 없습니다/.test(h1) && /ctr-3\/b1본관801호/.test(h1) && /<th>계약기간<\/th>/.test(h1) && /<span class="fv">본관801호<\/span>/.test(h2)
     && dup && ed && ed.area === 210 && kept && !b.units.some(u => u.no === '본관309호')]); }
 /* 계량기 — 유닛 등록 때 체크 · 유닛 상세에서 떼기 · 다시 달기 · 같은 기록(METER) */
 { const MT = new Function(stub + bare + '; return {unOpen,unSave,udOpen,udEdit,udSave,udHTML,unHTML,meterItems,METER,BUILDINGS,get ud(){return ud;},get un(){return un;}};')();
