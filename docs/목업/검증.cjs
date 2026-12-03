@@ -1222,12 +1222,12 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const b = UD.BUILDINGS[0];
   UD.udOpen('b1', '본관801호'); const h1 = UD.udHTML(); UD.udEdit(); const h2 = UD.udHTML();
   b.area += 300; UD.unOpen('b1'); Object.assign(UD.un, {no:'본관9층', fl:'9', use:'사무실', area:'200'}); UD.unSave();
-  UD.udOpen('b1', '본관9층'); UD.udEdit(); UD.ud.f.no = '본관801호'; UD.udSave(); const dup = UD.ud.edit && b.units.some(u => u.no === '본관9층');
-  UD.ud.f.no = '본관10층'; UD.ud.f.area = '210'; UD.udSave(); const ed = b.units.find(u => u.no === '본관10층');
+  UD.udOpen('b1', '본관9층'); UD.udEdit(); const h3 = UD.udHTML(); const dup = !/oninput="ud\.f\.no/.test(h3) && /<span class="fv">본관9층<\/span>/.test(h3);   /* 위치(동 · 층 · 번호)는 등록 뒤 바꾸지 않는다(B-72) */
+  UD.ud.f.area = '210'; UD.udSave(); const ed = b.units.find(u => u.no === '본관9층');
   const kept = true; UD.udDel();
-  r6.push(['유닛 상세 패널 — 본관801호(계약 있음) 삭제 잠김 · 번호 잠김 · 계약 이력 링크 · 새 유닛 번호 중복 막힘 · 수정 · 사유 없이 삭제',
-    /계약이 있었던 유닛은 삭제할 수 없습니다/.test(h1) && /ctr-3\/b1본관801호/.test(h1) && /<th>계약기간<\/th>/.test(h1) && /계약이 있었던 유닛은 바꿀 수 없음/.test(h2)
-    && dup && ed && ed.area === 210 && kept && !b.units.some(u => u.no === '본관10층')]); }
+  r6.push(['유닛 상세 패널 — 본관801호(계약 있음) 삭제 잠김 · 위치(동 · 층 · 번호) 잠김 · 계약 이력 링크 · 면적 수정 · 사유 없이 삭제',
+    /계약이 있었던 유닛은 삭제할 수 없습니다/.test(h1) && /ctr-3\/b1본관801호/.test(h1) && /<th>계약기간<\/th>/.test(h1) && /<span class="fv">본관801호<\/span>/.test(h2)
+    && dup && ed && ed.area === 210 && kept && !b.units.some(u => u.no === '본관9층')]); }
 /* 계량기 — 유닛 등록 때 체크 · 유닛 상세에서 떼기 · 다시 달기 · 같은 기록(METER) */
 { const MT = new Function(stub + bare + '; return {unOpen,unSave,udOpen,udEdit,udSave,udHTML,unHTML,meterItems,METER,BUILDINGS,get ud(){return ud;},get un(){return un;}};')();
   const b = MT.BUILDINGS[0], its = MT.meterItems(b); b.area += 500;

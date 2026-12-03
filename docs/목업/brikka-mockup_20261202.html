@@ -2510,7 +2510,7 @@ function unHTML(){
 }
 /* ═══ 유닛 상세 — 유닛 카드를 누르면 오른쪽 패널. 보기 · 수정 · 삭제를 한 패널에서 → PRO-4
    계약이 한 번이라도 있었던 유닛은 삭제하지 않는다(원장·이력이 이 유닛을 가리킨다)
-   계약이 있었던 유닛은 유닛고유번호를 바꾸지 않는다(계약고유이름에 들어 있다) ═══ */
+   동 · 층 · 유닛번호는 등록한 뒤 바꾸지 않는다(명세변경 60) ═══ */
 let ud=null;
 /* 이 유닛에 있었던 모든 계약 — 상태와 상관없이, 최근 계약이 위 */
 const unitCtrs=(bid,no)=>CTRS.filter(c=>c.b===bid&&c.no===no).sort((a,b)=>dnum(b.base)-dnum(a.base));
@@ -2519,17 +2519,15 @@ function udEdit(){const u=BUILDINGS.find(x=>x.id===ud.bid).units.find(x=>x.no===
   const b0=BUILDINGS.find(x=>x.id===ud.bid);
   Object.assign(ud,{edit:true,del:false,mt:Object.fromEntries(meterItems(b0).map(c=>[c,(METER[c]||[]).includes(u.no)])),f:{no:u.no,dong:u.dong||'',fk:flKind(u.fl),fl:u.fl===ROOF?'':String(Math.abs(u.fl)),use:u.use,area:String(u.area),net:String(u.net),st:u.st,memo:u.memo||''}});render(true);}
 function udMissing(){const b=BUILDINGS.find(x=>x.id===ud.bid), f=ud.f, m=[];
-  if(!f.no.trim()) m.push('유닛번호'); else if(f.no.trim()!==ud.no&&b.units.some(u=>u.no===f.no.trim())) m.push('유닛번호(이 건물에 이미 있음)');
-  if(f.fk!=='옥상'&&!f.fl) m.push('층'); if(!(parseFloat(f.area)>0)) m.push('임대면적');
+  if(!(parseFloat(f.area)>0)) m.push('임대면적');
   if(parseFloat(f.net)>parseFloat(f.area)) m.push('전용면적(임대면적보다 클 수 없음)');
   if(uNum(f.area)>uRest(b,ud.no)) m.push(`임대면적(남은 임대면적 ${uRest(b,ud.no).toLocaleString('ko-KR')}㎡보다 큼)`);
   return m;}
 function udSave(){if(udMissing().length){ud.tried=true;render(true);return;}
   const b=BUILDINGS.find(x=>x.id===ud.bid), u=b.units.find(x=>x.no===ud.no), f=ud.f;
   /* 사용중은 계약에서 정해진다 — 공실·비운영중만 바꾼다 */
-  Object.assign(u,{no:f.no.trim(),dong:f.dong,fl:flOf(f.fk,f.fl),use:f.use,area:parseFloat(f.area),net:parseFloat(f.net)||0,memo:f.memo.trim(),
+  Object.assign(u,{use:f.use,area:parseFloat(f.area),net:parseFloat(f.net)||0,memo:f.memo.trim(),
     st:u.st==='사용중'?u.st:f.st});
-  if(u.no!==ud.no) Object.keys(METER).forEach(c=>{const i=METER[c].indexOf(ud.no); if(i>=0) METER[c][i]=u.no;});
   setMeters(u.no,ud.mt);
   ud.no=u.no; ud.edit=false; ud.tried=false; render(true);}
 function udDel(){const b=BUILDINGS.find(x=>x.id===ud.bid);
@@ -2547,18 +2545,18 @@ function udHTML(){
     const T=(k,w)=>`<input type="text" value="${f[k]}" oninput="ud.f.${k}=this.value" onchange="render(true)" style="${inp};${w?`max-width:${w}px`:'width:100%'}">`;
     const S=(k,opts,dis)=>`<select ${dis?'disabled':''} onchange="ud.f.${k}=this.value;render(true)" style="${inp}">${opts.map(o=>`<option ${f[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
     body=`<div class="fg"><div class="fl">위치</div>
-      ${R('동',dongOne(b)?dongLock(b):S('dong',b.dong.map(g=>g.n)))}
-      ${R('층',flSel(b,f.dong,f.fk,f.fl,"const [k,n]=this.value.split('|');ud.f.fk=k;ud.f.fl=n;render(true)"))}
-      ${R('유닛번호',had?`<span class="fv">${u.no} <span class="lock">계약이 있었던 유닛은 바꿀 수 없음</span></span>`:T('no',160))}</div>
+      ${/* 위치(동 · 층 · 유닛번호)는 등록한 뒤 바꾸지 않는다(B-72 · 명세변경 60). 잘못 넣었으면 계약이 없을 때 지우고 다시 등록한다 */''}
+      ${R('동',`<span class="fv">${u.dong||unitDong(u)||(b.dong&&b.dong[0].n)||'—'}</span>`)}
+      ${R('층',`<span class="fv">${flL(u.fl)}</span>`)}
+      ${R('유닛번호',`<span class="fv">${u.no}</span>`)}</div>
       <div class="fg"><div class="fl">유닛 정보</div>
       ${R('용도',S('use',UNIT_USE))}
       ${R('임대면적',T('area',110)+`<span class="c2" style="margin:0">㎡ · 남은 임대면적 ${uRest(b,u.no).toLocaleString('ko-KR')}㎡</span>`)}
       ${R('전용면적',T('net',110)+`<span class="c2" style="margin:0">㎡${ratioTx(uNum(f.net),uNum(f.area))?' · '+ratioTx(uNum(f.net),uNum(f.area)):''}</span>`)}
       ${R('상태',u.st==='사용중'?`<span class="fv">사용중 <span class="lock">계약으로 정해짐</span></span>`:S('st',['공실','비운영중']))}
       ${R('메모',T('memo'))}</div>
-      ${meterItems(b).length?`<div class="fg"><div class="fl">계량기</div>
-        ${meterItems(b).map(c=>R(M(c).name,`<label class="ck"><input type="checkbox" ${ud.mt[c]?'checked':''} onchange="ud.mt['${c}']=this.checked">계량기 있음</label>`)).join('')}
-        <div class="c2" style="margin:0;white-space:normal">계량기를 새로 달거나 고장으로 떼면 바꿉니다. 아직 확정하지 않은 관리비 정산에 바로 반영됩니다</div></div>`:''}
+      ${meterItems(b).length?`<div class="fg"><div class="fl">계량기${tipI('계량기를 새로 달거나 고장으로 떼면 바꿉니다. 아직 확정하지 않은 관리비 정산에 바로 반영됩니다.')}</div>
+        ${meterItems(b).map(c=>R(M(c).name,`<label class="ck"><input type="checkbox" ${ud.mt[c]?'checked':''} onchange="ud.mt['${c}']=this.checked">계량기 있음</label>`)).join('')}</div>`:''}
       ${miss.length?`<div class="fnd wa3" style="margin:0"><span class="h">저장할 수 없습니다</span>아래 칸을 채우거나 고쳐 주세요: <b>${miss.join(' · ')}</b></div>`:''}`;
     foot=`<button class="btn" onclick="ud.edit=false;ud.tried=false;render(true)">취소</button><button class="btn pri" onclick="udSave()">저장</button>`;}
   else{
