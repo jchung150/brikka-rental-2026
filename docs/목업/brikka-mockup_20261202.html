@@ -2422,12 +2422,14 @@ function t주차(b,fixK){
    계량기는 여기서 정하고 나중에 유닛 상세(PRO-4)에서 달고 뗀다. 목업은 정산 자료(UNITS)에 넣지 않는다 ═══ */
 const UNIT_USE=['사무실','근린생활','창고','기타'];
 /* 계량기 종류 — 사용량 단위가 있는 항목(전기 · 수도 · 가스). 이 건물이 지금 청구하지 않는 항목도 보여 준다. 계량기는 물건이라 청구와 상관없이 달려 있을 수 있다 */
-const meterItems=b=>!SD[b.id]?[]:MASTER.filter(m=>m.unit&&!m.fixed).map(m=>m.code);
+const meterItems=b=>MASTER.filter(m=>m.unit&&!m.fixed).map(m=>m.code);
+/* 건물의 계량기 목록 — 예시 건물은 정산 자료(SD)의 것, 새로 등록한 건물은 건물에 따로 둔다 */
+const meterOf=b=>SD[b.id]?SD[b.id].meter:(b.meter||(b.meter={}));
 /* 유닛 목록 계량기 칸 — 달린 계량기 종류만 「전기 · 수도 · 가스」 순서로 */
-const uMeterTx=(b,u)=>meterItems(b).filter(c=>(METER[c]||[]).includes(u.no)).map(c=>M(c).name.replace(/요금$/,'')).join(' · ');
-const meterUsed=(b,code)=>b.charge.some(c=>c.use&&codeOf(c.it)===code);
-function setMeters(no,on){Object.keys(on).forEach(code=>{const L=METER[code]||(METER[code]=[]), i=L.indexOf(no);
-  if(on[code]&&i<0) L.push(no); if(!on[code]&&i>=0) L.splice(i,1); SAVED[code]=null;});}
+const uMeterTx=(b,u)=>meterItems(b).filter(c=>(meterOf(b)[c]||[]).includes(u.no)).map(c=>M(c).name.replace(/요금$/,'')).join(' · ');
+const meterUsed=(b,code)=>(b.charge||[]).some(c=>c.use&&codeOf(c.it)===code);
+function setMeters(b,no,on){const MT=meterOf(b); Object.keys(on).forEach(code=>{const L=MT[code]||(MT[code]=[]), i=L.indexOf(no);
+  if(on[code]&&i<0) L.push(no); if(!on[code]&&i>=0) L.splice(i,1); if(SD[b.id]) SD[b.id].saved[code]=null;});}
 let un=null;
 /* 유닛번호 — 동 + (지하면 B) + 층 숫자 + 호수 두 자리 + 호. 옥상은 지상 최고층 다음 숫자(명세변경 61). 직원이 치지 않는다 */
 const genNo=(b,dong,fk,fl,ho)=>{const h=parseInt(ho), n=fk==='옥상'?roofNo(b,dong):parseInt(fl); return h>0&&h<100&&n>0?`${dong||''}${fk==='지하'?'B':''}${n}${String(h).padStart(2,'0')}호`:'';};
@@ -2456,7 +2458,7 @@ function unDemo(){const b=BUILDINGS.find(x=>x.id===un.bid), g=(b.dong||[{n:'',up
   const area=Math.min(100,rest);
   let ho=1; while(ho<99&&b.units.some(u=>u.no===genNo(b,g.n||'','지상',String(fl),ho))) ho++;
   Object.assign(un,{dong:g.n||'',fk:'지상',fl:String(fl),ho:String(ho),use:'사무실',area:String(area),net:String(Math.round(area*0.8*10)/10),st:'공실',memo:'시험용 유닛',
-    mt:Object.fromEntries(meterItems(b).map(c=>[c,true]))});
+    mt:Object.fromEntries(meterItems(b).map(c=>[c,c==='elec'||c==='water']))});
   un.no=genNo(b,un.dong,un.fk,un.fl,un.ho); render(true);}
 function unSet(f,v){un[f]=v; const b=BUILDINGS.find(x=>x.id===un.bid);
   if(f==='fk'&&v==='옥상'&&!un.fl) un.fl=String(roofNo(b,un.dong));
@@ -2473,7 +2475,7 @@ function unMissing(){const b=BUILDINGS.find(x=>x.id===un.bid), m=[];
 function unSave(more){un.tried=true; if(unMissing().length){render(true);return;}
   const b=BUILDINGS.find(x=>x.id===un.bid), area=parseFloat(un.area), net=parseFloat(un.net)||0;
   b.units.push({no:un.no,ho:String(parseInt(un.ho)).padStart(2,'0'),st:un.st,ten:'',fl:flOf(un.fk,un.fl),area,net:net||Math.round(area*0.62*10)/10,use:un.use,dong:un.dong,memo:un.memo.trim()});
-  setMeters(un.no.trim(),Object.fromEntries(meterItems(b).map(c=>[c,!!un.mt[c]])));
+  setMeters(b,un.no.trim(),Object.fromEntries(meterItems(b).map(c=>[c,!!un.mt[c]])));
   b.unitCnt=b.units.length; b.vacCnt=b.units.filter(u=>u.st==='공실').length;
   const dong=un.dong; DRAWER=null;un=null;
   if(more&&uRest(b)>0){unOpen(b.id); un.dong=dong; render(true); setTimeout(()=>{const e=document.querySelector('.pn select');if(e)e.focus();},30);}
@@ -2525,7 +2527,7 @@ const unitCtrs=(bid,no)=>CTRS.filter(c=>c.b===bid&&c.no===no).sort((a,b)=>dnum(b
 function udOpen(bid,no){ud={bid,no,edit:false,del:false,why:''};DRAWER='udet';render(true);}
 function udEdit(){const u=BUILDINGS.find(x=>x.id===ud.bid).units.find(x=>x.no===ud.no);
   const b0=BUILDINGS.find(x=>x.id===ud.bid);
-  Object.assign(ud,{edit:true,del:false,mt:Object.fromEntries(meterItems(b0).map(c=>[c,(METER[c]||[]).includes(u.no)])),f:{no:u.no,dong:u.dong||'',fk:flKind(u.fl),fl:u.fl===ROOF?'':String(Math.abs(u.fl)),use:u.use,area:String(u.area),net:String(u.net),st:u.st,memo:u.memo||''}});render(true);}
+  Object.assign(ud,{edit:true,del:false,mt:Object.fromEntries(meterItems(b0).map(c=>[c,(meterOf(b0)[c]||[]).includes(u.no)])),f:{no:u.no,dong:u.dong||'',fk:flKind(u.fl),fl:u.fl===ROOF?'':String(Math.abs(u.fl)),use:u.use,area:String(u.area),net:String(u.net),st:u.st,memo:u.memo||''}});render(true);}
 function udMissing(){const b=BUILDINGS.find(x=>x.id===ud.bid), f=ud.f, m=[];
   if(!(parseFloat(f.area)>0)) m.push('임대면적');
   if(parseFloat(f.net)>parseFloat(f.area)) m.push('전용면적(임대면적보다 클 수 없음)');
@@ -2536,7 +2538,7 @@ function udSave(){if(udMissing().length){ud.tried=true;render(true);return;}
   /* 사용중은 계약에서 정해진다 — 공실·비운영중만 바꾼다 */
   Object.assign(u,{use:f.use,area:parseFloat(f.area),net:parseFloat(f.net)||0,memo:f.memo.trim(),
     st:u.st==='사용중'?u.st:f.st});
-  setMeters(u.no,ud.mt);
+  setMeters(b,u.no,ud.mt);
   DRAWER=null; ud=null; render(true); say('저장했습니다');}   /* 저장하면 목록으로 돌아간다 */
 function udDel(){const b=BUILDINGS.find(x=>x.id===ud.bid);
   b.units=b.units.filter(u=>u.no!==ud.no); b.unitCnt=b.units.length; b.vacCnt=b.units.filter(u=>u.st==='공실').length;
@@ -2547,7 +2549,7 @@ function udHTML(){
   const cs=unitCtrs(b.id,u.no), had=cs.length>0, flL=flName;
   const inp='border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 9px;font:inherit';
   const R=(k,body)=>`<div class="fr"><span class="fk">${k}</span>${body}</div>`, V=(k,v)=>R(k,`<span class="fv">${v}</span>`);
-  const meters=meterItems(b).map(c=>[M(c).name,(METER[c]||[]).includes(u.no)?'있음':'없음']);
+  const meters=meterItems(b).map(c=>[M(c).name,(meterOf(b)[c]||[]).includes(u.no)?'있음':'없음']);
   let body,foot;
   if(ud.edit){const f=ud.f, miss=ud.tried?udMissing():[];
     /* 등록 패널과 같은 칸 폭 · 필수 표시(C-17 · B-66) */
@@ -6099,6 +6101,10 @@ function ncMissing(){
   if(!nc.rf) m.push('렌트프리 여부'); else if(nc.rf==='있음'&&!ncFrom()) m.push('렌트프리 끝나는 날');
   return m;
 }
+/* 유닛상태는 계약을 따른다(3.2) — 진행중 계약이 있으면 사용중, 사용중이던 유닛에 진행중 계약이 없어지면 공실 */
+function unitStSync(b,no){const on=CTRS.find(c=>c.b===b&&c.no===no&&c.st==='진행중'), B=BUILDINGS.find(x=>x.id===b);
+  [...((B&&B.units)||[]),...((SD[b]&&SD[b].units)||[])].filter(u=>u.no===no).forEach(u=>{
+    if(on){u.st='사용중';u.ten=on.ten;} else if(u.st==='사용중'){u.st='공실';u.ten='';}});}
 function ncSave(welcome){
   nc.tried=true;
   const cl=ncClash();
@@ -6116,7 +6122,7 @@ function ncSave(welcome){
   /* 반복 주기 — 매월이 아니면 약정에 적는다 */
   if(nc.rentCy!=='매월') itemMeta(c,'임대료').cycle=nc.rentCy;
   if(nc.mgmtCy!=='매월') itemMeta(c,'고정관리비').cycle=nc.mgmtCy;
-  CTRS.push(c);
+  CTRS.push(c); unitStSync(c.b,c.no);
   const k=ckey(c);
   CPARK[k]={free:parseInt(nc.park)||0};
   CPPL[k]=[{n:nc.pn,t:nc.pt,tel:nc.ptel,mail:nc.pmail}];
@@ -6161,7 +6167,7 @@ const DOC_CAT_OF={건물:['건물서류','계약서','시설관련','보고서',
   계약:['계약서','사업자등록증·신분증','보증금관련','청구납부관련','요청수리내역','임차인커뮤니케이션','기타']};
 /* 목업 시험용 — 계약 등록의 모든 칸을 예시 값으로 채운다(새 임차인) */
 function ncDemo(){if(!nc) ncInit(); const b=nc.b, U=ncUnits(b).filter(u=>u.st!=='비운영중'&&!CTRS.some(c=>c.b===b&&c.no===u.no&&c.st==='진행중'));
-  ncInit(); Object.assign(nc,{b,no:(U[0]||ncUnits(b)[0]||{}).no||'',st:'준비중',start:'2026-09-01',end:'2028-08-31',rate:'8',
+  ncInit(); Object.assign(nc,{b,no:(U[0]||ncUnits(b)[0]||{}).no||'',st:'진행중',start:'2026-08-01',end:'2028-07-31',rate:'8',
     kind:'법인사업자',biz:'220-81-62517',ten:'(주)한빛광고',ceo:'김한빛',addr:'서울특별시 강남구 테헤란로 152',addr2:'12층',up:'서비스',jong:'광고대행',sub:'',
     pn:'이수진',pt:'총무팀장',ptel:'010-2345-6789',pmail:'billing@hanbit.co.kr',tm1:'tax@hanbit.co.kr',alias:'한빛광고, 한빛',
     an:'강남부동산중개',aceo:'박중개',atel:'02-555-1234',afee:'0.9',
@@ -6632,7 +6638,7 @@ function cx3Save(){const c=CTRS.find(x=>ckey(x)===cx3.k);
   if(cx3.mode==='park'){const b=BUILDINGS.find(x=>x.id===c.b);
     CPARK[cx3.k]={...(CPARK[cx3.k]||{}),free:parseInt(cx3.free)||0};}
   else if(cx3.mode==='ctr'){if(!cx3.start||!cx3.end||dnum(cx3.end)<dnum(cx3.start)) return;
-    Object.assign(c,{base:cx3.start,end:cx3.end}); if((c.st==='준비중'||c.st==='진행중')&&!(c.prev&&c.st==='준비중')) c.st=cx3.st;}
+    Object.assign(c,{base:cx3.start,end:cx3.end}); if((c.st==='준비중'||c.st==='진행중')&&!(c.prev&&c.st==='준비중')){c.st=cx3.st; unitStSync(c.b,c.no);}}
   else if(cx3.mode==='dep'){Object.assign(c,{dep:numOf(cx3.dep)}); if(cx3.rf.ra.trim()) CREF[cx3.k]={rb:cx3.rf.rb.trim(),ra:cx3.rf.ra.trim(),rn:cx3.rf.rn.trim()}; else delete CREF[cx3.k];}
   else if(cx3.mode==='ag') c.ag=cx3.an.trim()?{n:cx3.an.trim(),ceo:cx3.aceo,no:cx3.ano,tel:cx3.atel,addr:cx3.aaddr,fee:String(cx3.afee).trim()}:null;
   else if(cx3.mode==='memo') c.memo=cx3.memo.trim();
