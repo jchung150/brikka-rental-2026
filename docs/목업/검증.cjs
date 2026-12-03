@@ -383,6 +383,22 @@ for (const m of Z.MASTER) {
 }
 if (orphan.length) fail = 1;
 console.log('⑤ 유닛 번호 정합성 ' + (orphan.length ? '✗ ' + orphan.join(', ') : 'OK'));
+/* ⑤-2 예시 자료 정합성 — 유닛 임대면적 합계 = 건물 임대면적(명세변경 59) · 유닛 층은 그 동의 층수 안(58) · 유닛 동은 건물의 동 */
+{ const D = new Function(stub + bare + '; return {BUILDINGS,unitDong,ROOF};')();
+  const bad = [];
+  for (const b of D.BUILDINGS) {
+    const sum = Math.round(b.units.reduce((a, u) => a + (+u.area || 0), 0) * 100) / 100;
+    if (Math.abs(sum - (+b.area || 0)) > 0.001) bad.push(`${b.name} 임대면적 ${b.area} ≠ 유닛 합계 ${sum}`);
+    const ds = b.dong || [{n: '', up: b.up, down: b.down}];
+    for (const u of b.units) {
+      const dn = u.dong || D.unitDong(u) || '', g = ds.find(x => x.n === dn) || (ds.length === 1 ? ds[0] : null);
+      if (!g) { bad.push(`${b.name} ${u.no} 동 「${dn}」 없음`); continue; }
+      if (u.fl !== D.ROOF && (u.fl > 0 ? u.fl > g.up : -u.fl > g.down)) bad.push(`${b.name} ${u.no} ${u.fl}층은 ${g.n || '건물'} 층수 밖`);
+    }
+  }
+  if (bad.length) fail = 1;
+  console.log('⑤-2 예시 자료 정합성(면적 합계 · 층 · 동) ' + (bad.length ? '✗ ' + bad.join(', ') : 'OK'));
+}
 /* ⑥ 수납 기록 — 6월 처리 후 7월 거래내역(8월 실제 거래내역을 옮긴 예시)으로 매칭·배분·미납을 검산한다 → 4.3 · 4.6 */
 const W = new Function(stub + bare + '; return {RC,ledgerOf,lateCalc,rcPreview,ctrPay,ctrDeps,rcRun,rcQueue,rcGuess,rcBiz,rcConfirm,rcIgnore,rcNext,rcOpenN,dueOf,normName,PAID,BILLS,openOffset,setPm,payPlan,payConfirm,feeUntil,FEE_CUT,TERMS,payHTML,get pm(){return pm;}};')();
 const P6 = W.RC.P;
