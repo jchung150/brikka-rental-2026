@@ -1761,6 +1761,16 @@ function nbSave(){
   nb=null; tab3='요약'; go('pro-3/'+id); say('건물을 등록했습니다');
 }
 /* 주소 찾기 — 실제로는 카카오 우편번호 서비스 창이 열리고, 고른 도로명 주소가 채워진다. 상세주소는 직접 넣는다(B-01). 목업은 예시 주소 */
+/* 임시 — 유닛 등록을 시험할 작은 건물(에스파빌딩)로 등록 화면의 모든 칸을 채운다. 저장은 직접 누른다. 검토가 끝나면 지운다 */
+function nbDemo(){nbInit(); Object.assign(nb,{name:'에스파빌딩',alias:'에스파',kind:'근린생활시설(상가)',addr:'서울특별시 마포구 와우산로 94',addr2:'1층 관리사무소',
+  built:'2012-05-14',approved:'2012-11-30',gross:'820.5',area:'600',dong:[{n:'본관',up:'4',down:'1'}],pkUp:'3',pkDown:'4',pkMech:'0',hvac:['EHP(시스템에어컨)','개별냉난방'],
+  owners:[{biz:'105-04-01184',found:'신규',msg:false,n:'지젤',kind:'개인사업자',email:'giselle@example.com',tel:'010-2345-6789',share:'100'}],
+  rb:'우리은행',ra:'1002-345-678901',rn:'지젤',same:false,fb:'우리은행',fa:'1002-345-678918',fn:'에스파빌딩 관리비',
+  bm:'전월',bd:'25일',dm:'당월',dd:'5일',
+  txT:true,tx:{biz:'105-04-01184',sub:'0001',n:'에스파빌딩(지젤)',ceo:'지젤',addr:'서울특별시 마포구 와우산로 94',addr2:'1층 관리사무소',up:'부동산업',jong:'비주거용 건물 임대업',mail:'tax@aespa-bld.kr'},
+  bb:'우리은행',bbr:'홍대입구역지점',bt:'02-332-1234',bmax:'960000000',bnow:'720000000',
+  mg:true,ms:'2026-01-01',me:'2027-12-31',mgrs:['김관리']});
+  render(true); say('시험용 건물(에스파빌딩)로 모든 칸을 채웠습니다. 저장을 누르세요');}
 function nbAddr(){nb.addr='서울특별시 중구 세종대로 110';render(true);
   say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)');}
 function PRO2(){
@@ -1838,7 +1848,7 @@ function PRO2(){
         +R('건물관리자',multiSel(BMGRS.map(x=>x.n),nb.mgrs,"nb.mgrs=[...nb.mgrs,$v];render(true)","nb.mgrs.splice($i,1);render(true)",'관리자를 고르세요'),1,'mgr',BTIP.mgr):''),BTIP.mg);
   const errs=Object.keys(E);
   return `<div class="nbw">
-  <div class="ph"><h1>새로운 건물 등록</h1><span class="sid">PRO-2</span></div>
+  <div class="ph"><h1>새로운 건물 등록</h1><span class="sid">PRO-2</span><button class="btn sm" style="margin-left:10px" onclick="nbDemo()">시험용으로 모두 채우기 (임시)</button></div>
   <div class="c2" style="margin:-6px 0 14px;font-size:13px"><b style="color:var(--danger)">*</b> 표시는 필수입니다. 나머지는 나중에 건물 상세에서 채울 수 있습니다.</div>
   ${errs.length?`<div class="fnd wa3" style="margin-bottom:14px"><span class="h">저장할 수 없습니다</span>아래 칸을 채우거나 고쳐 주세요: <b>${[...new Set(errs.map(k=>ERRLB[k]||({ob:'사업자등록번호',on:'이름 · 상호',ok:'사업자구분',oe:'이메일',ot:'연락처',os:'보유지분'})[k.slice(0,2)]))].join(' · ')}</b></div>`:''}
   ${basic}
