@@ -2421,6 +2421,9 @@ const meterUsed=(b,code)=>b.charge.some(c=>c.use&&codeOf(c.it)===code);
 function setMeters(no,on){Object.keys(on).forEach(code=>{const L=METER[code]||(METER[code]=[]), i=L.indexOf(no);
   if(on[code]&&i<0) L.push(no); if(!on[code]&&i>=0) L.splice(i,1); SAVED[code]=null;});}
 let un=null;
+/* 동 칸 — 늘 보인다. 동이 하나뿐이면 그 동(이름이 없으면 「—」)으로 잠그고 이유를 한 줄로 */
+const dongOne=b=>!(b.dong&&b.dong.length>1);
+const dongLock=b=>`<span class="fv">${(b.dong&&b.dong[0].n)||'—'} <span class="lock">동이 하나인 건물입니다</span></span>`;
 /* 유닛 임대면적 합계 = 건물 임대면적(B-63 · B-65 · 명세변경 59). except: 수정 중인 유닛은 빼고 센다 */
 const uSum=(b,except)=>Math.round(b.units.filter(u=>u.no!==except).reduce((a,u)=>a+(+u.area||0),0)*100)/100;
 const uRest=(b,except)=>Math.round(((+b.area||0)-uSum(b,except))*100)/100;
@@ -2482,7 +2485,7 @@ function unHTML(){
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fsub" style="margin-top:0">위치</div>
-        ${b.dong&&b.dong.length>1?R('동',S('dong',b.dong.map(g=>g.n),'','ws'),1):''}
+        ${R('동',dongOne(b)?dongLock(b):S('dong',b.dong.map(g=>g.n),'','ws'),1)}
         ${R('층',flSel(b,un.dong,un.fl?un.fk:'',un.fl,"const [k,n]=this.value.split('|');un.fk=k;unSet('fl',k==='옥상'?String(roofNo(BUILDINGS.find(x=>x.id===un.bid),un.dong)):n)"),1)}
         ${R('유닛번호',T('no','층을 고르면 채워집니다','wm'),1,UTIP.no)}
       <div class="fsub">유닛 정보</div>
@@ -2539,7 +2542,7 @@ function udHTML(){
     const T=(k,w)=>`<input type="text" value="${f[k]}" oninput="ud.f.${k}=this.value" onchange="render(true)" style="${inp};${w?`max-width:${w}px`:'width:100%'}">`;
     const S=(k,opts,dis)=>`<select ${dis?'disabled':''} onchange="ud.f.${k}=this.value;render(true)" style="${inp}">${opts.map(o=>`<option ${f[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
     body=`<div class="fg"><div class="fl">위치</div>
-      ${b.dong?R('동',S('dong',b.dong.map(g=>g.n))):''}
+      ${R('동',dongOne(b)?dongLock(b):S('dong',b.dong.map(g=>g.n)))}
       ${R('층',flSel(b,f.dong,f.fk,f.fl,"const [k,n]=this.value.split('|');ud.f.fk=k;ud.f.fl=n;render(true)"))}
       ${R('유닛번호',had?`<span class="fv">${u.no} <span class="lock">계약이 있었던 유닛은 바꿀 수 없음</span></span>`:T('no',160))}</div>
       <div class="fg"><div class="fl">유닛 정보</div>
