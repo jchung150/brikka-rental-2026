@@ -1873,7 +1873,7 @@ function PRO1(){
       <td class="n"><div class="c1" style="font-weight:400">${b.area?m2(b.area):'<span style="color:var(--faint)">—</span>'}</div><div class="c2">${b.gross?'연면적 '+num(b.gross):''}</div></td>
       <td class="n">${b.unitCnt?`<div class="c1" style="font-weight:400">${pct(b.vac)}</div>
           <div class="c2">전체 ${b.unitCnt} · 공실 ${b.vacCnt}</div>`:'<div class="c2" style="margin:0">유닛 없음</div>'}</td>
-      <td class="c">${moreCell([{t:'상세',go:`tab3='요약';go('pro-3/${b.id}')`}])}</td>
+      <td class="c">${moreCell([{t:'상세',go:`tab3='요약';go('pro-3/${b.id}')`},{t:'수정',go:`tab3='요약';go('pro-3/${b.id}');setTimeout(()=>beOpen('${b.id}','basic'),0)`}])}</td>
     </tr>`}).join('');
   return `
   <div class="ph"><h1>건물 목록</h1><span class="sid">PRO-1</span></div>
@@ -2588,7 +2588,7 @@ function t유닛(b){
       <td><b>${u.no}</b></td><td>${unitDong(u)||dash}</td><td>${flName(u.fl)}</td><td>${u.use}</td><td>${stb(u.st)}</td>
       <td class="n">${m2(u.area)}</td><td class="n">${m2(u.net)} <span class="c2" style="display:inline;margin:0">${(u.net/u.area*100).toFixed(0)}%</span></td>
       <td>${u.ten||dash}</td>
-      <td class="c">${moreCell([{t:'상세',go:`udOpen('${b.id}','${u.no}')`}])}</td></tr>`).join('')
+      <td class="c">${moreCell([{t:'상세',go:`udOpen('${b.id}','${u.no}')`},{t:'수정',go:`udOpen('${b.id}','${u.no}');udEdit()`}])}</td></tr>`).join('')
       :`<tr><td colspan="9" style="text-align:center;padding:28px 0;color:var(--muted)">${U.length?'조건에 맞는 유닛이 없습니다':'등록된 유닛이 없습니다'}</td></tr>`}</tbody></table></div>
     ${pagerHTML(L.length,cur,`(p=>{hp['un${b.id}']=p;render(true);})`)}</div>
   <div class="hint">줄을 누르면 오른쪽에 유닛 상세가 열립니다. 거기서 고치거나 지우고, 계약 이력에서 계약 상세로 갈 수 있습니다.<br>
@@ -3618,7 +3618,7 @@ function CONTACTS(){
       <td><span class="c1">${x.name}</span></td>
       <td><span class="bd ${KB[x.k]}">${x.k}</span></td>
       <td>${x.per||dash}</td><td>${x.tel||dash}</td><td>${x.mail||dash}</td><td>${x.rel}</td>
-      <td class="c">${moreCell([{t:'상세',go:x.go}])}</td></tr>`).join('')
+      <td class="c">${moreCell([{t:'상세',go:x.go},{t:'수정',go:x.go+';cnEdit()'}])}</td></tr>`).join('')
       :`<tr><td colspan="7" style="text-align:center;padding:28px 0;color:var(--muted)">조건에 맞는 연락처가 없습니다</td></tr>`}</tbody></table></div>${PG.pager}</div>
   <div class="hint">임차인 · 임대인 · 중개사를 한 목록에서 찾습니다. 검색은 이름 · 사람 · 전화 · 이메일 · 사업자(등록)번호 · 입금자명 별칭으로 합니다. 줄을 누르면 오른쪽에 상세가 열립니다.<br>
     임차인은 사업자마다 한 줄(연락할 사람은 대표 담당자), 임대인은 사람마다 한 줄(공동소유면 지분), 중개사는 사무소마다 한 줄입니다. 사업자등록번호 · 연락처 일부는 목업 예시값입니다.</div>`;
@@ -3839,7 +3839,7 @@ function TMPUX(){
   ${card('버튼',`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px"><button class="btn pri">저장</button><button class="btn">취소</button><button class="btn danger">건물 삭제</button><span class="c2" style="margin:0 4px">작은 크기:</span><button class="btn sm">+ 동 추가</button><button class="btn sm">중복 조회</button><button class="btn sm">삭제</button></div>
     ${ul(['<b>주 버튼</b>(파란 바탕): 그 화면의 핵심 동작 하나. 예: 저장','<b>보조 버튼</b>(흰 바탕 · 회색 테두리): 그 밖의 동작. 예: 취소 · + 동 추가 · 중복 조회','<b>위험 버튼</b>(빨간 테두리): 저장된 것을 지우거나 멈추는 동작. 누르면 확인 창(C-09)',
       '입력 화면과 오른쪽 패널 모두 아래 버튼은 <b>취소 · 저장</b>(C-37). 긴 화면은 버튼 줄이 화면 아래에 붙어 있다(C-12)','줄 · 묶음을 지우는 버튼 이름은 <b>삭제</b>(C-05). 추가한 임대인의 삭제는 사업자등록번호 줄 끝(B-04)','<b>+ 추가</b>를 누르면 새 줄의 첫 칸에 커서가 간다(C-42)',
-      '글자만 있는 버튼은 쓰지 않는다. 상세 화면 카드의 할 일은 제목 오른쪽 ⋮ 하나에 모은다(B-22)','누를 수 있는 것에 마우스를 올리면 손 모양(C-33)'])}`,'C-26')}
+      '글자만 있는 버튼은 쓰지 않는다. 상세 화면 카드의 할 일은 제목 오른쪽 ⋮ 하나에 모은다(B-22)','목록 줄의 <b>더보기</b>는 상세 · 수정. 수정은 상세 패널을 바로 수정 상태로 연다. 삭제는 상세 패널 안에만(C-49)','누를 수 있는 것에 마우스를 올리면 손 모양(C-33)'])}`,'C-26')}
   ${card('입력 칸 동작',tbl(['칸','동작'],[
     ['드롭다운','디자인된 드롭다운. 목록은 칸 바로 아래(공간이 없으면 위)에 열리고 칸을 덮지 않는다. 기본 글자는 「건물유형을 고르세요」처럼 무엇을 고르는지 (C-01 · C-23 · C-24)'],
     ['여러 명 고르기','고른 사람은 칸 안에 이름표로, ✕로 푼다. 예: 건물관리자 (B-21)'],
