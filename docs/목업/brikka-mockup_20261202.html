@@ -718,7 +718,7 @@ const BUILDINGS=[
  {id:'b1',name:'카리나빌딩',alias:'카리나',kind:'오피스빌딩',
   addr:'서울특별시 마포구 양화로 156',addr2:'',
   owner:'카리나',ownerBiz:'105-81-42117',owners:[{n:'카리나',biz:'105-81-42117',share:60},{n:'윈터',biz:'214-07-63390',share:40}],built:'2009-04-10',approved:'2009-11-20',mgrs:['김관리','박현장'],
-  area:3515.0,gross:6240.8,up:8,down:2,dong:[{n:'본관',up:8,down:2},{n:'별관',up:3,down:0}],park:32,pk:{up:5,down:0,mech:27},hvac:['EHP(시스템에어컨)'],
+  area:3515.0,gross:6240.8,up:8,down:2,dong:[{n:'본관',up:8,down:2},{n:'별관',up:4,down:0}],park:32,pk:{up:5,down:0,mech:27},hvac:['EHP(시스템에어컨)'],
   unitCnt:14,vacCnt:0,opCnt:0,vac:0,
   acct:'국민은행 812-01-0455-118',acctName:'카리나',feeAcct:'국민은행 812-01-0455-118',feeAcctName:'카리나',
   mgmtStart:'2025-03-01',mgmtEnd:'2027-02-28',fee:'임대료의 5%',mode:'임대인 직수취',
@@ -2202,6 +2202,10 @@ function beMissing(){const b=BUILDINGS.find(x=>x.id===be.id), f=be.f, m=[];
     if(!(aN(f.gross)>0)) m.push('연면적'); if(!(aN(f.area)>0)) m.push('임대면적'); else if(aN(f.area)>aN(f.gross)) m.push('임대면적(연면적보다 클 수 없음)');
     else if(aN(f.area)<uSum(b)) m.push(`임대면적(유닛 합계 ${uSum(b).toLocaleString('ko-KR')}㎡보다 작을 수 없음)`);
     if(f.dong.some(g=>!(numOf(g.up)>0)||String(g.down).trim()==='')) m.push('층수(지하가 없으면 0)');
+    /* 층수를 줄일 때 그 층에 유닛이 있으면 막는다(명세변경 58) */
+    const cut=b.units.filter(u=>{if(u.fl===ROOF) return false; const dn=u.dong||unitDong(u)||'', g=f.dong.find(x=>x.n.trim()===dn)||f.dong[0];
+      return u.fl>0?u.fl>numOf(g.up):-u.fl>numOf(g.down);}).map(u=>`${u.dong||unitDong(u)||''} ${flName(u.fl)}`.trim());
+    if(cut.length) m.push(`층수(${[...new Set(cut)].join(' · ')}에 유닛이 있습니다)`);
     if(['up','down','mech'].some(k=>String(f[k]).trim()==='')) m.push('주차면수(없으면 0)');}
   if(be.card==='acct'){if(!f.rb.trim()||!f.ra.trim()||!f.an.trim()) m.push('임대료 납부 계좌'); if(!f.same&&(!f.fb.trim()||!f.fa.trim()||!f.fn.trim())) m.push('관리비 납부 계좌');}
   if(be.card==='owner'){if(f.owners.some(o=>!o.n.trim()||!o.biz.trim())) m.push('임대인(사업자등록번호 · 이름 · 상호)');
