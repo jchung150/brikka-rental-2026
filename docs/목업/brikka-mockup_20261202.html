@@ -2435,6 +2435,14 @@ function unAutoNo(b,dong,fk,fl,taken){const n=fk==='옥상'?(parseInt(fl)||roofN
 function unOpen(bid){const b=BUILDINGS.find(x=>x.id===bid);
   un={bid,dong:b.dong?b.dong[0].n:'',fk:'지상',fl:'',no:'',noT:false,use:'',area:'',net:'',st:'공실',memo:'',mt:{},tried:false};
   DRAWER='unit';render(true);}
+/* 임시 — 유닛 등록 패널의 모든 칸을 시험용 값으로 채운다. 아직 유닛이 없는 가장 낮은 지상층 · 남은 임대면적 안에서 100㎡(모자라면 남은 만큼). 저장은 직접 누른다 */
+function unDemo(){const b=BUILDINGS.find(x=>x.id===un.bid), g=(b.dong||[{n:'',up:b.up}])[0], rest=uRest(b);
+  if(!(rest>0)){say('남은 임대면적이 없어 채울 수 없습니다');return;}
+  let fl=1; while(fl<g.up&&b.units.some(u=>u.fl===fl&&(u.dong||'')===(g.n||''))) fl++;
+  const area=Math.min(100,rest);
+  Object.assign(un,{dong:g.n||'',fk:'지상',fl:String(fl),noT:false,use:'사무실',area:String(area),net:String(Math.round(area*0.8*10)/10),st:'공실',memo:'시험용 유닛',
+    mt:Object.fromEntries(meterItems(b).map(c=>[c,true]))});
+  un.no=unAutoNo(b,un.dong,un.fk,un.fl); render(true);}
 function unSet(f,v){un[f]=v; const b=BUILDINGS.find(x=>x.id===un.bid);
   if(f==='no') un.noT=!!String(v).trim();
   if(f==='fk'&&v==='옥상'&&!un.fl) un.fl=String(roofNo(b,un.dong));
@@ -2470,7 +2478,7 @@ function unHTML(){
   const S=(f,opts,ph,cls)=>`<select class="${cls||'wm'}" onchange="unSet('${f}',this.value)">${ph?`<option value="">${ph}</option>`:''}${opts.map(o=>`<option ${un[f]===o?'selected':''}>${o}</option>`).join('')}</select>`;
   const area=parseFloat(un.area), net=parseFloat(un.net);
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
-    <div class="dh"><div><div class="t">유닛 등록</div><div class="s">${b.name}</div></div>
+    <div class="dh"><div><div class="t">유닛 등록 <button class="btn sm" style="margin-left:6px" onclick="unDemo()">시험용으로 모두 채우기 (임시)</button></div><div class="s">${b.name}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fsub" style="margin-top:0">위치</div>
