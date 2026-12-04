@@ -6203,6 +6203,7 @@ function ncMissing(){
   if(!nc.pn.trim()) m.push('담당자명'); if(!nc.pmail.trim()) m.push('담당자 이메일');
   if(!nc.rnw&&txSubBad(nc.sub)) m.push('종사업장번호(숫자 4자리)');
   if(!numOf(nc.rent)) m.push('임대료'); if(String(nc.mgmt).trim()==='') m.push('고정관리비');
+  if(nc.files.some(f=>!f.c||!f.t.trim()||upBad({t:f.file,bytes:f.bytes,sz:f.sz}))) m.push('자료(제목 · 카테고리 · 형식)');
   if(!nc.rf) m.push('렌트프리 여부'); else if(nc.rf==='있음'&&!ncFrom()) m.push('렌트프리 끝나는 날');
   return m;
 }
@@ -6229,6 +6230,9 @@ function ncSave(welcome){
   if(nc.mgmtCy!=='매월') itemMeta(c,'고정관리비').cycle=nc.mgmtCy;
   CTRS.push(c); unitStSync(c.b,c.no);
   const k=ckey(c);
+  /* 등록 화면에서 올린 자료 — 이 계약에 딸린 건물 자료로 남는다(계약 상세 › 자료 탭 · 자료 보관함) */
+  {const bb=BUILDINGS.find(x=>x.id===c.b), now=`${TODAY_S} ${new Date().toTimeString().slice(0,5)}`; bb.docs=bb.docs||[];
+   [...nc.files].reverse().forEach(f=>bb.docs.unshift({t:f.file,ttl:f.t.trim(),sz:f.sz||'',c:f.c,m:f.m||'',k,by:'슈퍼관리자',at:now}));}
   CPARK[k]={free:parseInt(nc.park)||0};
   CPPL[k]=[{n:nc.pn,t:nc.pt,tel:nc.ptel,mail:nc.pmail}];
   /* 세금계산서 받는 정보는 임차인 정보다 — 기존 임차인이면 그 임차인의 값을 바꾼다(사업자 정보는 계약에 공통) */
@@ -6283,6 +6287,9 @@ function ncDemo(){if(!nc) ncInit();
     hvs:[{n:'시스템에어컨',q:'2',t:HVAC_OWN[0],m:''}],adj:[{d:'2027-09-01',rent:'5775000',mgmt:''}],memo:'시험용 계약'});
   nc.rfEnd=rfEndOf(nc.start,nc.rfD); render(true); say('시험용 값으로 모두 채웠습니다');}
 function ncRow(list,i,f,v){nc[list][i][f]=v;render(true);}
+/* 계약 등록 화면의 자료 — 패널 없이 카드 안에서. 파일을 고르면 줄이 생기고 제목(파일 이름) · 카테고리를 그 줄에서 정한다(냉난방기 · 임대료 인상 예약과 같은 방식). 저장된 자료는 계약 상세 › 자료 탭 · 자료 보관함에서 오른쪽 패널로 다룬다 */
+function ncPick(){const el=document.createElement('input');el.type='file';el.onchange=()=>{const f=el.files[0]; if(!f) return;
+  nc.files.push({file:f.name,t:docTitle(f.name),c:'',m:'',sz:fileSz(f.size),bytes:f.size}); render(true);}; el.click();}
 function CTR2(rk){
   if(rk&&(!nc||nc.rnw!==rk)) rnwInit(rk); if(!nc) ncInit();
   const RW=nc.rnw?CTRS.find(x=>ckey(x)===nc.rnw):null, FV=(v,n)=>`<span class="fv">${v}${n?` <span class="c2" style="margin:0">${n}</span>`:''}</span>`;
@@ -6381,14 +6388,16 @@ function CTR2(rk){
           ${R('적용일',`<input type="date" value="${x.d}" onchange="ncRow('adj',${i},'d',this.value)"><button class="btn sm" onclick="nc.adj.splice(${i},1);render(true)">삭제</button>`)}
           ${R('임대료',K('rent',''))}${R('고정관리비',K('mgmt',''))}</div>`;}).join('')
       +`<button class="btn sm" onclick="nc.adj.push({d:'',rent:'',mgmt:''});render(true)">+ 일정 추가</button>`)
-    +card(`자료${RW?'':'<i class="tip" data-tip="계약서 · 사업자등록증을 한 번에 하나씩 올립니다. 계약 상세의 자료 탭과 자료 보관함에서 찾을 수 있습니다">i</i>'}`,
+    +card(`자료${RW?'':'<i class="tip" data-tip="계약서 · 사업자등록증을 한 번에 하나씩 올립니다. PDF · 한글 · 오피스(워드 · 엑셀 · 파워포인트) · 사진(JPG · PNG · HEIC), 한 파일 20MB까지. 저장 후 계약 상세 › 자료 탭과 자료 보관함에서 관리합니다">i</i>'}`,
       (nc.files.length?`<div class="tw" style="border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:10px"><table>
-        <thead><tr><th>제목</th><th>카테고리</th><th class="c">더보기</th></tr></thead>
-        <tbody>${nc.files.map((f,i)=>`<tr><td><div class="c1">${f.t}</div><div class="c2">${f.file}</div></td><td><span class="bd mu">${f.c}</span></td>
-          <td class="c"><span class="more" onclick="nc.files.splice(${i},1);render(true)">삭제</span></td></tr>`).join('')}</tbody></table></div>`
+        <thead><tr><th>제목</th><th>카테고리</th><th class="c">삭제</th></tr></thead>
+        <tbody>${nc.files.map((f,i)=>`<tr><td><input type="text" value="${f.t}" onchange="ncRow('files',${i},'t',this.value)" style="width:100%;max-width:320px">
+            <div class="c2" ${upBad({t:f.file,bytes:f.bytes,sz:f.sz})?'style="color:var(--danger);white-space:normal"':''}>${upBad({t:f.file,bytes:f.bytes,sz:f.sz})||`${f.file} · ${f.sz||''}`}</div></td>
+          <td><select class="ws" onchange="ncRow('files',${i},'c',this.value)"><option value="">고르세요</option>${DOC_CAT_OF['계약'].map(c=>`<option ${f.c===c?'selected':''}>${c}</option>`).join('')}</select></td>
+          <td class="c"><button class="btn sm" onclick="nc.files.splice(${i},1);render(true)">삭제</button></td></tr>`).join('')}</tbody></table></div>`
         :RW?'<div class="c2" style="margin:-4px 0 10px">기존 계약의 파일은 기존 계약에 그대로 남습니다. 재계약 합의서를 올립니다</div>'
         :'')
-      +`<button class="btn sm" onclick="upOpen(nc.b,true)">+ 파일 업로드</button>`)
+      +`<button class="btn sm" onclick="ncPick()">+ 파일 업로드</button>`)
     +card('메모',`<textarea rows="3" placeholder="이 계약에 대해 남길 말" style="width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px;font:inherit;font-size:12.5px"
         onchange="nc.memo=this.value">${nc.memo}</textarea>`);
   return `
