@@ -1389,9 +1389,8 @@ function csHTML(){
       <div class="fg"><div class="fl">항목</div>
         <div class="fr"><span class="fk">청구항목${cs.fixed?tipI('임대료와 고정관리비는 계약서대로 청구합니다. 여기서는 발행 문서만 고를 수 있습니다. 금액은 계약 상세 › 임대료 · 관리비에서 바꿉니다'):''}</span>
           <select onchange="csSet('item',this.value)" ${cs.fixed?'disabled':''}>
-            ${MASTER.map(x=>`<option value="${x.code}" ${!cs.neu&&x.code===cs.item?'selected':''}
-              ${used.includes(x.name)&&x.code!==cs.item?'disabled':''}>${x.name}${
-              used.includes(x.name)&&x.code!==cs.item?' (사용 중)':''}</option>`).join('')}
+            ${/* 이미 이 건물에 있는 청구항목은 목록에서 뺀다(검증 환경과 같게). 수정 중인 항목만 남긴다 */
+              MASTER.filter(x=>!used.includes(x.name)||x.code===cs.item).map(x=>`<option value="${x.code}" ${!cs.neu&&x.code===cs.item?'selected':''}>${x.name}</option>`).join('')}
             <option value="__new" ${cs.neu?'selected':''}>+ 새 청구항목 만들기</option>
           </select></div>
         ${cs.neu?`<div class="fr"><span class="fk">항목명${TIP('이 건물에만 추가됩니다. 건물마다 청구항목을 따로 관리합니다.')}</span>
