@@ -6291,7 +6291,8 @@ function ncDemo(){if(!nc) ncInit();
 function ncRow(list,i,f,v){nc[list][i][f]=v;render(true);}
 /* 계약 등록 화면의 자료 — 패널 없이 카드 안에서. 파일을 고르면 줄이 생기고 제목(파일 이름) · 카테고리를 그 줄에서 정한다(냉난방기 · 임대료 인상 예약과 같은 방식). 저장된 자료는 계약 상세 › 자료 탭 · 자료 보관함에서 오른쪽 패널로 다룬다 */
 function ncPick(){const el=document.createElement('input');el.type='file';el.onchange=()=>{const f=el.files[0]; if(!f) return;
-  nc.files.push({file:f.name,t:docTitle(f.name),c:'',m:'',sz:fileSz(f.size),bytes:f.size}); render(true);}; el.click();}
+  const bad=upBad({t:f.name,bytes:f.size,sz:fileSz(f.size)}); nc.fileErr=bad;   /* 형식 · 크기가 안 맞으면 줄을 만들지 않고 버튼 아래에 이유만 */
+  if(!bad) nc.files.push({file:f.name,t:docTitle(f.name),c:'',m:'',sz:fileSz(f.size),bytes:f.size}); render(true);}; el.click();}
 function CTR2(rk){
   if(rk&&(!nc||nc.rnw!==rk)) rnwInit(rk); if(!nc) ncInit();
   const RW=nc.rnw?CTRS.find(x=>ckey(x)===nc.rnw):null, FV=(v,n)=>`<span class="fv">${v}${n?` <span class="c2" style="margin:0">${n}</span>`:''}</span>`;
@@ -6393,13 +6394,13 @@ function CTR2(rk){
     +card(`자료${RW?'':'<i class="tip" data-tip="계약서 · 사업자등록증을 한 번에 하나씩 올립니다. PDF · 한글 · 오피스(워드 · 엑셀 · 파워포인트) · 사진(JPG · PNG · HEIC), 한 파일 20MB까지. 저장 후 계약 상세 › 자료 탭과 자료 보관함에서 관리합니다">i</i>'}`,
       (nc.files.length?`<div class="tw" style="border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:10px"><table>
         <thead><tr><th>제목</th><th>카테고리</th><th class="c">삭제</th></tr></thead>
-        <tbody>${nc.files.map((f,i)=>`<tr><td><input type="text" value="${f.t}" onchange="ncRow('files',${i},'t',this.value)" style="width:100%;max-width:320px;padding:6px 9px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:var(--r-sm);font:inherit;font-size:12.5px">
-            <div class="c2" ${upBad({t:f.file,bytes:f.bytes,sz:f.sz})?'style="color:var(--danger);white-space:normal"':''}>${upBad({t:f.file,bytes:f.bytes,sz:f.sz})||`${f.file} · ${f.sz||''}`}</div></td>
-          <td><select onchange="ncRow('files',${i},'c',this.value)" style="width:160px;padding:6px 9px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:var(--r-sm);font:inherit;font-size:12.5px"><option value="">고르세요</option>${DOC_CAT_OF['계약'].map(c=>`<option ${f.c===c?'selected':''}>${c}</option>`).join('')}</select></td>
-          <td class="c"><button class="btn sm" onclick="nc.files.splice(${i},1);render(true)">삭제</button></td></tr>`).join('')}</tbody></table></div>`
+        <tbody>${nc.files.map((f,i)=>`<tr><td style="vertical-align:top"><input type="text" value="${f.t}" onchange="ncRow('files',${i},'t',this.value)" style="width:100%;max-width:320px;padding:6px 9px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:var(--r-sm);font:inherit;font-size:12.5px">
+            <div class="c2" style="margin:4px 0 0">${f.file} · ${f.sz||''}</div></td>
+          <td style="vertical-align:top"><select onchange="ncRow('files',${i},'c',this.value)" style="width:160px;padding:6px 9px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:var(--r-sm);font:inherit;font-size:12.5px"><option value="">고르세요</option>${DOC_CAT_OF['계약'].map(c=>`<option ${f.c===c?'selected':''}>${c}</option>`).join('')}</select></td>
+          <td class="c" style="vertical-align:top"><button class="btn sm" onclick="nc.files.splice(${i},1);render(true)">삭제</button></td></tr>`).join('')}</tbody></table></div>`
         :RW?'<div class="c2" style="margin:-4px 0 10px">기존 계약의 파일은 기존 계약에 그대로 남습니다. 재계약 합의서를 올립니다</div>'
         :'')
-      +`<button class="btn sm" onclick="ncPick()">+ 파일 업로드</button>`)
+      +`<button class="btn sm" onclick="ncPick()">+ 파일 업로드</button>${nc.fileErr?`<div class="c2" style="margin:6px 0 0;color:var(--danger);white-space:normal">${nc.fileErr}</div>`:''}`)
     +card('메모',`<textarea rows="3" placeholder="" style="width:100%;padding:8px 9px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:var(--r-sm);font:inherit;font-size:12.5px"
         onchange="nc.memo=this.value">${nc.memo}</textarea>`);
   return `
