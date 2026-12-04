@@ -193,7 +193,7 @@ tr.vacr td{background:var(--warn-bg)}
 
 /* 설정 패널 */
 .fg{margin-bottom:18px}
-.fg .fl{font-size:13.5px;color:var(--ink);font-weight:700;letter-spacing:0;   /* 묶음 이름 — 등록 패널 .fsub와 같게(C-25) */
+.fg .fl{font-size:14.5px;color:var(--ink);font-weight:700;letter-spacing:0;   /* 묶음 이름 — 등록 패널 .fsub와 같게(C-25) */
   padding-bottom:7px;margin-bottom:10px;border-bottom:1px solid var(--line)}
 .fr{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12.5px}
 .fr .fk{width:104px;color:var(--muted);flex:none}
@@ -442,7 +442,7 @@ select:disabled{cursor:not-allowed}
 .actbar{position:sticky;bottom:0;z-index:5;background:var(--canvas);display:flex;gap:8px;justify-content:flex-end;align-items:center;
   padding:12px 0;border-top:1px solid var(--line);margin-top:4px}
 /* 카드 안 소제목 */
-.fsub{font-size:13.5px;font-weight:700;color:var(--ink);margin:14px 0 8px}
+.fsub{font-size:14.5px;font-weight:700;color:var(--ink);margin:14px 0 8px}
 /* 태그 입력 — Enter로 쌓고 ✕로 뺀다 */
 .tagin{flex:0 1 640px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:var(--r-sm);padding:5px 8px;background:var(--bg);min-height:34px}
 .tagin input{border:0 !important;outline:0;flex:1 1 120px !important;min-width:100px;padding:3px 2px !important;background:none}
@@ -1070,6 +1070,10 @@ function openCS(code){
   }
   DRAWER='chargeset'; render();
 }
+/* 임시 — 아직 없는 첫 청구항목을 사용량+임대면적 · 유닛 탭 계량기로 채운다. 저장은 직접 누른다 */
+function csDemo(){const m=MASTER.find(x=>!x.fixed&&!x.oneoff&&!BLD.charge.some(c=>c.it===x.name)); if(!m){say('추가할 청구항목이 없습니다');return;}
+  loadCS(m.code); cs.doc='고지서'; cs.by=m.src||'관리사무소'; cs.basis='사용량+임대면적'; cs.ref=null; cs.useMeter=true;
+  const mt=(meterOf(BLD)[m.code]||[]); cs.meters=mt.length?[...mt]:UNITS.map(u=>u.no); render();}
 function csNew(){
   cs={neu:true, item:null, name:'', bill:'세금계산서', cycle:'매월', pr:freePr(), use:true, use0:true,
       useMeter:false, meters:[], ct:{},
@@ -1098,7 +1102,7 @@ const needMeter=b=>!!(BASIS.find(o=>o.k===b)||{}).m;
 function csBasis(v){
   cs.basis=v;
   if(v!=='사용량') cs.ref=null;
-  if(needMeter(v)){ cs.useMeter=true; if(!cs.meters.length) cs.meters=UNITS.map(u=>u.no); }
+  if(needMeter(v)&&!cs.ref){ cs.useMeter=true; if(!cs.meters.length) cs.meters=UNITS.map(u=>u.no); }
   else { cs.useMeter=false; cs.meters=[]; }
   render();
 }
@@ -1112,6 +1116,7 @@ function csSet(k,v){
   if(k==='item'){ v==='__new'? csNew() : loadCS(v); render(); return; }
   cs[k]=v;
   if(k==='basis'&&v!=='사용량') cs.ref=null;
+  if(k==='ref'){ cs.useMeter=!v&&needMeter(cs.basis); if(cs.useMeter&&!cs.meters.length) cs.meters=UNITS.map(u=>u.no); if(v) cs.meters=[]; }
   render();
 }
 const csCT=no=>(cs.ct&&cs.ct[no])||1;
@@ -1377,8 +1382,8 @@ function csHTML(){
       +`다른 유닛 계량기를 같이 쓰는 유닛(사용분이 그 유닛 검침값에 들어 있음)뿐이면 그대로 두어도 됩니다.`;
   const prev = warn ? `<div class="prev warn2"><div class="pt">설정을 확인하세요</div>${warn}</div>` : '';
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
-    <div class="dh"><div><div class="t">청구항목 설정</div>
-      <div class="s">${BLD.name}${cs.editing?' · 수정':''}</div></div>
+    <div class="dh"><div><div class="t">${cs.editing?'청구항목 수정':'청구항목 추가'}${cs.editing?'':' <button class="btn sm" style="margin-left:6px" onclick="csDemo()">시험용으로 모두 채우기 (임시)</button>'}</div>
+      <div class="s">${BLD.name}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fg"><div class="fl">항목</div>
@@ -1393,13 +1398,13 @@ function csHTML(){
           <input type="text" value="${cs.name}" placeholder="예: 공용 회의실 사용료"
             oninput="cs.name=this.value" onchange="csSet('name',this.value)"></div>${(()=>{const nm=(cs.name||'').trim(), e=!nm?(cs.tried?'항목명을 입력하세요.':''):MASTER.some(x=>x.name===nm)?'이미 있는 항목명입니다. 다른 이름을 넣으세요.':'';
             return e?`<div class="hint" style="margin:-3px 0 9px 114px;color:var(--danger)">${e}</div>`:'';})()}`:''}
-        <div class="fr"><span class="fk">사용 여부${TIP(CS_TIP.use)}</span>
-          <span style="display:flex;align-items:center;gap:10px"><button class="tgl ${cs.use?'on':''}" ${cs.fixed?'disabled title="계약서 약정 항목은 늘 사용합니다"':''} aria-label="사용 여부" onclick="csSet('use',!cs.use)"></button>${cs.use?'사용':'미사용'}</span></div>
+        ${cs.editing?`<div class="fr"><span class="fk">사용여부${TIP(CS_TIP.use)}</span>
+          <span style="display:flex;align-items:center;gap:10px"><button class="tgl ${cs.use?'on':''}" ${cs.fixed?'disabled title="계약서 약정 항목은 늘 사용합니다"':''} aria-label="사용여부" onclick="csSet('use',!cs.use)"></button>${cs.use?'사용':'미사용'}</span></div>`:''}
         <div class="fr"><span class="fk">발행 문서${TIP(CS_TIP.bill)}</span>
           <select onchange="csSet('bill',this.value)">
             ${BILLDOC.map(b=>`<option value="${b.k}" ${cs.bill===b.k?'selected':''}>${b.k}(${b.t})</option>`).join('')}
           </select></div>
-        <div class="fr"><span class="fk">반복 주기${TIP(CS_TIP.cycle)}</span>
+        <div class="fr"><span class="fk">반복주기${TIP(CS_TIP.cycle)}</span>
           <select onchange="csSet('cycle',this.value)" ${cs.fixed?'disabled':''}>
             ${(cs.fixed?['매월']:CYCLES).map(c=>`<option value="${c}" ${cs.cycle===c?'selected':''}>${c}</option>`).join('')}
           </select></div>
@@ -1422,16 +1427,16 @@ function csHTML(){
           <select onchange="csBasis(this.value)" ${cs.fixed?'disabled':''}>
             ${(cs.fixed?[{k:'계약 약정액'}]:BASIS).map(o=>`<option value="${o.k}" ${cs.basis===o.k?'selected':''}>${o.k}</option>`).join('')}
           </select></div>
-        ${needM&&!cs.useMeter?`<div class="fr"><span class="fk">참조 항목${TIP('계량기가 없으므로 다른 항목의 검침값으로 나눕니다.')}</span>
+        ${cs.basis==='사용량'&&!cs.fixed?`<div class="fr"><span class="fk">검침값${TIP('이 항목의 계량기로 검침하면 아래에서 계량기가 있는 유닛을 고릅니다. 전력기금처럼 다른 항목의 검침값으로 나누면 그 항목을 고릅니다.')}</span>
           <select onchange="csSet('ref',this.value||null)">
-            <option value="">선택</option>
-            ${MASTER.filter(x=>(METER[x.code]||[]).length).map(x=>
+            <option value="" ${cs.ref?'':'selected'}>이 항목 계량기</option>
+            ${MASTER.filter(x=>x.code!==cs.item&&(METER[x.code]||[]).length).map(x=>
               `<option value="${x.code}" ${cs.ref===x.code?'selected':''}>${x.name} 검침값</option>`).join('')}
           </select></div>`:''}
       </div>
 
 
-      ${cs.useMeter?`<div class="fg"><div class="fl">계량기 보유 유닛</div>
+      ${needM&&!cs.ref?`<div class="fg"><div class="fl">계량기 보유 유닛</div>
         <div class="utool">
           <button onclick="csAll(true)">전체 선택</button>
           <button onclick="csAll(false)">전체 해제</button></div>
@@ -2787,7 +2792,7 @@ function cdHTML(){
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fg"><div class="fl">설정 · 모든 건물 같음</div>
-        ${R('사용 여부','<span class="bd ok">사용</span>')}${R('배분 우선순위',`<b>${px.n}</b>`)}${R('발행 문서',px.bill)}
+        ${R('사용여부','<span class="bd ok">사용</span>')}${R('배분 우선순위',`<b>${px.n}</b>`)}${R('발행 문서',px.bill)}
         ${R('반복주기',px.cy)}${R('배분 기준',px.bs)}${R('근거 문서',px.doc)}</div>
     </div>
     <div class="df"><button class="btn pri" disabled title="모든 건물에서 같아 바꿀 수 없습니다">수정</button>
@@ -2803,7 +2808,7 @@ function cdHTML(){
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fg"><div class="fl">설정</div>
-        ${R('사용 여부',c.use?'<span class="bd ok">사용</span>':'<span class="bd mu">미사용</span>')}
+        ${R('사용여부',c.use?'<span class="bd ok">사용</span>':'<span class="bd mu">미사용</span>')}
         ${R('배분 우선순위',`<b>${prioOf(c.it||m.name)}</b>`)}
         ${R('발행 문서',`${bill||'—'} <span class="c2">${isTax(bill)?'과세':bill==='계산서'?'면세':'비과세'}</span>`)}
         ${R('반복주기',c.fixed?'매월':(c.cycle||m.cycle||'—'))}

@@ -1240,8 +1240,8 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 청구항목 사용 여부 — 수정 패널의 스위치(저장해야 바뀜) · 미사용 가스요금을 켜면 관리비 정산 「+ 청구항목 추가」에 나옴 · 끄면 작성 중인 정산에서도 빠짐 · 임대료는 끌 수 없음 · 확인 팝업 버튼 없음 */
 { const US = new Function(stub + bare + '; return {openCS,csHTML,csSet,csApply,BUILDINGS,BILL,openDrawer,drawerHTML,get DRAWER(){return DRAWER;}};')();
   const row = n => US.BUILDINGS[0].charge.find(c => c.it === n);
-  US.openCS('gas'); const h0 = US.csHTML(), off0 = /<button class="tgl "[^>]*aria-label="사용 여부"/.test(h0) && /미사용<\/span>/.test(h0) && !/이 청구항목 미사용/.test(h0);
-  const tipOf = h => (h.match(/사용 여부<i class="tip" data-tip="([^"]+)"/) || [])[1]; US.csSet('use', true); const h1 = US.csHTML(), hint = tipOf(h1) === tipOf(h0) && /다시 켜면/.test(tipOf(h1)) && /끄면/.test(tipOf(h1)); const before = row('가스요금').use;
+  US.openCS('gas'); const h0 = US.csHTML(), off0 = /<button class="tgl "[^>]*aria-label="사용여부"/.test(h0) && /미사용<\/span>/.test(h0) && !/이 청구항목 미사용/.test(h0);
+  const tipOf = h => (h.match(/사용여부<i class="tip" data-tip="([^"]+)"/) || [])[1]; US.csSet('use', true); const h1 = US.csHTML(), hint = tipOf(h1) === tipOf(h0) && /다시 켜면/.test(tipOf(h1)) && /끄면/.test(tipOf(h1)); const before = row('가스요금').use;
   US.csApply(); const on = before === 0 && row('가스요금').use === 1 && US.BILL.gas.on === false;
   US.openDrawer('additem'); const pick = /dToggle\('gas'\)/.test(US.drawerHTML());
   US.openCS('elec'); US.csSet('use', false); const h2 = US.csHTML(), hint2 = tipOf(h2) === tipOf(h0); US.csApply();
@@ -1252,7 +1252,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 청구항목 설정 패널 — 칸 설명은 모두 ⓘ(마우스를 올리면) · 칸 아래 설명 문장 없음(우선순위 중복 오류만) · 청구항목 탭 목록에 「검침값 참조」 없음 */
 { const TP = new Function(stub + bare + '; return {openCS,csHTML,csSet,PRO3,set tab3(v){tab3=v;}};')();
   TP.openCS('gas'); const h = TP.csHTML(), tips = [...h.matchAll(/<span class="fk">([^<]+)<i class="tip" data-tip="([^"]+)">i<\/i>/g)].map(m => m[1]);
-  const need = ['사용 여부', '발행 문서', '배분 우선순위', '배분 기준'].every(k => tips.includes(k)) && /data-tip="세금계산서\(과세\): 부가세 10%를 별도로 매긴다[^"]*계산서\(면세\)[^"]*일반내역서\(비과세\)[^"]*같은 문서끼리 묶여 계약당 1장으로 발행됩니다\."/.test(h)
+  const need = ['사용여부', '발행 문서', '배분 우선순위', '배분 기준'].every(k => tips.includes(k)) && /data-tip="세금계산서\(과세\): 부가세 10%를 별도로 매긴다[^"]*계산서\(면세\)[^"]*일반내역서\(비과세\)[^"]*같은 문서끼리 묶여 계약당 1장으로 발행됩니다\."/.test(h)
     && /data-tip="끄면 이 건물에서 청구하지 않습니다[^"]*다시 켜면/.test(h) && /data-tip="사용량: [^"]*임대면적: [^"]*직접 입력: /.test(h) && !/class="hint"/.test(h) && /공용분은 언제나 전 유닛이 부담합니다/.test(h);
   const dup = /배분 우선순위<i class="tip"[^>]*>i<\/i><\/span>\s*<span class="fv"><b>\d+<\/b><\/span>/.test(h) && /순서 바꾸기/.test(h);
   TP.tab3 = '청구항목'; const list = !/검침값 참조/.test(TP.PRO3('b1'));
