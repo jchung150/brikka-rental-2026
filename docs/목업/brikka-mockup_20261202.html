@@ -2827,7 +2827,10 @@ function cdHTML(){
   </div></div>`;
 }
 /* 청구항목 탭 필터 — 사용여부만. 고정 번호 줄(임대료 1 · 고정관리비 2 · 비정기 청구 98 · 연체료 99)은 늘 사용이라 「미사용」에서는 빠진다 */
-let fci={use:''};
+let fci={use:'',cy:'',bs:''};
+const ciCy=c=>c.fixed?'매월':(c.cycle||M(codeOf(c.it)).cycle||'—'), ciBs=c=>c.fixed?'계약 약정액':(c.basis||'—');
+const ciPass=c=>(!fci.use||(c.use?'1':'0')===fci.use)&&(!fci.cy||ciCy(c)===fci.cy)&&(!fci.bs||ciBs(c)===fci.bs);
+const psPass=x=>fci.use!=='0'&&(!fci.cy||x.cy===fci.cy)&&(!fci.bs||x.bs===fci.bs);
 const setFci=(k,v)=>{fci[k]=v;render(true);};
 /* 순서 바꾸기 — 목록이 편집 상태가 되어 줄을 끌거나 ↑ ↓로 옮긴다. 저장하면 위에서부터 3, 4, 5…로 다시 매긴다. 고정 번호 줄(1 · 2 · 98 · 99)은 잠김 */
 let ciOrd=null, ciDrag=null;
@@ -2855,7 +2858,11 @@ function ciOrdHTML(b){
 }
 function t청구(b){
   if(ciOrd) return ciOrdHTML(b);
-  const fsel=`<select onchange="setFci('use',this.value)">${[['','전체 사용여부'],['1','사용'],['0','미사용']].map(([v,t])=>`<option value="${v}" ${fci.use===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  const opt=(k,l,vs)=>`<select onchange="setFci('${k}',this.value)">${[['',l],...vs.map(v=>[v,v])].map(([v,t])=>`<option value="${v}" ${fci[k]===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  const ps2=[PSEUDO.adhoc,PSEUDO.fee], uq=a=>[...new Set(a)].filter(v=>v&&v!=='—');
+  const fsel=opt('use','전체 사용여부',[]).replace('</option>','</option><option value="1" '+(fci.use==='1'?'selected':'')+'>사용</option><option value="0" '+(fci.use==='0'?'selected':'')+'>미사용</option>')
+    +opt('cy','전체 반복주기',uq([...b.charge.map(ciCy),...ps2.map(x=>x.cy)]))
+    +opt('bs','전체 배분 기준',uq([...b.charge.map(ciBs),...ps2.map(x=>x.bs)]));
   const nMv=ciMovable(b).length;
   const add=tabBar(b.charge.length?fsel:'',`<button class="btn" ${nMv<2?'disabled title="옮길 청구항목이 둘 이상일 때 바꿀 수 있습니다"':''} onclick="ciOrdOpen('${b.id}')">순서 바꾸기</button><button class="btn pri" ${b.charge.length>=PR_MAX?'disabled title="건물당 청구항목은 97개까지입니다"':''} onclick="openCS()">+ 청구항목 추가</button>`);
   if(!b.charge.length) return `${add}<div class="tbl">
@@ -2867,7 +2874,7 @@ function t청구(b){
       <thead><tr><th class="c">배분 우선순위</th><th>청구항목</th><th>사용여부</th><th>발행 문서</th><th>반복주기</th>
         <th>배분 기준</th><th>근거 문서</th>
         <th class="c">더보기</th></tr></thead>
-      <tbody>${[...b.charge].filter(c=>!fci.use||(c.use?'1':'0')===fci.use).sort((x,y)=>prioOf(x.it)-prioOf(y.it)).map(c=>{const m=M(codeOf(c.it)), st=resolve(codeOf(c.it));
+      <tbody>${[...b.charge].filter(ciPass).sort((x,y)=>prioOf(x.it)-prioOf(y.it)).map(c=>{const m=M(codeOf(c.it)), st=resolve(codeOf(c.it));
         /* 배분 우선순위 고정 줄(임대료 1 · 고정관리비 2, 아래 98 · 99)은 이월 미납액 줄과 같은 연한 배경. 임대료·고정관리비는 금액·주기·배분 방식이 계약서 약정이라 발행 문서만 수정에서 바꾼다 */
         return `<tr class="${c.fixed?'ni':''}" style="cursor:pointer;${c.use?'':'opacity:.55'}" onclick="cdOpen(codeOf('${c.it}'))">
         <td class="c"><b>${prioOf(c.it)}</b></td>
@@ -2881,7 +2888,7 @@ function t청구(b){
         <td class="c">${moreCell([{t:'상세',go:`cdOpen(codeOf('${c.it}'))`},{t:'수정',go:`openCS(codeOf('${c.it}'))`},
           {t:'삭제',go:`ciDelAsk(codeOf('${c.it}'))`,off:ciDelOff(c,codeOf(c.it))}])}</td></tr>`}).join('')}
         ${/* 비정기 청구 · 연체료 — 청구항목이 아니지만 배분 순서를 한눈에 보도록 맨 아래에 잠긴 줄로. 모든 건물 같음 · 늘 사용 */
-          fci.use==='0'?'':[PSEUDO.adhoc,PSEUDO.fee].map(x=>[x.n,x.t,x.bill.replace('<span class="c2">','<span class="c2" style="margin:0 0 0 4px">'),x.cy,x.bs,x.doc]).map(([n,t,d,cy,bs,doc])=>`<tr class="ni" style="cursor:pointer" onclick="cdOpen('${n===98?'adhoc':'fee'}')">
+          [PSEUDO.adhoc,PSEUDO.fee].filter(psPass).map(x=>[x.n,x.t,x.bill.replace('<span class="c2">','<span class="c2" style="margin:0 0 0 4px">'),x.cy,x.bs,x.doc]).map(([n,t,d,cy,bs,doc])=>`<tr class="ni" style="cursor:pointer" onclick="cdOpen('${n===98?'adhoc':'fee'}')">
           <td class="c"><b>${n}</b></td><td class="c1">${t}</td><td><span class="bd ok">사용</span></td>
           <td style="white-space:nowrap">${d}</td><td>${cy}</td><td><span style="color:var(--muted)">${bs}</span></td><td>${doc||'<span style="color:var(--faint)">—</span>'}</td>
           <td class="c">${moreCell([{t:'상세',go:`cdOpen('${n===98?'adhoc':'fee'}')`},{t:'수정',off:'모든 건물에서 같아 바꿀 수 없습니다'},{t:'삭제',off:'모든 건물에서 같아 뺄 수 없습니다'}])}</td></tr>`).join('')}</tbody>
