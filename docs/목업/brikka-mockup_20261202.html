@@ -1855,9 +1855,9 @@ function PRO2(){
       `<button class="btn sm" onclick="nb.owners.push({biz:'',found:null,n:'',kind:'',email:'',tel:'',share:''});render(true)">+ 임대인 추가</button>`);
   /* 납부 계좌 — 임대인이 아니라 건물에 붙는다. 임차인이 임대료 · 관리비를 넣는 계좌 */
   const acctc=card('납부 계좌',
-      R('임대료 납부 계좌',`${bankSel(nb.rb,"nbSet('rb',$v)",'ws')}${T('ra','계좌번호','wm')}${T('rn','예금주','ws')}`,1,'rent')
+      R('임대료 납부 계좌',`${bankSel(nb.rb,"nbSet('rb',$v)",'ws')}${T('ra','계좌번호','wl')}${T('rn','예금주','ws')}`,1,'rent')
       +R('관리비 납부 계좌',`<label class="ck"><input type="checkbox" ${nb.same?'checked':''} onchange="nbSet('same',this.checked)">임대료 납부 계좌와 같음</label>`,1,'fee')
-      +(nb.same?'':R('',`${bankSel(nb.fb,"nbSet('fb',$v)",'ws')}${T('fa','계좌번호','wm')}${T('fn','예금주','ws')}`)));
+      +(nb.same?'':R('',`${bankSel(nb.fb,"nbSet('fb',$v)",'ws')}${T('fa','계좌번호','wl')}${T('fn','예금주','ws')}`)));
   /* 세금계산서 정보(B-35) — 임대인 정보와 따로. 비워 두고 나중에 채울 수 있다 */
   const taxc=card('세금계산서 정보',
       TXF.map(([f,l,ph,w])=>R(l,`<input type="text" class="${w?(w<=80?'wxs':w<=160?'ws':w<=240?'wm':w<=320?'wl':'wxl'):'wl'}" value="${nbTx(f)||''}" placeholder="${ph||''}" onchange="nbTxSet('${f}',${f==='biz'?'fmtBiz(this.value)':'this.value'})">${f==='addr'?`<button class="btn sm" onclick="nbTxSet('addr',TXADDR);say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`:''}`,0,{sub:'sub',biz:'txb',mail:'txm'}[f]||'',f==='sub'?BTIP.sub:'')).join(''),
@@ -2311,9 +2311,9 @@ function beHTML(){
         +R('연락처',`<input type="text" class="wm" value="${o.tel||''}" placeholder="010-0000-0000" oninput="be.f.owners[${i}].tel=this.value">`,1)}
       ${R('보유지분',`<input type="text" class="ws" value="${o.share}" oninput="be.f.owners[${i}].share=this.value" style="text-align:right">${U('%')}`,1)}</div>`).join('')
     +`<button class="btn sm" style="margin-bottom:14px" onclick="be.f.owners.push({n:'',biz:'',kind:'',email:'',tel:'',share:''});render(true)">+ 임대인 추가</button>`;
-  if(be.card==='acct') body=R('임대료 납부 계좌',bankSel(f.rb,"be.f.rb=$v;render(true)",'ws'),1)+R('',T('ra','계좌번호','wm'))+R('',T('an','예금주','ws'))
+  if(be.card==='acct') body=R('임대료 납부 계좌',bankSel(f.rb,"be.f.rb=$v;render(true)",'ws'),1)+R('',T('ra','계좌번호','wl'))+R('',T('an','예금주','ws'))
     +R('관리비 납부 계좌',`<label class="ck"><input type="checkbox" ${f.same?'checked':''} onchange="be.f.same=this.checked;render(true)">임대료 납부 계좌와 같음</label>`,1)
-    +(f.same?'':R('',bankSel(f.fb,"be.f.fb=$v;render(true)",'ws'))+R('',T('fa','계좌번호','wm'))+R('',T('fn','예금주','ws')));
+    +(f.same?'':R('',bankSel(f.fb,"be.f.fb=$v;render(true)",'ws'))+R('',T('fa','계좌번호','wl'))+R('',T('fn','예금주','ws')));
   if(be.card==='bond') body=R('은행',bankSel(f.bb,"be.f.bb=$v;render(true)"))+R('지점',T('bbr','예: 서교동지점','wm'))+R('연락처',T('bt','','wm'))
     +R('채권최고금액',`<input type="text" class="ws" value="${f.max}" oninput="be.f.max=this.value" style="text-align:right">`+U('원'),0,BTIP.bmax)
     +R('실제채권금액',`<input type="text" class="ws" value="${f.now}" oninput="be.f.now=this.value" style="text-align:right">`+U('원'),0,BTIP.bnow);
@@ -3945,8 +3945,8 @@ function TMPUX(){
   const tbl=(head,rows)=>`<div class="tw" style="border:1px solid var(--line);border-radius:var(--r-sm);margin:4px 0 10px"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td style="white-space:normal">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const ul=a=>`<ul style="margin:4px 0 0 18px;padding:0;line-height:1.8">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const W=[['wxs','아주 짧게','80px','몇 자리 숫자','층수 · 주차면수 · 보유지분'],['ws','짧게','160px','날짜 · 금액 · 면적 · 일/월 선택 · 4자리 번호','건축일 · 연면적 · 채권최고금액 · 청구일 · 종사업장번호'],
-    ['wm','중간','240px','형식이 정해진 번호 · 짧은 이름 · 고르는 칸','건물별칭 · 건물유형 · 사업자등록번호 · 연락처 · 은행 · 계좌번호 · 예금주 · 대표자명'],
-    ['wl','길게','320px','이름 · 이메일처럼 길어질 수 있는 글','건물명 · 이름 · 상호 · 이메일 · 상세주소 · 건물관리자'],['wxl','아주 길게','480px','도로명 주소','건물주소 · 사업장주소']];
+    ['wm','중간','240px','형식이 정해진 번호 · 짧은 이름 · 고르는 칸','건물별칭 · 건물유형 · 사업자등록번호 · 연락처 · 은행 · 예금주 · 대표자명 · 중개사무소'],
+    ['wl','길게','320px','이름 · 이메일처럼 길어질 수 있는 글','건물명 · 이름 · 상호 · 이메일 · 상세주소 · 건물관리자 · 계좌번호'],['wxl','아주 길게','480px','도로명 주소','건물주소 · 사업장주소']];
   const widths=W.map(([c,n,px,use,ex])=>`<div class="fr"><label class="fk">${n} <span class="c2" style="margin:0">${px}</span></label><input type="text" class="${c}" value="${{wxs:'12',ws:'2015-03-01',wm:'000-00-00000',wl:'name@company.co.kr',wxl:'서울특별시 마포구 양화로 156'}[c]}"><span class="c2">${use}</span></div>
       <div class="c2" style="margin:-4px 0 10px 0;padding-left:var(--fkw,140px);white-space:normal">예: ${ex}</div>`).join('');
   return `<div class="ph"><h1>UI/UX 정보 (임시)</h1><span class="sid">삭제 예정</span></div>
@@ -6333,11 +6333,11 @@ function CTR2(rk){
       +R('입금자명',RW?LK(nc.alias):T('alias','예: 한빛, 한빛광고',320),0,'통장에 찍히는 이름입니다. 여러 개면 쉼표로 나눕니다. 넣어 두면 입금 매칭에서 이 임차인에게 바로 연결됩니다'))
     +card('계약자 · 대리인',
       C('diff','임차인과 계약자가 다름')
-      +(nc.diff?`<div style="margin-top:10px">${R('계약자 상호',T('cn'))+R('사업자등록번호',T('cbiz'))+R('대표자명',T('cceo'))+R('연락처',T('ctel','',240,'fmtTel'),0,'','ctel')
-        +R('이메일',T('cmail'))+R('주소',T('caddr'))}</div>`:'')
+      +(nc.diff?`<div style="margin-top:10px">${R('계약자 상호',T('cn','',320))+R('사업자등록번호',T('cbiz','000-00-00000',240))+R('대표자명',T('cceo','',240))+R('연락처',T('ctel','',240,'fmtTel'),0,'','ctel')
+        +R('이메일',T('cmail','',320))+R('주소',T('caddr','',480))}</div>`:'')
       +`<div style="margin-top:10px">${C('proxy','대리인이 있음')}</div>`
-      +(nc.proxy?`<div style="margin-top:10px">${R('대리인 이름',T('xn'))+R('연락처',T('xtel','',240,'fmtTel'),0,'','xtel')+R('이메일',T('xmail'))+R('주소',T('xaddr'))}</div>`:'')
-    )+card('중개사',`<div>${R('중개사무소',T('an','',320),0,'공란이면 직거래 계약으로 저장합니다')+R('대표자명',T('aceo','',240))+R('연락처',T('atel','010-0000-0000',240,'fmtTel'),0,'','atel')+R('중개 수수료율',`${T('afee','',70)}<span class="c2" style="margin:0">%</span>`,0,'계약 상세에서 추후 입력할 수 있습니다')}</div>`);
+      +(nc.proxy?`<div style="margin-top:10px">${R('대리인 이름',T('xn','',240))+R('연락처',T('xtel','',240,'fmtTel'),0,'','xtel')+R('이메일',T('xmail','',320))+R('주소',T('xaddr','',480))}</div>`:'')
+    )+card('중개사',`<div>${R('중개사무소',T('an','',240),0,'공란이면 직거래 계약으로 저장합니다')+R('대표자명',T('aceo','',240))+R('연락처',T('atel','010-0000-0000',240,'fmtTel'),0,'','atel')+R('중개 수수료율',`${T('afee','',70)}<span class="c2" style="margin:0">%</span>`,0,'계약 상세에서 추후 입력할 수 있습니다')}</div>`);
   const cy=f=>`<select title="반복 주기" onchange="ncSet('${f}',this.value)" style="flex:none;width:84px">${ITEM_CYCLES.map(o=>`<option ${nc[f]===o?'selected':''}>${o}</option>`).join('')}</select>`;
   const right=
     card('임대료 · 관리비 · 보증금',(RW?'<div class="c2" style="margin:-4px 0 10px">기존 금액을 복사해 두었습니다. 바뀌었으면 새 금액을 넣습니다(부가세 포함)</div>'
@@ -6365,17 +6365,17 @@ function CTR2(rk){
         +(nc.rf!=='있음'&&nc.late?R('기산일 지정',D('lateD')):'')
         +FR('임대료 기산일',nc.rfRent)
         +FR('관리비 기산일',nc.rfMgmt);})())
-    +card('환불계좌<i class="tip" data-tip="보증금 반환 · 과납 환불에 씁니다">i</i>',R('은행',bankSel(nc.rbank,"ncSet('rbank',$v)",'wm'),1)+R('계좌번호',T('racct','',240),1)+R('예금주',T('rname','',240),1,'','refund'))
+    +card('환불계좌<i class="tip" data-tip="보증금 반환 · 과납 환불에 씁니다">i</i>',R('은행',bankSel(nc.rbank,"ncSet('rbank',$v)",'wm'),1)+R('계좌번호',T('racct','',320),1)+R('예금주',T('rname','',240),1,'','refund'))
     +card('주차',R('무료 주차',`${T('park','',70)}<span class="c2" style="margin:0">대</span>`,1,RW?'':'등록 차량은 계약 상세 › 주차 탭에서 관리합니다'))
     +card('냉난방기',nc.hvs.map((x,i)=>{const H=(f,ph,w)=>`<input type="text" value="${x[f]}" placeholder="${ph||''}" onchange="nc.hvs[${i}].${f}=this.value"${w?` style="max-width:${w}px"`:''}>`;
         return `<div style="border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px 2px;margin-bottom:10px">
-          ${R('종류',H('n','예: 시스템에어컨')+`<button class="btn sm" onclick="nc.hvs.splice(${i},1);render(true)">삭제</button>`)}
+          ${R('종류',H('n','예: 시스템에어컨',240)+`<button class="btn sm" onclick="nc.hvs.splice(${i},1);render(true)">삭제</button>`)}
           ${R('대수',H('q','',70)+'<span class="c2" style="margin:0">대</span>')}
           ${R('소유',`<select onchange="nc.hvs[${i}].t=this.value"><option value="">선택</option>${HVAC_OWN.map(v=>`<option ${x.t===v?'selected':''}>${v}</option>`).join('')}</select>`)}
-          ${R('메모',H('m'))}</div>`;}).join('')
+          ${R('메모',H('m','',320))}</div>`;}).join('')
       +`<button class="btn sm" onclick="nc.hvs.push({n:'',q:'1',t:'',m:''});render(true)">+ 냉난방기 추가</button>`)
     +card(`임대료 인상 예약${RW?'':'<i class="tip" data-tip="계약서의 임대료 · 관리비 변경 약정(적용일 · 금액)을 입력합니다. 적용일부터 변경 금액으로 청구하며, 30일 전 대시보드에 표시합니다">i</i>'}`,
-      nc.adj.map((x,i)=>{const K=(f,ph)=>`<input type="text" inputmode="numeric" value="${x[f]?numOf(x[f]).toLocaleString('ko-KR'):''}" placeholder="${ph}"
+      nc.adj.map((x,i)=>{const K=(f,ph)=>`<input type="text" class="ws" inputmode="numeric" value="${x[f]?numOf(x[f]).toLocaleString('ko-KR'):''}" placeholder="${ph}"
           oninput="kwLive(this)" onchange="ncRow('adj',${i},'${f}',this.value)" style="text-align:right"><span class="kw">${korWon(numOf(x[f]))}</span>`;
         return `<div style="border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px 2px;margin-bottom:10px">
           ${R('적용일',`<input type="date" value="${x.d}" onchange="ncRow('adj',${i},'d',this.value)"><button class="btn sm" onclick="nc.adj.splice(${i},1);render(true)">삭제</button>`)}
