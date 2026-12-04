@@ -2772,9 +2772,9 @@ function ciDelAsk(code){cd={code,del:true};DRAWER='cidet';render(true);}
 function ciDel(code){const b=BLD, c=b.charge.find(x=>codeOf(x.it)===code); if(!c||ciDelOff(c,code)) return;
   b.charge=b.charge.filter(x=>x!==c); if(BILL[code]) BILL[code].on=false; DRAWER=null; cd=null; render(true);}
 const PSEUDO={
-  adhoc:{t:'비정기 청구',n:98,bill:'등록할 때 고름',cy:'청구할 때마다',bs:'안분하지 않음 · 그 계약에만',doc:'건마다 다름',
+  adhoc:{t:'비정기 청구',n:98,bill:'건별 지정',cy:'수시',bs:'개별 부과',doc:'건별 증빙',
     amt:'계약 상세 › 청구 추가에서 건마다 금액과 발행 문서를 정합니다. 등록하면 비정기 청구서가 바로 발행되고 원장에 오늘 날짜로 청구가 기록됩니다. 엘리베이터 사용료 · 수리비 · 위약금 · 원상복구비 등입니다.'},
-  fee:{t:'연체료',n:99,bill:'일반내역서 <span class="c2">비과세</span>',cy:'정기 청구서 발행 · 수납 때',bs:'안분하지 않음 · 그 계약에만',doc:'임대차계약서',
+  fee:{t:'연체료',n:99,bill:'일반내역서 <span class="c2">비과세</span>',cy:'정기 청구 · 수납 시',bs:'개별 부과',doc:'임대차계약서',
     amt:'미납액 × 연체이자율(계약마다, 기본 연 8%) × 연체일수 ÷ 365. 정기 청구서를 발행할 때 전날까지, 연체료 포함으로 받을 때 받은 날까지 청구합니다. 비정기 청구와 연체료 자체에는 붙지 않습니다.'}};
 function cdOpen(code){cd={code};DRAWER='cidet';render(true);}
 function cdHTML(){
