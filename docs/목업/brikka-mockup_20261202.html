@@ -442,7 +442,7 @@ select:disabled{cursor:not-allowed}
 .actbar{position:sticky;bottom:0;z-index:5;background:var(--canvas);display:flex;gap:8px;justify-content:flex-end;align-items:center;
   padding:12px 0;border-top:1px solid var(--line);margin-top:4px}
 /* 카드 안 소제목 */
-.fsub{font-size:14.5px;font-weight:700;color:var(--ink);margin:14px 0 8px}
+.fsub{font-size:14.5px;font-weight:700;color:var(--ink);margin:18px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line)}  /* 묶음 제목 — .fg .fl과 같게(C-25) */
 /* 태그 입력 — Enter로 쌓고 ✕로 뺀다 */
 .tagin{flex:0 1 640px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:var(--r-sm);padding:5px 8px;background:var(--bg);min-height:34px}
 .tagin input{border:0 !important;outline:0;flex:1 1 120px !important;min-width:100px;padding:3px 2px !important;background:none}
@@ -3952,7 +3952,7 @@ function TMPUX(){
   ${card('글자 역할',tbl(['역할','모양','예'],[
     ['화면 제목','<b style="font-size:20px">진한 색 · 굵게 · 20px</b>','새로운 건물 등록'],
     ['카드 제목','<b style="font-size:15px">진한 색 · 굵게 · 15~16px</b>','기본 정보 · 건물 제원'],
-    ['패널 안 묶음 제목','<b style="font-size:14.5px">진한 색 · 굵게 · 14~15px</b>','청구항목 추가 패널의 항목 · 근거 문서 · 배분 방식'],
+    ['패널 안 묶음 제목','<b style="font-size:14.5px">진한 색 · 굵게 · 14~15px · 아래 가는 줄</b>','모든 등록 · 수정 패널(청구항목 추가 · 유닛 등록 등)'],
     ['칸 이름','<span style="color:var(--muted)">회색 · 13~14px</span>','연면적 · 층수'],
     ['입력한 값 · 선택지','<span style="color:var(--ink)">진한 색 · 13~14px</span>','입력한 글자, 고른 값'],
     ['칸에 딸린 작은 이름 · 단위','<span style="color:var(--muted)">회색 · 칸 이름과 같은 크기</span>','지상 · 지하 · ㎡ · %'],
