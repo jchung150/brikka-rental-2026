@@ -751,7 +751,7 @@ const BUILDINGS=[
 
  {id:'b2',name:'뉴진스하우스',alias:'뉴진스',kind:'오피스빌딩',addr:'서울특별시 용산구 이촌로 248',addr2:'',
   owner:'뉴진스',ownerBiz:'220-13-88402',owners:[{n:'뉴진스',biz:'220-13-88402',share:60},{n:'민지',biz:'110-24-55031',share:40}],built:'2015-02-03',approved:'2016-06-28',mgrs:['이담당'],
-  area:1755.0,gross:2840.6,up:7,down:1,park:14,pk:{up:4,down:10,mech:0},hvac:['EHP(시스템에어컨)'],unitCnt:11,vacCnt:0,opCnt:0,vac:0,
+  area:1845.0,gross:2840.6,up:7,down:1,park:14,pk:{up:4,down:10,mech:0},hvac:['EHP(시스템에어컨)'],unitCnt:14,vacCnt:3,opCnt:0,vac:4.9,
   acct:'신한은행 140-012-772301',acctName:'뉴진스',feeAcct:'신한은행 140-012-772415',feeAcctName:'뉴진스 관리비',
   mgmtStart:'2024-09-18',mgmtEnd:'2026-09-17',fee:'월 2,400,000원',mode:'임대인 직수취',
   bondBank:'신한은행 이촌동지점',bondTel:'02-797-1120',bondMax:4200000000,bondNow:3100000000,
@@ -993,6 +993,9 @@ const UNITS_NJ=[
  {no:'본관501호', st:'사용중',ten:'(주)세움파트너스',   ar:240.0},
  {no:'본관601호', st:'사용중',ten:'(주)토끼어패럴',     ar:240.0},
  {no:'본관701호', st:'사용중',ten:'(주)쿠키랩',         ar:240.0},
+ {no:'본관B102호',st:'공실', ar:30.0, use:'창고', memo:'계약 등록 시험용 공실'},
+ {no:'본관B103호',st:'공실', ar:30.0, use:'창고', memo:'계약 등록 시험용 공실'},
+ {no:'본관B104호',st:'공실', ar:30.0, use:'창고', memo:'계약 등록 시험용 공실'},
  {no:'본관801호', st:'사용중',ten:'(주)케이티',         ar:5.0, net:5.0, use:'기타', fl:ROOF, memo:'KT 통신 중계기. 전기 계량기 따로 있음. 수도 사용 없음'},
  {no:'본관802호', st:'사용중',ten:'에스케이텔레콤(주)', ar:5.0, net:5.0, use:'기타', fl:ROOF, memo:'SKT 통신 중계기. 전기 계량기 따로 있음. 수도 사용 없음'},
  {no:'본관803호', st:'사용중',ten:'(주)엘지유플러스',   ar:5.0, net:5.0, use:'기타', fl:ROOF, memo:'LGU+ 통신 중계기. 전기 계량기 따로 있음. 수도 사용 없음'},
@@ -6268,7 +6271,10 @@ const DOC_CAT=['계약서','사업자등록증·신분증','보증금관련','�
 const DOC_CAT_OF={건물:['건물서류','계약서','시설관련','보고서','기타'],
   계약:['계약서','사업자등록증·신분증','보증금관련','청구납부관련','요청수리내역','임차인커뮤니케이션','기타']};
 /* 목업 시험용 — 계약 등록의 모든 칸을 예시 값으로 채운다(새 임차인) */
-function ncDemo(){if(!nc) ncInit(); const b=nc.b, U=ncUnits(b).filter(u=>u.st!=='비운영중'&&!CTRS.some(c=>c.b===b&&c.no===u.no&&c.st==='진행중'));
+function ncDemo(){if(!nc) ncInit();
+  /* 고른 건물에 빈 유닛이 없으면 빈 유닛이 있는 건물(뉴진스하우스 지하 공실 3개)로 바꾼다 */
+  const free=id=>ncUnits(id).filter(u=>u.st!=='비운영중'&&!CTRS.some(c=>c.b===id&&c.no===u.no&&(c.st==='진행중'||c.st==='준비중')));
+  const b=free(nc.b).length?nc.b:((BUILDINGS.find(x=>bOp(x.id)!=='비운영중'&&free(x.id).length)||{}).id||nc.b), U=free(b);
   ncInit(); Object.assign(nc,{b,no:(U[0]||ncUnits(b)[0]||{}).no||'',st:'진행중',start:'2026-08-01',end:'2028-07-31',rate:'8',
     kind:'법인사업자',biz:'220-81-62517',ten:'(주)한빛광고',ceo:'김한빛',addr:'서울특별시 강남구 테헤란로 152',addr2:'12층',up:'서비스',jong:'광고대행',sub:'',
     pn:'이수진',pt:'총무팀장',ptel:'010-2345-6789',pmail:'billing@hanbit.co.kr',tm1:'tax@hanbit.co.kr',alias:'한빛광고, 한빛',
