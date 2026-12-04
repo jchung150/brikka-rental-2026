@@ -6076,12 +6076,12 @@ function leftTag(c){const x=leftOf(c); if(!x) return '';
   return `<span class="bd wa" style="margin-left:6px" title="${t}">미정산</span>`;}
 
 /* ═══ CTR-1 계약 목록 ═══ */
-let f1c={b:'',st:'진행중',dd:'',q:''};
+let f1c={b:'',st:'운영',dd:'',q:''};   /* 처음 값 준비중 · 진행중 — 방금 등록한 준비중 계약이 보이게(K-29) */
 const setF1c=(k,v)=>{f1c[k]=v;render();};
 /* 계약 표 — 계약 목록(CTR-1)과 건물 상세의 계약 탭이 같은 표 · 같은 필터를 쓴다. 건물 탭은 그 건물만 */
 function ctrRowsOf(f,b){
   const B=c=>BUILDINGS.find(x=>x.id===c.b)||{};
-  return CTRS.filter(c=>(!b||c.b===b)&&qHit(f.q||'',[cname(B(c).alias,c.no,c.ten),B(c).name])&&(!f.st||(f.st==='미정산'?!!leftOf(c):c.st===f.st))).map(c=>({c,end:ctrEnd(c),dd:dday(ctrEnd(c))}))
+  return CTRS.filter(c=>(!b||c.b===b)&&qHit(f.q||'',[cname(B(c).alias,c.no,c.ten),B(c).name])&&(!f.st||(f.st==='미정산'?!!leftOf(c):f.st==='운영'?(c.st==='준비중'||c.st==='진행중'):c.st===f.st))).map(c=>({c,end:ctrEnd(c),dd:dday(ctrEnd(c))}))
     .filter(x=>!f.dd||(f.dd==='0'?x.dd<0:x.dd>=0&&x.dd<=+f.dd)).sort((a,b)=>a.dd-b.dd);
 }
 function ctrFbar(f,set,withB,right){
@@ -6090,14 +6090,14 @@ function ctrFbar(f,set,withB,right){
     ${withB?`<select onchange="${set}('b',this.value)"><option value="">전체 건물</option>
       ${BUILDINGS.map(b=>`<option value="${b.id}" ${f.b===b.id?'selected':''}>${b.name}</option>`).join('')}</select>`:''}
     <select onchange="${set}('st',this.value)">
-      ${[['','전체 계약상태'],['준비중','준비중'],['진행중','진행중'],['종료됨','종료됨'],['파기됨','파기됨'],['미정산','종료 · 미정산']].map(([v,t])=>`<option value="${v}" ${f.st===v?'selected':''}>${t}</option>`).join('')}</select>
+      ${[['','전체 계약상태'],['운영','준비중 · 진행중'],['준비중','준비중'],['진행중','진행중'],['종료됨','종료됨'],['파기됨','파기됨'],['미정산','종료 · 미정산']].map(([v,t])=>`<option value="${v}" ${f.st===v?'selected':''}>${t}</option>`).join('')}</select>
     <select onchange="${set}('dd',this.value)">
       ${[['','만료까지 전체'],['30','30일 이내'],['90','90일 이내'],['180','180일 이내'],['0','이미 만료']].map(([v,t])=>`<option value="${v}" ${f.dd===v?'selected':''}>${t}</option>`).join('')}</select>
     ${right?`<span style="margin-left:auto;display:flex;gap:6px">${right}</span>`:''}
   </div>`;
 }
 /* 빈 목록 문구 — 필터가 걸려 있으면 그 조건을 말한다(C-35). 표는 그대로 두고 표 안에 한 줄(C-36) */
-const CST_TX={준비중:'준비중인',진행중:'진행중인',종료됨:'종료된',파기됨:'파기된',미정산:'정산 전에 종료된'};
+const CST_TX={운영:'준비중 · 진행중인',준비중:'준비중인',진행중:'진행중인',종료됨:'종료된',파기됨:'파기된',미정산:'정산 전에 종료된'};
 const ctrEmpty=f=>f.q||f.dd||(f.b&&f.st)?'조건에 맞는 계약이 없습니다':f.st?`${CST_TX[f.st]||f.st} 계약이 없습니다`:'등록된 계약이 없습니다';
 function ctrTbl(all,key,per,sig,emp){
   const PG=paged(key,all,per,sig), rows=PG.rows;
@@ -6126,7 +6126,7 @@ function CTR1(){
     목업의 계약 종료일·보증금은 예시값입니다.</div>`;
 }
 /* 건물 상세 계약 탭 — 계약 목록과 같은 표. 건물 필터 대신 이 건물만. 등록 버튼은 이 건물을 골라 둔 채로 연다 */
-let fbc={st:'진행중',dd:'',q:''};
+let fbc={st:'운영',dd:'',q:''};
 const setFbc=(k,v)=>{fbc[k]=v;render(true);};
 function t계약(b){
   return `${ctrFbar(fbc,'setFbc',false,`<button class="btn pri" ${bOp(b.id)==='비운영중'?'disabled title="비운영중인 건물은 계약을 등록할 수 없습니다"':''} onclick="nc=null;ncInit();nc.b='${b.id}';go('ctr-2')">+ 새로운 계약 등록</button>`)}
