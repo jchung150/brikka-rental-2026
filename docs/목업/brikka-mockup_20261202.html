@@ -912,7 +912,7 @@ const PROG={
 const PROG7={
  b2:{settle:'확정',inv:11,invN:11,amt:47830000,paid:45020000,paidN:10,closed:false,closedAt:null,due:'08-10'},
 };
-const selItems=()=>MASTER.filter(m=>!m.fixed&&BILL[m.code].on);
+const selItems=()=>MASTER.filter(m=>!m.fixed&&BILL[m.code]&&BILL[m.code].on);
 /* 배분 우선순위 — 임대료 1 · 고정관리비 2 · 비정기 청구 98 · 연체료 99는 고정. 나머지 청구항목은 3~97을 건물에서 정한다(건물 설정이 없으면 기준표 기본값) → PRO-3 · 4.3 · 명세변경 23 */
 const PR_MIN=3, PR_MAX=97;
 const prioOf=name=>{const m=MASTER.find(x=>x.name===name);if(!m)return 99; if(m.fixed) return m.pr;
@@ -1044,7 +1044,7 @@ const BILLDOC=[
  {k:'일반내역서', t:'비과세', d:'세금계산서·계산서 대상이 아니다. 전력기금·TV수신료 등'},
 ];
 const isTax=b=>b==='세금계산서';
-const CYCLES=['이번만','매월','격월','분기','반기','연1회'];
+const CYCLES=['매월','격월','분기','반기','연1회'];   /* 청구항목은 정기적인 것만. 한 번만 받는 돈은 비정기 청구(한 계약) 또는 관리비 정산의 「이번 달만 추가」(여럿이 나눔) */
 function loadCS(code){
   const m=M(code), b=BSET[code]||{};
   const row=BLD.charge.find(c=>c.it===m.name);
@@ -1091,7 +1091,7 @@ const BASIS=[
 const CS_TIP={
   use:'끄면 이 건물에서 청구하지 않습니다. 작성 중인 정산에서도 빠지고, 지난 정산 · 원장은 그대로입니다. 항목과 설정은 남습니다.\n다시 켜면 관리비 정산의 「+ 청구항목 추가」에서 이 달 정산에 넣습니다.\n임대료 · 고정관리비는 끌 수 없습니다.',
   bill:BILLDOC.map(b=>`${b.k}(${b.t}): ${b.d}`).join('\n')+'\n같은 문서끼리 묶여 계약당 1장으로 발행됩니다.',
-  cycle:'고지서가 나오는 주기입니다(이번만 · 매월 · 격월 · 분기 · 반기 · 연1회).\n임대료 · 고정관리비는 매월이 기본이고, 다른 주기는 계약 상세 › 요약 › 임대정보에서 계약마다 바꿉니다.',
+  cycle:'고지서가 나오는 주기입니다(매월 · 격월 · 분기 · 반기 · 연1회).\n한 번만 받는 돈은 청구항목에 넣지 않습니다. 한 임차인에게 받으면 계약 상세 › 청구 추가, 여러 임차인이 나눠 내면 관리비 정산 › 청구항목 추가 › 이번 달만 추가에서 넣습니다.\n임대료 · 고정관리비는 매월이 기본이고, 다른 주기는 계약 상세 › 요약 › 임대정보에서 계약마다 바꿉니다.',
   pr:'입금이 모자랄 때 먼저 채우는 순서입니다. 숫자가 작을수록 먼저입니다.\n3~97 중에서 건물마다 정하고, 건물 안에서 겹칠 수 없습니다.\n1(임대료) · 2(고정관리비) · 98(비정기 청구) · 99(연체료)는 모든 건물에서 고정입니다.\n순서는 청구항목 탭의 「순서 바꾸기」에서 바꿉니다. 새 항목은 맨 뒤 빈 번호로 들어갑니다.',
   basis:BASIS.map(o=>`${o.k}: ${o.d}`).join('\n')+'\n계약 약정액(임대료 · 고정관리비): 나누지 않고 계약마다 등록된 약정액을 그대로 청구한다.\n공용분은 언제나 전 유닛이 부담합니다. 계량기가 있어도 복도 · 화장실을 쓰기 때문입니다. 특정 유닛을 빼려면 정산 때 배율을 0으로 두세요.'};
 const needMeter=b=>!!(BASIS.find(o=>o.k===b)||{}).m;
@@ -1170,6 +1170,15 @@ function csApply(){
 function openDrawer(k){DRAWER=k;dPick=[];render();}
 function closeDrawer(){DRAWER=null;cs=null;render();}
 function dToggle(c){dPick.includes(c)?dPick=dPick.filter(x=>x!==c):dPick.push(c);render();}
+/* 이번 달만 추가 — 여러 임차인이 한 번 나눠 내는 비용(예: 외벽 보수비). 이 달 정산에만 들어가고 청구항목 탭 목록에는 남지 않는다 */
+let d1={name:'',basis:'임대면적',bill:'세금계산서',tried:false};
+function d1Apply(){const nm=d1.name.trim(); d1.tried=true;
+  if(!nm||MASTER.some(x=>x.name===nm)){render();return;}
+  const code='o'+Date.now().toString(36);
+  MASTER.push({code,name:nm,bill:d1.bill,unit:null,cycle:'이번만',tax:isTax(d1.bill),src:'직접 입력',doc:'내역서',custom:true,oneoff:true,pr:PR_MAX});
+  BSET[code]={basis:d1.basis,doc:'내역서',by:'',pr:PR_MAX,ref:null}; METER[code]=[];
+  BILL[code]={on:true,date:'',use:null,supply:0,vat:0,read:null,adj:{}};
+  d1={name:'',basis:'임대면적',bill:'세금계산서',tried:false}; DRAWER=null; dPick=[]; render(); say(`${nm}${josaEul(nm)} 이번 달 정산에 넣었습니다`);}
 function dApply(){dPick.forEach(c=>{BILL[c].on=true;});DRAWER=null;dPick=[];render();}
 function delItem(code){BILL[code].on=false;render();}
 /* 새 회차를 열면 올라와 있는 항목 — 건물 청구항목 탭에서 반복주기가 매월인 정산 항목 → PAY-10 */
@@ -1484,7 +1493,7 @@ function drawerHTML(){
   if(DRAWER==='cndet') return cnHTML();
   if(DRAWER!=='additem') return '';
   const used=BLD.charge.filter(c=>c.use).map(c=>c.it);
-  const rest=MASTER.filter(m=>!m.fixed&&!BILL[m.code].on&&used.includes(m.name));
+  const rest=MASTER.filter(m=>!m.fixed&&BILL[m.code]&&!BILL[m.code].on&&used.includes(m.name));
   const card=m=>{
     const on=dPick.includes(m.code);
     return `<div class="pick ${on?'on':''}" onclick="dToggle('${m.code}')">
@@ -1501,6 +1510,12 @@ function drawerHTML(){
         : '<div class="empty"><div class="t">추가할 항목이 없습니다</div>모든 항목이 이미 선택되어 있습니다.</div>'}
       ${rest.length?`<div class="hint" style="margin-top:16px">
         배분 설정은 <b>건물 관리 › 청구항목 탭(PRO-3)</b>에서 정합니다.</div>`:''}
+      <div class="fg" style="margin-top:22px"><div class="fl">이번 달만 추가${tipI('여러 임차인이 한 번 나눠 내는 비용을 이 달 정산에만 넣습니다. 예: 외벽 보수비를 임대면적대로 나눔. 청구항목 탭에는 남지 않습니다. 한 임차인에게만 받는 돈은 계약 상세 › 청구 추가에서 넣습니다')}</div>
+        <div class="fr"><span class="fk">항목명</span><input class="inp wl" value="${d1.name}" oninput="d1.name=this.value"></div>
+        ${(()=>{const nm=d1.name.trim(), e=!nm?(d1.tried?'항목명을 입력하세요':''):MASTER.some(x=>x.name===nm)?'이미 있는 항목명입니다. 다른 이름을 넣으세요':'';return e?`<div class="ferr" style="color:var(--danger);margin:-4px 0 8px">${e}</div>`:'';})()}
+        <div class="fr"><span class="fk">발행 문서</span><select onchange="d1.bill=this.value">${['세금계산서','계산서','일반내역서'].map(v=>`<option ${d1.bill===v?'selected':''}>${v}</option>`).join('')}</select></div>
+        <div class="fr"><span class="fk">배분 기준</span><select onchange="d1.basis=this.value">${['임대면적','직접 입력'].map(v=>`<option ${d1.basis===v?'selected':''}>${v}</option>`).join('')}</select></div>
+        <div style="display:flex;justify-content:flex-end"><button class="btn" onclick="d1Apply()">이번 달만 추가</button></div></div>
     </div>
     <div class="df">
       <button class="btn" onclick="closeDrawer()">취소</button>
