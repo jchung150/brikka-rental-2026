@@ -1163,7 +1163,7 @@ function csApply(){
   if(!cs.use&&BILL[code]) BILL[code].on=false;
   const data={it:m.name,use:cs.use?1:0,bill:m.bill,cycle:m.cycle,meter:mt,mtr:A.charge,
     rest:'전체 유닛',
-    basis:cs.basis+' 비율'+(cs.ref&&cs.ref!==code?` · ${M(cs.ref).name} 참조`:'')};
+    basis:cs.basis+(cs.ref&&cs.ref!==code?` · ${M(cs.ref).name} 참조`:'')};
   if(row) Object.assign(row,data); else bc.push(data);
   DRAWER=null; cs=null; render();
 }
@@ -1357,8 +1357,7 @@ function csHTML(){
   const byUse=cs.basis==='사용량', needM=needMeter(cs.basis);
   const used=BLD.charge.filter(c=>c.use).map(c=>c.it);
   let warn='';
-  if(cs.neu&&!(cs.name||'').trim()) warn='항목명을 입력하세요.';
-  else if(needM&&nM===0&&!cs.ref) warn='이 배분 기준은 계량기가 필요합니다. 보유 유닛을 선택하거나 참조 항목을 지정하세요.';
+  if(needM&&nM===0&&!cs.ref) warn='이 배분 기준은 계량기가 필요합니다. 보유 유닛을 선택하거나 참조 항목을 지정하세요.';
   /* 사용량 기준인데 일부 유닛만 계량기를 보유하면, 계량기 없는 유닛의 배분 몫이 0이 되어
      공용분을 한 푼도 부담하지 않는다. 그 몫을 계량기 보유 유닛이 대신 낸다 → 4.1.3-1
      다른 유닛 계량기를 같이 쓰는 유닛도 같은 경고가 뜬다. 따로 지정하는 칸은 두지 않고 안내 문구로 알린다 */
@@ -1405,7 +1404,7 @@ function csHTML(){
             ${['고지서','내역서','계약서','집계표'].map(o=>`<option value="${o}" ${cs.doc===o?'selected':''}>${o}</option>`).join('')}
           </select></div>
         <div class="fr"><span class="fk">발행처</span>
-          <input class="inp" style="flex:1" value="${cs.by||''}" placeholder="한국전력"
+          <input class="inp" style="flex:1" value="${cs.by||''}" placeholder=""
             onchange="csSet('by',this.value)" ${cs.fixed?'disabled':''}></div>
       </div>
 
@@ -2828,7 +2827,7 @@ function ciOrdHTML(b){
       <td class="c" style="white-space:nowrap"><button class="btn sm" ${i?'':'disabled'} onclick="ciMove(${i},${i-1})" aria-label="위로">↑</button>
         <button class="btn sm" ${i<ciOrd.length-1?'':'disabled'} onclick="ciMove(${i},${i+1})" aria-label="아래로">↓</button></td></tr>`;}).join('');
   const ps=[PSEUDO.adhoc,PSEUDO.fee].map(x=>`<tr class="ni"><td class="c" style="color:var(--faint)">🔒</td><td class="c"><b>${x.n}</b></td><td class="c1">${x.t}</td><td><span class="bd ok">사용</span></td><td>${x.bill}</td><td>${x.bs}</td><td></td></tr>`).join('');
-  return `${tabBar(`<span class="c2" style="margin:0;white-space:normal">줄을 끌거나 ↑ ↓로 옮기세요. 저장하면 위에서부터 ${PR_MIN}, ${PR_MIN+1}, ${PR_MIN+2}…로 번호가 바뀝니다</span>`,
+  return `${tabBar('',
       `<button class="btn pri" onclick="ciOrdSave()">저장</button><button class="btn" onclick="ciOrd=null;render(true)">취소</button>`)}
   <div class="tbl"><div class="tw"><table>
     <thead><tr><th class="c" style="width:44px"></th><th class="c">배분 우선순위</th><th>청구항목</th><th>사용여부</th><th>발행 문서</th><th>배분 기준</th><th class="c">옮기기</th></tr></thead>
