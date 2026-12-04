@@ -4067,6 +4067,9 @@ function dashItems(){
   add('dep','보증금 미입금 상태의 준비중 계약','보증금을 다 받아야 진행중으로 바꿉니다',
     CTRS.filter(c=>inB(c)&&c.st==='준비중'&&ledgerOf(ckey(c)).bal.임대보증금<ctrDeposit(c))
       .map(c=>({n:ctrName(c),d:`보증금 ${won(ledgerOf(ckey(c)).bal.임대보증금)} / ${won(ctrDeposit(c))}`,when:`시작일 ${d8(c.base)} · ${dLeft(c.base)}`,age:-dday(c.base),go:toC(c)})));
+  add('dep0','보증금 예치 기록이 없는 진행중 계약','진행중으로 등록했지만 원장에 보증금 예치가 없습니다. 받은 보증금을 원장에서 보증금 예치로 입력합니다',
+    CTRS.filter(c=>inB(c)&&c.st==='진행중'&&ctrDeposit(c)>0&&!(ledgerOf(ckey(c)).bal.임대보증금>0))
+      .map(c=>({n:ctrName(c),d:`약정 보증금 ${won(ctrDeposit(c))}`,when:`시작일 ${d8(c.base)}`,age:-dday(c.base),go:toC(c)})));
   add('adj','임대료 인상 예약 도래','30일 안에 새 금액으로 청구됩니다. 누르면 확인 패널이 열립니다. 계약서와 맞는지 보고 확인을 누르면 빠집니다',
     CTRS.filter(c=>inB(c)&&c.st==='진행중').flatMap(c=>(c.adj||[]).map((a,i)=>({c,a,i})).filter(({a})=>!a.ok&&dday(a.d)>0&&dday(a.d)<=30))
       .map(({c,a,i})=>({n:ctrName(c),d:[a.rent?`임대료 ${won(a.rent)}`:'',a.mgmt?`고정관리비 ${won(a.mgmt)}`:''].filter(Boolean).join(' · '),when:`적용일 ${d8(a.d).slice(5)} · ${dLeft(a.d)}`,age:-dday(a.d),go:`${toC(c)};akOpen('${ckey(c)}',${i})`})));
@@ -6190,7 +6193,10 @@ function ncMissing(){
   const m=Object.values(ncErrs());
   if(!nc.no) m.push('유닛'); if(!nc.start) m.push('계약시작일');
   if(!nc.rnw){if(!nc.biz.trim()) m.push('사업자등록번호'); if(!nc.ten.trim()) m.push('상호'); else if(nc.found!=='기존'&&sameTen(nc.ten)) m.push('상호(같은 상호의 임차인이 이미 있습니다)');}
-  if(nc.rnw&&!(nc.end&&dnum(nc.end)>dnum(nc.start))) m.push('계약종료일');
+  if(!(nc.end&&dnum(nc.end)>dnum(nc.start))) m.push('계약종료일');
+  if(!(parseFloat(nc.rate)>=0)) m.push('연체이자율');
+  if(!nc.rnw){if(!nc.ceo.trim()) m.push('대표자명'); if(!nc.addr.trim()) m.push('사업장주소'); if(!nc.tm1.trim()) m.push('세금계산서 받는 이메일');}
+  if(String(nc.dep).trim()==='') m.push('보증금'); if(String(nc.park).trim()==='') m.push('무료 주차');
   if(!nc.pmail.trim()) m.push('담당자 이메일');
   if(!nc.rnw&&txSubBad(nc.sub)) m.push('종사업장번호(숫자 4자리)');
   if(!numOf(nc.rent)) m.push('임대료'); if(String(nc.mgmt).trim()==='') m.push('고정관리비');
@@ -6294,45 +6300,45 @@ function CTR2(rk){
     card('기본 정보',
       R('건물',RW?LS(bd.name):`<select onchange="ncSet('b',this.value)">${BUILDINGS.map(x=>bOp(x.id)==='비운영중'
           ?`<option value="${x.id}" disabled>${x.name} (비운영중)</option>`:`<option value="${x.id}" ${nc.b===x.id?'selected':''}>${x.name}</option>`).join('')}</select>`,1)
-      +R('유닛',RW?LS(nc.no):U.length?S('no',[['','유닛을 고르세요'],...U.map(u=>{const on=CTRS.find(c=>c.b===nc.b&&c.no===u.no&&c.st==='진행중');
-          return [u.no,`${u.no} · ${u.st==='비운영중'?'비운영중':on?`${on.ten} (${d8(ctrEnd(on))} 종료)`:'공실'}`];})])
+      +R('유닛',RW?LS(nc.no):U.length?S('no',[['','유닛을 고르세요'],...U.map(u=>{const on=CTRS.find(c=>c.b===nc.b&&c.no===u.no&&c.st==='진행중'), pre=CTRS.find(c=>c.b===nc.b&&c.no===u.no&&c.st==='준비중');
+          /* 준비중 계약이 걸린 유닛도 공실로 보이지 않게(K-24) */
+          return [u.no,`${u.no} · ${u.st==='비운영중'?'비운영중':on?`${on.ten} (${d8(ctrEnd(on))} 종료)`:pre?`${pre.ten} (준비중 · ${d8(pre.base)} 시작)`:'공실'}`];})])
           :'<span class="c2" style="margin:0">이 건물에 등록된 유닛이 없습니다. 건물 상세 › 유닛 탭에서 먼저 등록하세요</span>',1)
       +(cl&&!RW?`<div class="prev ${cl.block?'warn2':''}" style="margin:0 0 10px"><div class="pt">${cl.block?'기간이 겹치는 진행중 계약이 있습니다':'기간이 겹치는 준비중 계약이 있습니다'}</div>
           ${cl.c.ten} · ${d8(cl.c.base)} - ${d8(cl.end)}.
           ${cl.block?`계약시작일을 <b>${d8(new Date((dnum(cl.end)+1)*864e5).toISOString().slice(0,10))}</b> 이후로 정해야 등록할 수 있습니다.`:'저장은 할 수 있습니다.'}</div>`:'')
-      +R('계약상태',RW?LS('준비중'):S('st',['준비중','진행중']),0,RW?'준비중으로 등록되고 계약시작일에 진행중이 됩니다':'')
+      +R('계약상태',RW?LS('준비중'):S('st',['준비중','진행중']),1,RW?'준비중으로 등록되고 계약시작일에 진행중이 됩니다':'이미 시작한 계약이면 진행중으로 등록합니다. 받은 보증금은 저장 후 원장에서 보증금 예치로 입력합니다')
       +R('계약시작일',RW?LK(nc.start,'date'):D('start'),1,RW?'기존 계약종료일 다음 날입니다. 고칠 수 없습니다':'')
-      +R('계약종료일',D('end'),RW?1:0)
-      +R('연체이자율',`${T('rate','',70)}<span class="c2">연 %</span>`))
+      +R('계약종료일',D('end'),1)
+      +R('연체이자율 (연)',`${T('rate','',70)}<span class="c2" style="margin:0">%</span>`,1,'계약서의 연체이자율을 입력합니다. 기본값 연 8%. 이자제한법상 최고이자율은 연 20%이며, 과다한 손해배상 예정액은 법원이 감액할 수 있습니다(민법 398조)'))
     +card('임차인 정보',(RW?'<div class="c2" style="margin:-4px 0 10px">재계약은 같은 임차인과 맺습니다. 임차인 정보는 임차인 관리에서 고칩니다</div>':'')
       +R('사업자등록번호',RW?LK(nc.biz)+'<button class="btn sm" disabled>중복 조회</button>'
         :`<input type="text" class="wm" value="${nc.biz}" placeholder="000-00-00000" onchange="nc.biz=fmtBiz(this.value);nc.found=null;render(true)">
-          <button class="btn sm" onclick="ncLookup()">중복 조회</button>`,1,RW?'':'이 시스템에 이미 등록된 임차인인지 확인합니다','biz')
+          <button class="btn sm" onclick="ncLookup()">중복 조회</button>`,1,RW?'':'사업자등록번호로 기등록 임차인 여부를 조회합니다','biz')
       +(nc.found&&nc.msg&&!RW?`<div class="c2" id="ncfound" style="margin:-4px 0 10px 114px;color:var(--pri)">${nc.found==='기존'?'등록된 임차인입니다. 저장된 정보를 불러왔습니다':'등록되지 않은 번호입니다. 저장하면 새 임차인으로 등록됩니다'}</div>`:'')
-      +R('사업자구분',RW?LS(nc.kind):S('kind',['법인사업자','개인사업자']))+R('상호',RW?LK(nc.ten):T('ten','예: (주)한빛',320),1)+R('대표자명',RW?LK(nc.ceo):T('ceo','',160))
-      +R('사업장주소',RW?LK(nc.addr):T('addr','주소 찾기로 넣습니다',480)+`<button class="btn sm" onclick="ncSet('addr','서울특별시 강남구 테헤란로 152');say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`)
+      +R('사업자구분',RW?LS(nc.kind):S('kind',['법인사업자','개인사업자']),1)+R('상호',RW?LK(nc.ten):T('ten','예: (주)한빛',320),1)+R('대표자명',RW?LK(nc.ceo):T('ceo','',160),1)
+      +R('사업장주소',RW?LK(nc.addr):T('addr','주소 찾기로 넣습니다',480)+`<button class="btn sm" onclick="ncSet('addr','서울특별시 강남구 테헤란로 152');say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`,1)
       +(RW?'':R('상세주소',T('addr2','예: 3층',320)))
       +R('업태',RW?LK(nc.up):T('up','예: 서비스',240))+R('종목',RW?LK(nc.jong):T('jong','예: 광고대행',240))
       +R('종사업장번호',RW?LK(nc.sub):T('sub','0000',80),0,'본사 번호 아래 지점 번호로 세금계산서를 받는 임차인(프랜차이즈 지점 등)만 넣습니다. 없으면 비워 두세요'))
     +card('청구 · 입금',R('담당자명',T('pn','',160))+R('직위',T('pt','',160))+R('연락처',T('ptel','010-0000-0000',240,'fmtTel'),0,'','ptel')
       +R('이메일',T('pmail','name@company.co.kr',320),1,'청구서를 받는 주소입니다','pmail')
-      +R('세금계산서 받는 이메일',RW?LK(nc.tm1):T('tm1','name@company.co.kr',320),0,'전자세금계산서를 받는 주소입니다. 청구서 받는 이메일과 같으면 같은 주소를 넣으세요','tm1')
+      +R('세금계산서 받는 이메일',RW?LK(nc.tm1):T('tm1','name@company.co.kr',320),1,'전자세금계산서를 받는 주소입니다. 청구서 받는 이메일과 같으면 같은 주소를 넣으세요','tm1')
       +R('입금자명',RW?LK(nc.alias):T('alias','예: 한빛, 한빛광고',320),0,'통장에 찍히는 이름입니다. 여러 개면 쉼표로 나눕니다. 넣어 두면 입금 매칭에서 이 임차인에게 바로 연결됩니다'))
-    +card('계약자 · 대리인 · 중개사',
+    +card('계약자 · 대리인',
       C('diff','임차인과 계약자가 다름')
       +(nc.diff?`<div style="margin-top:10px">${R('계약자 상호',T('cn'))+R('사업자등록번호',T('cbiz'))+R('대표자명',T('cceo'))+R('연락처',T('ctel','',240,'fmtTel'),0,'','ctel')
         +R('이메일',T('cmail'))+R('주소',T('caddr'))}</div>`:'')
       +`<div style="margin-top:10px">${C('proxy','대리인이 있음')}</div>`
       +(nc.proxy?`<div style="margin-top:10px">${R('대리인 이름',T('xn'))+R('연락처',T('xtel','',240,'fmtTel'),0,'','xtel')+R('이메일',T('xmail'))+R('주소',T('xaddr'))}</div>`:'')
-      +`<div class="fl" style="margin-top:14px">중개사</div>`
-      +`<div style="margin-top:6px">${R('중개사무소',T('an','',320),0,'비워 두면 중개사 없는 계약입니다')+R('대표자명',T('aceo','',160))+R('연락처',T('atel','010-0000-0000',240,'fmtTel'),0,'','atel')+R('중개 수수료율',`${T('afee','',70)}<span class="c2" style="margin:0">%</span>`,0,'몰라도 됩니다. 나중에 계약 상세에서 넣습니다')}</div>`);
+    )+card('중개사',`<div>${R('중개사무소',T('an','',320),0,'공란이면 직거래 계약으로 저장합니다')+R('대표자명',T('aceo','',160))+R('연락처',T('atel','010-0000-0000',240,'fmtTel'),0,'','atel')+R('중개 수수료율',`${T('afee','',70)}<span class="c2" style="margin:0">%</span>`,0,'계약 상세에서 추후 입력할 수 있습니다')}</div>`);
   const cy=f=>`<select title="반복 주기" onchange="ncSet('${f}',this.value)" style="flex:none;width:84px">${ITEM_CYCLES.map(o=>`<option ${nc[f]===o?'selected':''}>${o}</option>`).join('')}</select>`;
   const right=
     card('임대료 · 관리비',(RW?'<div class="c2" style="margin:-4px 0 10px">기존 금액을 복사해 두었습니다. 바뀌었으면 새 금액을 넣습니다(부가세 포함)</div>'
         +R('기존 임대료',LK(won(Math.round(ctrAmt(RW,'임대료')*1.1)))+LS(itemCycle(RW,'임대료')).replace('<select','<select style="flex:none;width:84px"'))
         +R('기존 고정관리비',LK(won(Math.round(ctrAmt(RW,'고정관리비')*1.1)))+LS(itemCycle(RW,'고정관리비')).replace('<select','<select style="flex:none;width:84px"'))
         :'')
-      +R(RW?'새 임대료':'임대료',N('rent','')+cy('rentCy'),1,'계약서의 부가세 포함 금액을 넣고, 오른쪽에서 반복 주기를 고릅니다(보통 매월)')
+      +R(RW?'새 임대료':'임대료',N('rent','')+cy('rentCy'),1,'계약서상 부가세 포함 금액. 오른쪽에서 반복주기를 고릅니다(통상 매월)')
       +R(RW?'새 고정관리비':'고정관리비',N('mgmt','')+cy('mgmtCy'),1,'받지 않으면 0을 넣습니다')
       +R('청구일 · 마감일',`<span class="fv">${bd.billDay} · ${bd.dueDay}</span>`,0,'건물 설정에서 정합니다')
       +(()=>{
@@ -6342,8 +6348,8 @@ function CTR2(rk){
       const fromOf=on=>nc.rf==='있음'&&on?[from,'렌트프리가 끝난 다음 날']
         :nc.late?[nc.lateD,nc.lateD&&nc.start&&dnum(nc.lateD)<dnum(nc.start)?'따로 정한 날 · 계약시작일보다 앞선 소급':'따로 정한 날']
         :[nc.start,'계약시작일과 같음'];
-      const FR=(k,on)=>{const [d,why]=fromOf(on);return R(k,`<span class="fv"><b>${d?d8(d):'—'}</b></span>`,0,why);};
-      return `<div class="fl" style="margin-top:14px">렌트프리 · 기산일</div><div style="margin-top:6px"></div>`
+      const FR=(k,on)=>{const [d,why]=fromOf(on);return R(k,`<span class="fv"><b>${d?d8(d):'—'}</b></span>`,0,'첫 청구 계산 기준일 · '+why);};
+      return `<div class="fsub">렌트프리 · 기산일</div>`
         +R('렌트프리',`<label class="ck"><input type="radio" name="rf" ${nc.rf==='있음'?'checked':''} onchange="ncSet('rf','있음')">있음</label>
             <label class="ck" style="margin-left:14px"><input type="radio" name="rf" ${nc.rf==='없음'?'checked':''} onchange="ncSet('rf','없음')">없음</label>`,1)
         +(nc.rf==='있음'?R('기간',`${T('rfD','예: 30',70)}<span class="c2" style="margin:0">일</span>
@@ -6353,9 +6359,9 @@ function CTR2(rk){
         +(nc.rf!=='있음'&&nc.late?R('기산일 지정',D('lateD')):'')
         +FR('임대료 기산일',nc.rfRent)
         +FR('관리비 기산일',nc.rfMgmt);})())
-    +card('보증금',R('보증금',N('dep',''))+`<div class="fl" style="margin-top:14px">환불계좌<i class="tip" data-tip="보증금을 돌려주거나 더 낸 돈을 돌려줄 때 씁니다">i</i></div><div style="margin-top:6px"></div>`
+    +card('보증금',R('보증금',N('dep',''),1,'무보증 계약은 0을 입력합니다')+`<div class="fsub">환불계좌<i class="tip" data-tip="보증금 반환 · 과납 환불에 씁니다">i</i></div>`
       +R('은행',bankSel(nc.rbank,"ncSet('rbank',$v)",'ws'),1)+R('계좌번호',T('racct','',240),1)+R('예금주',T('rname','',160),1,'','refund'))
-    +card('주차',R('무료 주차',`${T('park','',70)}<span class="c2" style="margin:0">대</span>`,0,RW?'':'등록 차량은 저장한 뒤 계약 상세의 주차 탭에서 넣습니다'))
+    +card('주차',R('무료 주차',`${T('park','',70)}<span class="c2" style="margin:0">대</span>`,1,RW?'':'등록 차량은 계약 상세 › 주차 탭에서 관리합니다'))
     +card('냉난방기',nc.hvs.map((x,i)=>{const H=(f,ph,w)=>`<input type="text" value="${x[f]}" placeholder="${ph||''}" onchange="nc.hvs[${i}].${f}=this.value"${w?` style="max-width:${w}px"`:''}>`;
         return `<div style="border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px 2px;margin-bottom:10px">
           ${R('종류',H('n','예: 시스템에어컨')+`<button class="btn sm" onclick="nc.hvs.splice(${i},1);render(true)">삭제</button>`)}
@@ -6363,7 +6369,7 @@ function CTR2(rk){
           ${R('소유',`<select onchange="nc.hvs[${i}].t=this.value"><option value="">선택</option>${HVAC_OWN.map(v=>`<option ${x.t===v?'selected':''}>${v}</option>`).join('')}</select>`)}
           ${R('메모',H('m'))}</div>`;}).join('')
       +`<button class="btn sm" onclick="nc.hvs.push({n:'',q:'1',t:'',m:''});render(true)">+ 냉난방기 추가</button>`)
-    +card(`임대료 인상 예약${RW?'':'<i class="tip" data-tip="계약서에 정한 날부터 금액이 바뀌면 넣습니다. 그날부터 새 금액으로 청구하고, 30일 전에 알려 드립니다">i</i>'}`,
+    +card(`임대료 인상 예약${RW?'':'<i class="tip" data-tip="계약서의 임대료 · 관리비 변경 약정(적용일 · 금액)을 입력합니다. 적용일부터 변경 금액으로 청구하며, 30일 전 대시보드에 표시합니다">i</i>'}`,
       nc.adj.map((x,i)=>{const K=(f,ph)=>`<input type="text" inputmode="numeric" value="${x[f]?numOf(x[f]).toLocaleString('ko-KR'):''}" placeholder="${ph}"
           oninput="kwLive(this)" onchange="ncRow('adj',${i},'${f}',this.value)" style="text-align:right"><span class="kw">${korWon(numOf(x[f]))}</span>`;
         return `<div style="border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px 2px;margin-bottom:10px">

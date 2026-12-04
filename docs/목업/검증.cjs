@@ -567,7 +567,7 @@ r6.push(['면제가 없다 — 루비뮤직은 미납은 없지만 청구 전 �
 const K = new Function(stub + bare + '; seedJuly(); return {CTR2,ncSet,ncSave,ncLookup,ncClash,CTRS,get nc(){return nc;},ctrEnd,ledgerOf};')();
 K.CTR2(); K.ncSet('no', '본관302호'); K.ncSet('start', '2026-09-01');
 const blk = K.ncClash() && K.ncClash().block;
-K.nc.biz = '211-86-40519'; K.ncLookup(); K.ncSet('pmail', 'a@b.kr'); K.ncSet('rbank', '국민은행'); K.ncSet('racct', '123-45'); K.ncSet('rname', '비씨'); K.ncSet('rent', '3300000'); K.ncSet('mgmt', '550000');
+K.nc.biz = '211-86-40519'; K.ncLookup(); K.nc.ceo = K.nc.ceo || '김비씨'; K.nc.addr = K.nc.addr || '서울 강남구'; K.nc.tm1 = K.nc.tm1 || 't@b.kr'; K.ncSet('dep', '0'); K.ncSet('pmail', 'a@b.kr'); K.ncSet('rbank', '국민은행'); K.ncSet('racct', '123-45'); K.ncSet('rname', '비씨'); K.ncSet('rent', '3300000'); K.ncSet('mgmt', '550000');
 const n0 = K.CTRS.length; K.ncSave(false); const kept2 = K.CTRS.length === n0;
 K.ncSet('start', '2026-11-01'); const endAuto = K.nc.end === '2028-10-31';
 const needRf = K.nc.rf === '있음' && !/전기·수도 등 청구항목|체크한 항목은/.test((K.ncSet('rf', '있음'), K.CTR2()));
@@ -636,10 +636,10 @@ r6.push(['임대정보 · 임대료 인상 예약(요약 탭) — 분기 · 기�
 { const A = new Function(stub + bare + '; return {monthlyItems,BILL,MASTER,CTR2,ncSet,ncLookup,ncSave,CTRS,ISSUE,get nc(){return nc;}};')();
   const on = A.MASTER.filter(m => !m.fixed && A.BILL[m.code].on).map(m => m.code).sort().join();
   A.CTR2(); A.ncSet('no', '본관B101호'); A.ncSet('start', '2026-09-01'); A.nc.biz = '999-99-99997'; A.ncLookup();
-  A.ncSet('ten', '(주)새임차'); A.ncSet('pmail', 'a@b.kr'); A.ncSet('rbank', '국민은행'); A.ncSet('racct', '1-2'); A.ncSet('rname', '새임차'); A.ncSet('rent', '1100000'); A.ncSet('mgmt', '220000'); A.ncSet('rf', '없음'); A.ncSet('mgmtCy', '분기'); A.ncSave(false);
+  A.nc.ceo = '대표'; A.nc.addr = '서울'; A.nc.tm1 = 't@b.kr'; A.ncSet('dep', '0'); A.ncSet('ten', '(주)새임차'); A.ncSet('pmail', 'a@b.kr'); A.ncSet('rbank', '국민은행'); A.ncSet('racct', '1-2'); A.ncSet('rname', '새임차'); A.ncSet('rent', '1100000'); A.ncSet('mgmt', '220000'); A.ncSet('rf', '없음'); A.ncSet('mgmtCy', '분기'); A.ncSave(false);
   const nw1 = A.CTRS[A.CTRS.length - 1];
   A.CTR2(); A.ncSet('b', 'b1'); A.ncSet('no', '별관401호'); A.ncSet('start', '2027-10-01'); A.nc.biz = '888-88-88888'; A.ncLookup();
-  A.ncSet('ten', '(주)작은회사'); A.ncSet('pmail', 'b@c.kr'); A.ncSet('rbank', '국민은행'); A.ncSet('racct', '1-2'); A.ncSet('rname', '작은회사'); A.ncSet('rent', '550000'); A.ncSet('rf', '없음');
+  A.nc.ceo = '대표'; A.nc.addr = '서울'; A.nc.tm1 = 't@b.kr'; A.ncSet('dep', '0'); A.ncSet('ten', '(주)작은회사'); A.ncSet('pmail', 'b@c.kr'); A.ncSet('rbank', '국민은행'); A.ncSet('racct', '1-2'); A.ncSet('rname', '작은회사'); A.ncSet('rent', '550000'); A.ncSet('rf', '없음');
   const n0 = A.CTRS.length; A.ncSave(false); const blank = A.CTRS.length === n0;
   A.ncSet('mgmt', '0'); A.ncSave(false);
   const nw2 = A.CTRS[A.CTRS.length - 1], noMgmt = blank && nw2.ten === '(주)작은회사' && nw2.it.find(x => x[0] === '고정관리비')[1] === 0;
