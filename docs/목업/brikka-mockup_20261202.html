@@ -1418,7 +1418,7 @@ function csHTML(){
             ${['고지서','내역서','계약서','집계표'].map(o=>`<option value="${o}" ${cs.doc===o?'selected':''}>${o}</option>`).join('')}
           </select></div>
         <div class="fr"><span class="fk">발행처</span>
-          <input class="inp" style="flex:1" value="${cs.by||''}" placeholder=""
+          <input class="inp" style="flex:1;text-align:left" value="${cs.by||''}" placeholder=""
             onchange="csSet('by',this.value)" ${cs.fixed?'disabled':''}></div>
       </div>
 
