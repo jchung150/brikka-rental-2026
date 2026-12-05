@@ -862,9 +862,9 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
     && !/원장 출력/.test(hl) && /명세서 보내기/.test(hl)]); }
 /* 요약 탭 주차정보 카드 — 무료 주차 대수 · 차량 대수 · 경고 · 주차 탭 링크만(차량 목록 · 차량 추가 없음) */
 { const PC = new Function(stub + bare + '; seedJuly(); return {CTR3,MORE,set tab3c(v){tab3c=v;}};')();
-  PC.tab3c = '요약'; PC.MORE.length = 0; const h = PC.CTR3('b1본관801호'), card = h.slice(h.indexOf('주차정보'), h.indexOf('냉난방기'));
+  PC.tab3c = '요약'; PC.MORE.length = 0; const h = PC.CTR3('b1본관801호'), card = h.slice(h.indexOf('<div class="ct">주차'), h.indexOf('<div class="ct">냉난방기'));
   r6.push(['요약 탭 주차정보 카드 — 무료 주차 대수 · 「총 4대 · 무료 3대 + 월정액 1대」 · 주차 탭에서 보기 · 차량번호 목록 없음 · 더보기에 차량 추가 없음',
-    /무료 주차 대수/.test(card) && /총 4대 · 무료 3대 \+ 월정액 1대/.test(card) && /주차 탭에서 보기/.test(card) && !/10버3291/.test(card)
+    /<dt>무료 주차<\/dt>/.test(card) && /총 4대 · 무료 3대 \+ 월정액 1대/.test(card) && /주차 탭에서 보기/.test(card) && !/10버3291/.test(card)
     && !PC.MORE.some(m => m.some(i => i.t === '차량 추가'))]); }
 /* 전체 펼치기는 머리글 왼쪽 화살표 · 청구서 발행의 전체 선택은 머리글 체크박스 */
 { const TG = new Function(stub + bare + '; seedJuly(); return {PAY1,PAY2,PAY6,PRO3,CTR3,sel1,set tab3(v){tab3=v;},set tab3c(v){tab3c=v;},set f1b(v){f1.b=v;}};')();
@@ -1111,9 +1111,9 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const g19 = F('2026-08-19'), g31 = F('2026-08-31');
   r6.push(['연체료 재개 — 같은 날 다시 켜면 중지가 없던 일 · 중지 구간(08.01~08.19)은 안 셈: 08.19까지 = 7/31까지 · 08.20부터 다시 셈',
     same && g19 === F('2026-07-31') && g31 > g19 && !/연체료 중지 중/.test(CQ.CTR3month(c, k))]);
-  const def = CQ.billTo(c).length === 1 && CQ.billTo(c)[0] === CQ.pplOf(c)[0] && /청구서 메일/.test(CQ.CTR3sum(c, k));
+  const def = CQ.billTo(c).length === 1 && CQ.billTo(c)[0] === CQ.pplOf(c)[0] && /<dt>청구 이메일<\/dt><dd>[^<]*@/.test(CQ.CTR3sum(c, k));
   CQ.cx3Open(k, 'ppl'); const ph = CQ.cx3HTML(); CQ.cx3.ppl[0].bill = false; CQ.cx3Save();
-  const none = !CQ.billTo(c).length && /청구서 메일 받는 사람 없음/.test(CQ.CTR3sum(c, k));
+  const none = !CQ.billTo(c).length && /<dt>청구 이메일<\/dt><dd><span style="color:var\(--warn\)">미입력/.test(CQ.CTR3sum(c, k));
   CQ.f1b = 'b1'; CQ.issueAsk([k]); const ask = CQ.issueHTML(); CQ.issueGo(true);
   r6.push(['청구서 메일 — 기본은 대표 담당자 · 담당자 수정 패널에 「청구서 메일 받기」 체크 · 아무도 없으면 카드에 안내 · 발행 확인에 안내 · 「메일 보내고 발행」이어도 이 계약은 메일 안 보냄 · 발행은 됨',
     def && /청구서 메일/.test(ph) && /받기/.test(ph) && none && /받는 담당자가 없어/.test(ask) && CQ.ISS[k] && CQ.ISS[k].mail === false]); }
@@ -1405,15 +1405,16 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   r6.push(['자료 탭 줄 클릭 → 상세 · 요약 탭 위탁운영 카드의 건물관리자에 이름 · 연락처 · 이메일',
     /<tr class="mrow [^"]*" onclick="docOpen\('b1',\d+\)">/.test(hd) && /<dt>건물관리자<\/dt><dd>김관리<span class="lock">[^<]*kim@teonhaus.kr/.test(hs) && !/마지막 접속/.test(hs) && !/<th>이름 · 회사/.test(hs)]); }
 /* 계약 상세 요약 — 기본정보(건물 · 건물주 · 이 달 청구일 · 납부마감일) · 사업자구분 · 렌트프리 · 기산일 · 보증금 3칸 · 중개사 · 메모 · 수정 패널이 저장됨 */
-{ const CS = new Function(stub + bare + '; seedJuly(); return {CTR3,cx3Open,cx3Save,cx3HTML,CTRS,get cx3(){return cx3;},set tab3c(v){tab3c=v;}};')();
+{ const CS = new Function(stub + bare + '; seedJuly(); return {CTR3,cx3Open,cx3Save,cx3HTML,ciOpen,ciSave,CTRS,get cx3(){return cx3;},get ci(){return ci;},set tab3c(v){tab3c=v;}};')();
   CS.tab3c = '요약'; const h = CS.CTR3('b1본관101호'), h8 = CS.CTR3('b1본관801호'), h4 = CS.CTR3('b1본관401호');
-  const cards = ['계약정보','임대정보','보증금 정보','주차정보','냉난방기','중개사','메모'].every(t => h.includes(`<div class="ct">${t}`)) && !h.includes('<div class="ct">기본정보') && h.indexOf('<div class="ct">계약정보') < h.indexOf('<div class="two">') && !/<dt>건물주<\/dt>/.test(h) && !/미납 잔액|보증금 납부마감일|일 남음|건물 설정 ·|수정 불가|대표임차인|억원/.test(h) && /<dt>임차인<\/dt>/.test(h)
-    && /<dt>청구일<\/dt><dd>당월 \d+일<\/dd>/.test(h) && h.indexOf('<dt>납부마감일') < h.indexOf('<dt>임대료 기산일') && /<dt>관리비 기산일/.test(h);
+  const CT = ['계약정보','임차인 정보','청구 · 입금','계약자 · 대리인','중개사','임대료 · 관리비 · 보증금','렌트프리 · 기산일','환불계좌','주차','냉난방기','메모'].map(t => h.indexOf(`<div class="ct">${t}`));
+  const cards = CT.every((x, i) => x >= 0 && (!i || x > CT[i - 1])) && !h.includes('<div class="ct">기본정보') && !/<dt>건물주<\/dt>/.test(h) && !/미납 잔액|보증금 납부마감일|일 남음|건물 설정 ·|수정 불가|대표임차인|억원/.test(h) && /<dt>상호<\/dt>/.test(h)
+    && /<dt>청구일 · 마감일<\/dt><dd>당월 \d+일 · /.test(h) && /<dt>관리비 기산일/.test(h) && !/없음/.test(h);
   const vals = /<dt>사업자구분<\/dt><dd>법인/.test(h) && /임대료 \d+일<span class="lock">2025.08.01 - 2025.09.30/.test(h) && /<dt>임대료 기산일<\/dt><dd>2025.10.01/.test(h)
     && /보증금 반환일<i class="tip" data-tip="계약종료일\. 중도 해지 시 해지일">i<\/i><\/dt><dd>[\d.]+<\/dd>/.test(h) && !/반환예정일/.test(h) && /마포센트럴공인중개사사무소/.test(h8) && !/계약유형|확정기간/.test(h4) && !/예시값입니다/.test(h);
   const c = CS.CTRS.find(x => x.no === '본관101호');
   CS.cx3Open('b1본관101호', 'ctr'); const hp = CS.cx3HTML(); CS.cx3Save();
-  CS.cx3Open('b1본관101호', 'dep'); CS.cx3.dep = '50000000'; CS.cx3.rf.ra = '999-99'; CS.cx3Save(); const rf = /999-99/.test(CS.CTR3('b1본관101호')) && /<dt>환불계좌<\/dt><dd><span style="color:var\(--warn\)">미입력/.test(CS.CTR3('b1본관401호'));
+  CS.ciOpen('b1본관101호', 'rent'); CS.ci.dep = '50000000'; CS.ciSave(); CS.cx3Open('b1본관101호', 'dep'); CS.cx3.rf.ra = '999-99'; CS.cx3Save(); const rf = /999-99/.test(CS.CTR3('b1본관101호')) && /<dt>은행<\/dt><dd><span style="color:var\(--warn\)">미입력/.test(CS.CTR3('b1본관401호'));
   CS.cx3Open('b1본관101호', 'ag'); const agp = !/중개사가 있음/.test(CS.cx3HTML()); CS.cx3.an = '시험중개'; CS.cx3Save();
   CS.cx3Open('b1본관101호', 'memo'); CS.cx3.memo = '시험 메모'; CS.cx3Save();
   const ag2 = /여의도빌딩중개법인|합정역|서교부동산|홍대오피스|상수타워|망원상가/.test(h) && /<dt>중개 수수료율<\/dt>/.test(h8) && /0\.9%/.test(h8);
@@ -1509,13 +1510,13 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 { const RT = new Function(stub + bare + '; seedJuly(); return {CTR3,ciOpen,ciSave,ciHTML,cx3Open,cx3Save,ISSUE,CTRS,CPPL,CPARTY,get ci(){return ci;},get cx3(){return cx3;},set tab3c(v){tab3c=v;}};')();
   RT.tab3c = '요약'; const h = RT.CTR3('b1본관801호'), hb = RT.CTR3('b1본관301호');
   const tabs = /tab3c='자료'/.test(h) && !/tab3c='임차인'/.test(h) && !/tab3c='임대료·관리비'/.test(h) && /<div class="ct">임대료 인상 예약/.test(h)
-    && /<div class="ct">청구 · 입금/.test(h) && !/<div class="ct">계약자/.test(h) && /<dt>계약자<\/dt><dd>임차인과 같음/.test(h) && /<dt>대리인<\/dt>/.test(h) && !/<dt>합계<\/dt>/.test(h) && /정하늘/.test(h) && /<span class="bd ac">주 담당/.test(h) && /임차인과 같음/.test(h) && /\(유\)유니버셜대부/.test(hb) && /110-482-339201/.test(hb) && !/go\('user-6'\)/.test(h) && !/초과 1대당/.test(h);
+    && /<div class="ct">청구 · 입금/.test(h) && /<div class="ct">계약자 · 대리인/.test(h) && /<dt>계약자<\/dt><dd>[^<]+<\/dd>/.test(h) && /<dt>대리인<\/dt>/.test(h) && !/<dt>합계<\/dt>/.test(h) && /정하늘/.test(h)  && /\(유\)유니버셜대부/.test(hb) && /110-482-339201/.test(hb) && !/go\('user-6'\)/.test(h) && !/초과 1대당/.test(h);
   const c = RT.CTRS.find(x => x.no === '별관201호'), ln = n => (RT.ISSUE().find(x => x.no === '별관201호').lines.find(l => l.n === n) || null);
   RT.ciOpen('b1별관301호', 'adj'); const adjH = RT.ciHTML(); const adjOk = /지금 약정액/.test(adjH) && /3,465,000원/.test(adjH) && /1,342,000원/.test(adjH);
   RT.ciOpen('b1별관201호', 'rent'); RT.ci.its.임대료.amt = '4400000'; RT.ciSave(); const needWhy = RT.ci !== null;
-  RT.ci.why = '재협의'; RT.ci.rate = '10'; RT.ciSave(); const ok = RT.ci === null && ln('임대료').amt === 4400000 && c.rate === 10;
+  RT.ci.why = '재협의'; RT.ciSave(); RT.cx3Open('b1별관201호', 'ctr'); RT.cx3.rate = '10'; RT.cx3Save(); const ok = RT.ci === null && ln('임대료').amt === 4400000 && c.rate === 10;
   RT.cx3Open('b1본관801호', 'ppl'); RT.cx3.ppl.push({n:'시험담당', t:'', tel:'', mail:'t@t.kr'}); RT.cx3Save(); const pp = RT.CPPL['b1본관801호'].length === 3;
-  RT.cx3Open('b1본관301호', 'ctr'); RT.cx3.diff = false; RT.cx3Save(); const pt = !RT.CPARTY['b1본관301호'];
+  RT.cx3Open('b1본관301호', 'cp'); RT.cx3.diff = false; RT.cx3Save(); const pt = !RT.CPARTY['b1본관301호'];
   r6.push(['계약 상세 탭 4개(요약 · 청구·수납 · 원장 · 자료 탭) · 임대정보 수정(금액 바꾸면 사유 필수 → 4,400,000 · 연체이자율 10%) · 인상 예약 카드(추가 패널에 지금 약정액) · 담당자(대표) 추가 · 계약자 · 대리인은 계약정보 카드 · 패널 · 임차인 이름은 링크 아님 · 초과 단가 없음',
     tabs && adjOk && needWhy && ok && pp && pt]); }
 /* 이력 탭 — 건물 상세 · 계약 상세에 같은 표(머리글 같음) · 건물은 건물 + 월 마감 + 그 건물 계약 전부 · 계약은 그 계약만 · 바꾸면 바로 쌓임 · 변경 전/후 펼침 */
@@ -1641,7 +1642,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   TX.nbTxSet('jong', '비주거용 건물 임대업'); TX.nb.owners.pop(); const d3 = TX.nbTx('biz') === '' && TX.nbTx('jong') === '비주거용 건물 임대업';
   TX.ncInit(); TX.nc.biz = '211-86-40519'; TX.ncLookup(); const ct = TX.nc.tm1 === 'account@bcagency.kr' && /세금계산서 받는 이메일/.test(TX.CTR2()) && /종사업장번호/.test(TX.CTR2());
   TX.tab3c = '요약'; const c1 = TX.CTR3('b1본관301호'), c2 = TX.CTR3('b1본관501호');
-  const ten = /세금계산서 받는 이메일.*?<dd><span class="bd wa">미입력/.test(c1) && /kw\.tax@kwintl\.com · kw\.fin@kwintl\.com/.test(c2) && /<dt>종사업장번호<\/dt><dd>0002/.test(c2);
+  const ten = /<dt>세금계산서 이메일<\/dt><dd><span style="color:var\(--warn\)">미입력/.test(c1) && /kw\.tax@kwintl\.com · kw\.fin@kwintl\.com/.test(c2) && /<dt>종사업장번호<\/dt><dd>0002/.test(c2);
   r6.push(['세금계산서 발행 정보(명세변경 26) — 건물 요약에 발행 명의 카드 · 비면 기본 정보에 「세금계산서 발행 명의 미입력」 · 수정 패널(종사업장번호 4자리) · 등록 때 임대인 한 명이면 기본값(공동이면 비움 · 고치면 그대로) · 계약 등록에 받는 이메일 2칸 · 종사업장번호(기존 임차인이면 불러옴) · 계약정보에 받는 이메일 · 미입력 표시',
     sum && keep && blank && subBad && saved && d1 && d2 && d3 && ct && ten]); }
 /* 명세변경 27-3 — 청구 감액도 그 달 미납 합계를 줄인다. 감액한 날부터 줄어든 금액으로 센다 */
