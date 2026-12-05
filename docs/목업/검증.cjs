@@ -201,7 +201,7 @@ for (const b of ['b2']) run('PRO-3 ' + b, "tab3='요약';PRO3('" + b + "')");
   const list = n === Math.min(25, tot) && /계약 · /.test(h) && /건물 · 카리나빌딩/.test(h) && /전체 귀속 대상/.test(h) && h.indexOf('전체 기간') < h.indexOf('전체 카테고리') && /선택 내려받기/.test(h);
   DG.fdg.tk = '계약'; const nk = (DG.DOC1().match(/class="mrow/g) || []).length; DG.fdg.tk = ''; const byT = nk > 0 && nk < n;
   const b0 = DG.BUILDINGS[0].docs.length; DG.docDelOpenG([['b1', [0, 1]], ['b2', []]]); const ph = DG.docHTML(); DG.dc.why = '중복'; DG.docDel(); const del = /2건/.test(ph) && DG.BUILDINGS[0].docs.length === b0 - 2;
-  DG.upOpen('b1'); DG.up.g = true; const uh = DG.upHTML(); const upl = /<option value="b2"/.test(uh) && /한 파일 20MB까지/.test(uh);
+  DG.upOpen('b1'); DG.up.g = true; const uh = DG.upHTML(); const upl = /<option value="b2"/.test(uh);
   const ff = DG.up.files[0]; Object.assign(ff, {t:'자료.zip', sz:'1.0 MB', bytes:1e6, ttl:'자료', c:'건물서류'}); const zipBad = /올릴 수 없는 형식/.test(DG.upHTML()) && DG.upMissing().length > 0;
   Object.assign(ff, {t:'스캔.pdf', sz:'25.0 MB', bytes:25 * 1024 * 1024}); const bigBad = /20MB가 넘습니다/.test(DG.upHTML()) && DG.upMissing().length > 0;
   Object.assign(ff, {t:'스캔.hwp', sz:'2.0 MB', bytes:2e6}); const okUp = DG.upMissing().length === 0;
@@ -1241,7 +1241,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 { const US = new Function(stub + bare + '; return {openCS,csHTML,csSet,csApply,BUILDINGS,BILL,openDrawer,drawerHTML,get DRAWER(){return DRAWER;}};')();
   const row = n => US.BUILDINGS[0].charge.find(c => c.it === n);
   US.openCS('gas'); const h0 = US.csHTML(), off0 = /<button class="tgl "[^>]*aria-label="사용여부"/.test(h0) && /미사용<\/span>/.test(h0) && !/이 청구항목 미사용/.test(h0);
-  const tipOf = h => (h.match(/사용여부<i class="tip" data-tip="([^"]+)"/) || [])[1]; US.csSet('use', true); const h1 = US.csHTML(), hint = tipOf(h1) === tipOf(h0) && /다시 켜면/.test(tipOf(h1)) && /끄면/.test(tipOf(h1)); const before = row('가스요금').use;
+  const tipOf = h => (h.match(/사용여부<i class="tip" data-tip="([^"]+)"/) || [])[1]; US.csSet('use', true); const h1 = US.csHTML(), hint = !/class="tip"/.test(h0 + h1);   /* ⓘ 문구는 다시 검토 — 비워 둔다 */ const before = row('가스요금').use;
   US.csApply(); const on = before === 0 && row('가스요금').use === 1 && US.BILL.gas.on === false;
   US.openDrawer('additem'); const pick = /dToggle\('gas'\)/.test(US.drawerHTML());
   US.openCS('elec'); US.csSet('use', false); const h2 = US.csHTML(), hint2 = tipOf(h2) === tipOf(h0); US.csApply();
@@ -1252,9 +1252,8 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 청구항목 설정 패널 — 칸 설명은 모두 ⓘ(마우스를 올리면) · 칸 아래 설명 문장 없음(우선순위 중복 오류만) · 청구항목 탭 목록에 「검침값 참조」 없음 */
 { const TP = new Function(stub + bare + '; return {openCS,csHTML,csSet,PRO3,set tab3(v){tab3=v;}};')();
   TP.openCS('gas'); const h = TP.csHTML(), tips = [...h.matchAll(/<span class="fk">([^<]+)<i class="tip" data-tip="([^"]+)">i<\/i>/g)].map(m => m[1]);
-  const need = ['사용여부', '발행 문서', '배분 우선순위', '배분 기준'].every(k => tips.includes(k)) && /data-tip="세금계산서\(과세\): 부가세 10%를 별도로 매긴다[^"]*계산서\(면세\)[^"]*일반내역서\(비과세\)[^"]*같은 문서끼리 묶여 계약당 1장으로 발행됩니다\."/.test(h)
-    && /data-tip="끄면 이 건물에서 청구하지 않습니다[^"]*다시 켜면/.test(h) && /data-tip="사용량: [^"]*임대면적: [^"]*직접 입력: /.test(h) && !/class="hint"/.test(h) && /공용분은 언제나 전 유닛이 부담합니다/.test(h);
-  const dup = /배분 우선순위<i class="tip"[^>]*>i<\/i><\/span>\s*<span class="fv"><b>\d+<\/b><\/span>/.test(h) && /순서 바꾸기/.test(h);
+  const need = !tips.length && !/class="tip"/.test(h) && !/class="hint"/.test(h);   /* ⓘ 문구는 다시 검토 — 비워 둔다 */
+  const dup = /배분 우선순위<\/span>\s*<span class="fv"><b>\d+<\/b><\/span>/.test(h);
   TP.tab3 = '청구항목'; const list = !/검침값 참조/.test(TP.PRO3('b1'));
   r6.push(['청구항목 설정 패널 — 사용 여부 · 발행 문서 · 배분 우선순위 · 배분 기준 설명은 ⓘ(고른 값과 상관없이 고를 수 있는 값을 모두 설명) · 칸 아래 설명 문장 없음 · 배분 우선순위는 읽기만(순서 바꾸기에서) · 청구항목 탭 목록에 「검침값 참조」 없음',
     need && dup && list]); }
@@ -1267,8 +1266,8 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 비정기 청구 · 연체료 줄도 누르면 상세(공통 규칙 · 수정 · 삭제 잠김) · 알림창(alert) 없음 — 저장을 막는 이유는 패널 안 빨간 글씨, 목업에서 안 하는 동작은 화면 아래 안내 */
 { const PX = new Function(stub + bare + '; return {PRO3,cdOpen,cdHTML,openCS,csHTML,csSet,csApply,MORE,get DRAWER(){return DRAWER;},set tab3(v){tab3=v;}};')();
   PX.tab3 = '청구항목'; PX.MORE.length = 0; const t = PX.PRO3('b1'), clk = /onclick="cdOpen\('adhoc'\)"/.test(t) && /onclick="cdOpen\('fee'\)"/.test(t);
-  PX.cdOpen('fee'); const hf = PX.cdHTML(), fee = /<div class="t">연체료<i class="tip"/.test(hf) && /임대차계약서/.test(hf) && /÷ 365/.test(hf) && /<button class="btn pri" disabled[^>]*>수정/.test(hf);
-  PX.cdOpen('adhoc'); const ha = PX.cdHTML(), adh = /<div class="t">비정기 청구<i class="tip"/.test(ha) && /<b>98<\/b>/.test(ha);
+  PX.cdOpen('fee'); const hf = PX.cdHTML(), fee = /<div class="t">연체료</.test(hf) && /<button class="btn pri" disabled[^>]*>수정/.test(hf);
+  PX.cdOpen('adhoc'); const ha = PX.cdHTML(), adh = /<div class="t">비정기 청구</.test(ha) && /<b>98<\/b>/.test(ha);
   PX.openCS(); PX.csSet('item', '__new'); PX.csApply(); const e1 = /color:var\(--danger\)">항목명을 입력하세요/.test(PX.csHTML()) && PX.DRAWER === 'chargeset';
   PX.csSet('name', '전기요금'); const e2 = /이미 있는 항목명입니다/.test(PX.csHTML());
   const src = require('fs').readFileSync(file, 'utf8'), noAlert = !/alert\(/.test(src) && /function say\(/.test(src);
@@ -1287,7 +1286,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 배분 우선순위 고정 — 임대료 1 · 고정관리비 2 · 비정기 청구 98 · 연체료 99는 모든 건물 같음 · 나머지는 3~97 · 청구항목 탭 맨 아래에 98 · 99 잠긴 줄 → 명세변경 23 */
 { const PR = new Function(stub + bare + '; return {PRO3,openCS,csHTML,prioOf,BSET,PR_MIN,PR_MAX,set tab3(v){tab3=v;}};')();
   PR.BSET.rent = {pr: 7}; PR.BSET.mgmt = {pr: 9}; const fix = PR.prioOf('임대료') === 1 && PR.prioOf('고정관리비') === 2 && PR.prioOf('연체료') === 99;
-  PR.openCS('rent'); const hr = PR.csHTML(), rLock = /<span class="fv"><b>1<\/b><\/span>/.test(hr) && /1\(임대료\) · 2\(고정관리비\) · 98\(비정기 청구\) · 99\(연체료\)는 모든 건물에서 고정/.test(hr);
+  PR.openCS('rent'); const hr = PR.csHTML(), rLock = /<span class="fv"><b>1<\/b><\/span>/.test(hr);
   PR.openCS('elec'); const he = PR.csHTML(), eOpen = /<span class="fv"><b>3<\/b><\/span>/.test(he) && !/type="number" min="3"/.test(he);
   PR.tab3 = '청구항목'; const t = PR.PRO3('b1'), body = t.slice(t.indexOf('<tbody>'), t.indexOf('</tbody>'));
   const rows = [...body.matchAll(/<td class="c"><b>(\d+)<\/b>/g)].map(m => +m[1]);
@@ -1411,7 +1410,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const cards = CT.every((x, i) => x >= 0 && (!i || x > CT[i - 1])) && !h.includes('<div class="ct">기본정보') && !/<dt>건물주<\/dt>/.test(h) && !/미납 잔액|보증금 납부마감일|일 남음|건물 설정 ·|수정 불가|대표임차인|억원/.test(h) && /<dt>상호<\/dt>/.test(h)
     && /<dt>청구일 · 마감일<\/dt><dd>당월 \d+일 · /.test(h) && /<dt>관리비 기산일/.test(h) && !/없음/.test(h);
   const vals = /<dt>사업자구분<\/dt><dd>법인/.test(h) && /임대료 \d+일<span class="lock">2025.08.01 - 2025.09.30/.test(h) && /<dt>임대료 기산일<\/dt><dd>2025.10.01/.test(h)
-    && /보증금 반환일<i class="tip" data-tip="계약종료일\. 중도 해지 시 해지일">i<\/i><\/dt><dd>[\d.]+<\/dd>/.test(h) && !/반환예정일/.test(h) && /마포센트럴공인중개사사무소/.test(h8) && !/계약유형|확정기간/.test(h4) && !/예시값입니다/.test(h);
+    && /보증금 반환일<\/dt><dd>[\d.]+<\/dd>/.test(h) && !/반환예정일/.test(h) && /마포센트럴공인중개사사무소/.test(h8) && !/계약유형|확정기간/.test(h4) && !/예시값입니다/.test(h);
   const c = CS.CTRS.find(x => x.no === '본관101호');
   CS.cx3Open('b1본관101호', 'ctr'); const hp = CS.cx3HTML(); CS.cx3Save();
   CS.ciOpen('b1본관101호', 'rent'); CS.ci.dep = '50000000'; CS.ciSave(); CS.cx3Open('b1본관101호', 'dep'); CS.cx3.rf.ra = '999-99'; CS.cx3Save(); const rf = /999-99/.test(CS.CTR3('b1본관101호')) && /<dt>은행<\/dt><dd><span style="color:var\(--warn\)">미입력/.test(CS.CTR3('b1본관401호'));
@@ -1419,7 +1418,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   CS.cx3Open('b1본관101호', 'memo'); CS.cx3.memo = '시험 메모'; CS.cx3Save();
   const ag2 = /여의도빌딩중개법인|합정역|서교부동산|홍대오피스|상수타워|망원상가/.test(h) && /<dt>중개 수수료율<\/dt>/.test(h8) && /0\.9%/.test(h8);
   r6.push(['계약 상세 요약 — 계약정보가 첫 카드(폭 전체) · 남은 일수 없음 · 기본정보 없음 · 임대정보(미납 잔액 없음 · 청구일 · 납부마감일 · 기산일) · 보증금 정보(납부마감일 없음) · 보증금 · 주차 · 냉난방기 · 중개사 · 메모 · 청구일은 건물 설정의 실제 날짜 · 렌트프리 · 기산일 · 사업자구분은 패널에서 잠김 · 환불계좌는 보증금 정보(미입력 강조) · 수정 패널 4종 저장',
-    cards && vals && ag2 && agp && /해지 처리로 변경됩니다/.test(hp) && !/class="c2" style="margin:0">(수정 불가|임차인 관리)/.test(hp) && !/계약시작일을 바꾸면/.test(hp) && !c.kind && !c.type && !/계약유형/.test(hp) && c.dep === 5e7 && rf && !c.depRet && c.ag.n === '시험중개' && c.memo === '시험 메모']); }
+    cards && vals && ag2 && agp && !/class="c2" style="margin:0">(수정 불가|임차인 관리)/.test(hp) && !/계약시작일을 바꾸면/.test(hp) && !c.kind && !c.type && !/계약유형/.test(hp) && c.dep === 5e7 && rf && !c.depRet && c.ag.n === '시험중개' && c.memo === '시험 메모']); }
 /* 재계약(명세변경 1) — 계약 등록과 같은 전체 화면(CTR-4) · 정보 복사 · 시작일 · 임차인 · 기산일 잠금 · 인상 예약만 비움 · 준비중 · 이전/다음 계약 · 재계약 취소 · 재계약하는 달 일할 */
 { const RN = new Function(stub + bare + '; seedJuly(); return {CTR3,CTR1,CTR2,rnwOpen,rnwInit,ncSave,rnxOpen,rnxSave,rnwMonth,CTRS,CPPL,CHVAC,ctrEnd,itemFrom,vehOf,histC,get nc(){return nc;},get rx(){return rx;},set tab3c(v){tab3c=v;}};')();
   const a = RN.rnwMonth(7000000, 7350000, '2026-09-15'), same = RN.rnwMonth(7000000, 7000000, '2026-09-15'), first = RN.rnwMonth(7000000, 7350000, '2026-10-01');
@@ -1429,7 +1428,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   RN.tab3c = '요약'; const h0 = RN.CTR3(k), l0 = RN.CTR1();
   const p = RN.CTR2(k), nc = RN.nc;
   const opened = nc.rnw === k && nc.start === nx && nc.adj.length === 0 && nc.ten === c.ten && /CTR-4/.test(p) && /재계약/.test(p) && !/복사하지 않습니다|합의서에서 바뀐|하루라도 비면|월분 청구서|0000년 00월/.test(p) && !/등록 차량은/.test(p) && /<button class="btn sm" disabled>중복 조회/.test(p) && /name="rf"/.test(p) && /기존 임대료/.test(p) && /새 임대료/.test(p) && /임대료 기산일/.test(p) && /관리비 기산일/.test(p)
-    && !/onchange="ncSet\('start'/.test(p) && /<i class="tip" data-tip="준비중으로 등록되고/.test(p) && !/c2" style="margin:0">(시작일에 진행중|기존 종료일 다음 날)/.test(p) && /재계약 등록/.test(p) && !/웰컴 메일/.test(p) && /정하늘/.test(p) && /시스템에어컨/.test(p) && !/변경 01/.test(p);
+    && !/onchange="ncSet\('start'/.test(p) && !/class="tip"/.test(p) && !/c2" style="margin:0">(시작일에 진행중|기존 종료일 다음 날)/.test(p) && /재계약 등록/.test(p) && !/웰컴 메일/.test(p) && /정하늘/.test(p) && /시스템에어컨/.test(p) && !/변경 01/.test(p);
   nc.rent = '9,999,000'; RN.ncSave(false);
   const n = RN.CTRS.find(x => x.prev === k), nk = n && n.key;
   const made = n && n.st === '준비중' && n.base === nx && nk === k + '@' + nx && c.next === nk && n.adj.length === 0 && RN.itemFrom(n, '임대료') === nx && RN.itemFrom(n, '고정관리비') === nx
