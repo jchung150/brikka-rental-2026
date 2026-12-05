@@ -1122,7 +1122,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   NB.PRO2(); NB.nbSave(); const blocked = NB.BUILDINGS.length === 2 && NB.nbMissing().some(m => /건물명/.test(m)) && /class="ferr"/.test(NB.PRO2());
   Object.assign(NB.nb, {name:'윈터타워', alias:'카리나', kind:'오피스빌딩', addr:'서울특별시 마포구 독막로 1', bm:'전월', bd:'25일', dm:'당월', dd:'1일', rb:'하나은행', ra:'123-456', rn:'윈터'});
   Object.assign(NB.nb.owners[0], {biz:'214-07-63390', n:'윈터', kind:'개인사업자', email:'winter@example.com', tel:'010-0000-0000', share:'60'});
-  const dup = NB.nbMissing().some(m => /이미 쓰는 별칭/.test(m)), share = NB.nbMissing().some(m => /100%/.test(m));
+  const dup = NB.nbMissing().some(m => /이미 쓰는 건물별칭/.test(m)), share = NB.nbMissing().some(m => /100%/.test(m));
   NB.nb.alias = '윈터'; NB.nb.owners.push({biz:'105-81-42117', n:'카리나', kind:'개인사업자', email:'karina@example.com', tel:'010-0000-0001', share:'40'}); NB.nb.dong = [{n:'본관',up:'10',down:'2'},{n:'별관',up:'3',down:'0'}]; NB.nb.pkUp = '5'; NB.nb.pkDown = '20'; NB.nb.pkMech = '0'; NB.nb.gross = '12000'; NB.nb.area = '9000';
   NB.nbSave(); const b = NB.BUILDINGS.at(-1); NB.tab3 = '요약'; const h = NB.PRO3(b.id);
   r6.push(['건물 등록 — 필수 빠지면 막힘 · 별칭 중복 · 지분 100% · 저장 → 동 2개 · 주차 25면 · 관리비 계좌 = 임대료 계좌 · 상세 열림(위탁운영계약 없음)',
@@ -1336,9 +1336,9 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const b = AU.BUILDINGS[0];
   AU.upOpen('b1', false, 'b1본관801호'); const hu = AU.upHTML(); Object.assign(AU.up.files[0], {t:'합의서.pdf', sz:'100 KB', ttl:'합의서', c:'계약서'}); AU.upSave();
   AU.tab3c = '자료'; const hc = AU.CTR3('b1본관801호');
-  AU.MORE.length = 0; AU.PRO1(); const dm = AU.MORE.find(x => x[0].go.includes("pro-3/b1")); const lock = !!dm && dm.length === 3 && dm[0].t === '상세' && dm[1].t === '수정' && dm[2].t === '삭제' && !!dm[2].off;   /* 더보기 = 상세 · 수정 · 삭제(유닛 · 계약이 있으면 잠김, C-49) */
+  AU.MORE.length = 0; AU.PRO1(); const dm = AU.MORE.find(x => x[0].go.includes("pro-3/b1")); const lock = !!dm && dm.length === 1 && dm[0].t === '상세';   /* 건물 목록 더보기 = 상세만. 수정 · 삭제는 건물 상세에서 */
   const nb = {id:'bx', name:'빈 건물', charge:[], units:[]}; const ec = AU.t청구(nb);
-  r6.push(['감사 반영 — 계약 상세 자료 탭에 그 계약 문서(합의서) · 귀속 대상 계약 · 건물 목록 더보기 상세 · 수정 · 삭제(잠김) · 빈 청구항목 탭에 「+ 항목 추가」',
+  r6.push(['감사 반영 — 계약 상세 자료 탭에 그 계약 문서(합의서) · 귀속 대상 계약 · 건물 목록 더보기는 상세만 · 빈 청구항목 탭에 「+ 항목 추가」',
     /계약 · 카리나\|본관801호/.test(hu) && !/관련 계약/.test(hu) && hc.includes('합의서') && !hc.includes('등기부등본') && lock && /항목 추가/.test(ec)]); }
 /* 요약 탭 아래쪽 — 청구 정보 · 건물관리자 · 위탁운영계약 · 운영 상태(패널로 수정). 설정 탭은 없다 */
 { const ST = new Function(stub + bare + '; return {PRO3,spOpen,spSave,spHTML,BUILDINGS,BLOG,dueStr,get sp(){return sp;},set tab3(v){tab3=v;}};')();
@@ -1499,11 +1499,11 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const all = n(L('')), box = /id="cq" class="fq"/.test(L(''));
   const icb = n(L('아이씨비')) === CQ.CTRS.filter(c => c.st === '진행중' && /아이씨비/.test(c.ten)).length && n(L('아이씨비')) >= 2;
   const unit = n(L('본관 801')) === 2 && n(L('카리나|본관801')) === 1 && n(L('뉴진스|본관801')) === 1, bld = n(L('카리나빌딩')) === CQ.CTRS.filter(c => c.b === 'b1' && c.st === '진행중').length;
-  const none = n(L('없는계약')) === 0 && /조건에 맞는 계약이 없습니다/.test(L('없는계약'));
+  const none = n(L('없는계약')) === 0 && /「없는계약」 검색 결과가 없습니다/.test(L('없는계약'));
   CQ.f1c.st = ''; const wide = n(L('아이씨비')) >= n((CQ.f1c.st = '진행중', L('아이씨비'))); CQ.f1c.q = '';
   CQ.tab3 = '계약'; CQ.fbc.q = '아이씨비'; const hb = CQ.PRO3('b1'); CQ.fbc.q = '';
   const btab = /id="cq"/.test(hb) && n(hb) === n(L('아이씨비')); CQ.f1c.q = '';
-  r6.push(['계약 목록 검색 — 필터 줄 맨 앞 · 「아이씨비」는 그 임차인 계약 · 「본관 801」은 두 건물 2건 · 「카리나|본관801」 · 「뉴진스|본관801」은 1건 · 건물 이름으로도 · 없으면 「조건에 맞는 계약이 없습니다」 · 계약상태 필터와 함께 · 건물 상세 계약 탭도 같은 검색 칸',
+  r6.push(['계약 목록 검색 — 필터 줄 맨 앞 · 「아이씨비」는 그 임차인 계약 · 「본관 801」은 두 건물 2건 · 「카리나|본관801」 · 「뉴진스|본관801」은 1건 · 건물 이름으로도 · 없으면 「○○ 검색 결과가 없습니다」 · 계약상태 필터와 함께 · 건물 상세 계약 탭도 같은 검색 칸',
     all > 0 && box && icb && unit && bld && none && wide && btab]); }
 /* 계약 상세 탭 4개 · 임대정보 수정 패널(두 항목 · 연체이자율) · 담당자 · 계약자 · 대리인 */
 { const RT = new Function(stub + bare + '; seedJuly(); return {CTR3,ciOpen,ciSave,ciHTML,cx3Open,cx3Save,ISSUE,CTRS,CPPL,CPARTY,get ci(){return ci;},get cx3(){return cx3;},set tab3c(v){tab3c=v;}};')();
