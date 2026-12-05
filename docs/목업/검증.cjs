@@ -1356,9 +1356,9 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 요약 탭 카드 수정 — 기본 정보·건물 제원·임대인 정보·채권 정보·공용시설 추가·위탁운영계약이 패널로 열리고 저장됨 */
 { const BE = new Function(stub + bare + '; return {beOpen,beSave,beHTML,beMissing,facDel,BUILDINGS,get be(){return be;}};')();
   const b = BE.BUILDINGS[0];
-  BE.beOpen('b1', 'basic'); BE.be.f.alias = '뉴진스'; BE.beSave(); const dup = BE.beMissing().some(m => /이미 쓰는 별칭/.test(m)); BE.be.f.alias = '카리나'; BE.be.f.addr2 = '지번 바꿈'; BE.beSave();
+  BE.beOpen('b1', 'basic'); BE.be.f.alias = '뉴진스'; BE.beSave(); const dup = BE.beMissing().includes('건물별칭'); BE.be.f.alias = '카리나'; BE.be.f.addr2 = '지번 바꿈'; BE.beSave();
   BE.beOpen('b1', 'spec'); BE.be.f.mech = '6'; BE.beSave(); const pk = b.park === b.pk.up + b.pk.down + 6;
-  BE.beOpen('b1', 'owner'); BE.be.f.owners[0].share = '50'; BE.beSave(); const sh = BE.beMissing().some(m => /보유지분/.test(m)); BE.be.f.owners[1].share = '50'; BE.beSave();
+  BE.beOpen('b1', 'owner'); BE.be.f.owners[0].share = '50'; BE.beSave(); const sh = BE.be !== null && b.owners[0].share !== 50; BE.be.f.owners[1].share = '50'; BE.beSave();
   BE.beOpen('b1', 'bond'); BE.be.f.now = '1000000000'; BE.beSave();
   BE.beOpen('b1', 'fac'); BE.be.f.list.push('라운지'); BE.beSave(); const fac = b.fac.includes('라운지'); BE.facDel('b1', '라운지');
   BE.beOpen('b1', 'mgmt'); BE.be.f.me = '2028-02-29'; BE.beSave();
@@ -1402,7 +1402,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 { const DM = new Function(stub + bare + '; return {PRO3,set tab3(v){tab3=v;}};')();
   DM.tab3 = '자료'; const hd = DM.PRO3('b1'); DM.tab3 = '요약'; const hs = DM.PRO3('b1');
   r6.push(['자료 탭 줄 클릭 → 상세 · 요약 탭 위탁운영 카드의 건물관리자에 이름 · 연락처 · 이메일',
-    /<tr class="mrow [^"]*" onclick="docOpen\('b1',\d+\)">/.test(hd) && /<dt>건물관리자<\/dt><dd>김관리<span class="lock">[^<]*kim@teonhaus.kr/.test(hs) && !/마지막 접속/.test(hs) && !/<th>이름 · 회사/.test(hs)]); }
+    /<tr class="mrow [^"]*" onclick="docOpen\('b1',\d+\)">/.test(hd) && /<dt>건물관리자<\/dt><dd>김관리 · [^<]*kim@teonhaus.kr/.test(hs) && !/마지막 접속/.test(hs) && !/<th>이름 · 회사/.test(hs)]); }
 /* 계약 상세 요약 — 기본정보(건물 · 건물주 · 이 달 청구일 · 납부마감일) · 사업자구분 · 렌트프리 · 기산일 · 보증금 3칸 · 중개사 · 메모 · 수정 패널이 저장됨 */
 { const CS = new Function(stub + bare + '; seedJuly(); return {CTR3,cx3Open,cx3Save,cx3HTML,ciOpen,ciSave,CTRS,get cx3(){return cx3;},get ci(){return ci;},set tab3c(v){tab3c=v;}};')();
   CS.tab3c = '요약'; const h = CS.CTR3('b1본관101호'), h8 = CS.CTR3('b1본관801호'), h4 = CS.CTR3('b1본관401호');
