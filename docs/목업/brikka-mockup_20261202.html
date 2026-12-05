@@ -732,7 +732,7 @@ const BUILDINGS=[
    {t:'위탁운영계약서_카리나빌딩_2025.pdf',sz:'1.2 MB',c:'건물서류',m:'2025.03 ~ 2027.02. 수수료 임대료의 5%',by:'슈퍼관리자',at:'2025-02-24 14:20'},
    {t:'등기부등본_20260801.pdf',sz:'340 KB',c:'건물서류',m:'8월 발급분. 근저당 국민은행 18억',by:'슈퍼관리자',at:'2026-08-01 09:12'},
    {t:'건축물대장.pdf',sz:'2.1 MB',c:'건물서류',m:'본관·별관 포함. 주차 24면',by:'슈퍼관리자',at:'2025-03-02 11:40'},
-   {t:'2026년 화재보험증권.pdf',sz:'880 KB',c:'기타',m:'2027.01.07 만기. 갱신 때 새 증권으로 바꿔 올림',by:'슈퍼관리자',at:'2026-01-08 16:05'}],
+   {t:'2026년 화재보험증권.pdf',sz:'880 KB',c:'기타',m:'2027-01-07 만기. 갱신 때 새 증권으로 바꿔 올림',by:'슈퍼관리자',at:'2026-01-08 16:05'}],
   charge:[
    {it:'임대료',use:1,bill:'세금계산서',cycle:'매월',meter:'',mtr:'',basis:'',doc:'임대차계약서',fixed:true},
    {it:'고정관리비',use:1,bill:'세금계산서',cycle:'매월',meter:'',mtr:'',basis:'',doc:'임대차계약서',fixed:true},
@@ -1962,7 +1962,7 @@ function PRO3(id){
     <span class="sid">PRO-3</span>
   </div>
   ${bOp(b.id)==='비운영중'?`<div class="fnd wa3"><span class="h">비운영중인 건물입니다</span>
-    ${BOP[b.id].at.replace(/-/g,'.')} · ${BOP[b.id].why}. 청구서 발행 · 계약 등록 · 관리비 정산을 할 수 없습니다. 수납 · 미납 관리 · 환불 · 월 마감은 계속할 수 있습니다.
+    ${BOP[b.id].at} · ${BOP[b.id].why}. 청구서 발행 · 계약 등록 · 관리비 정산을 할 수 없습니다. 수납 · 미납 관리 · 환불 · 월 마감은 계속할 수 있습니다.
     <span class="golk" onclick="tab3='요약';render();setTimeout(()=>{const e=document.getElementById('bops');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});},30)">운영 상태</span></div>`:''}
   <div class="tabs">
     ${T.map(t=>`<button class="${t===tab3?'on':''}" onclick="setTab('${t}')">${t}</button>`).join('')}
@@ -2166,7 +2166,7 @@ function bOpsCards(b){
   const stopBtn=op==='비운영중'?`<button class="btn" onclick="bopOpen('${b.id}')">운영 재개</button>`
     :`<button class="btn danger" ${nC>0?'disabled title="진행중·준비중 계약이 있어 멈출 수 없습니다"':''} onclick="bopOpen('${b.id}')">운영 중지</button>`;
   const opc=`<div id="bops">${card('운영 상태',
-      row('운영 중지',op==='비운영중'?`${BOP[b.id].at.replace(/-/g,'.')}부터 비운영중입니다 · ${BOP[b.id].why}`
+      row('운영 중지',op==='비운영중'?`${BOP[b.id].at}부터 비운영중입니다 · ${BOP[b.id].why}`
         :'계약이 모두 끝난 건물만 멈출 수 있습니다. 멈추면 새 청구 · 계약 · 정산은 막히고, 수납 · 미납 · 환불 · 월 마감은 계속됩니다.',stopBtn)
       +row('건물 삭제','유닛과 계약이 하나도 없을 때만 삭제할 수 있습니다. 삭제하면 되돌릴 수 없습니다.',
         `<button class="btn danger" ${canDel?'':'disabled title="유닛이나 계약이 있는 건물은 삭제할 수 없습니다"'} onclick="spOpen('${b.id}','del')">건물 삭제</button>`))}</div>`;
@@ -2395,7 +2395,7 @@ function t주차(b,fixK){
   ${tabBar((fixK?'':qBox('vq',fpk.q,'setFpk')+S('k',cs.map(c=>[ckey(c),cname(b.alias,c.no,c.ten)]),'전체 계약'))+S('loc',VEH_LOC.map(v=>[v,v]),'전체 주차구분')
     +(one?`<span style="align-self:center">${sumOf(one)}</span>`:''),
     `<button class="btn pri" onclick="vehOpen('${b.id}'${fixK?`,0,'${fixK}'`:''})">+ 차량 추가</button>`)}
-  ${pend?`<div class="fnd" style="margin:0 0 12px"><span class="h">계약 시작일에 옮겨집니다</span>이전 계약의 차량 ${pend.length}대가 <b>${fc.base.replace(/-/g,'.')}</b> 시작일에 이 계약으로 옮겨집니다. 그 전까지는 이전 계약의 주차 탭에서 고칩니다.</div>`:''}
+  ${pend?`<div class="fnd" style="margin:0 0 12px"><span class="h">계약 시작일에 옮겨집니다</span>이전 계약의 차량 ${pend.length}대가 <b>${fc.base}</b> 시작일에 이 계약으로 옮겨집니다. 그 전까지는 이전 계약의 주차 탭에서 고칩니다.</div>`:''}
   ${overs.length?`<div class="fnd wa3" style="margin:0 0 12px"><span class="h">무료 주차를 넘은 계약 ${overs.length}건</span>${overs.map(c=>`<span class="plk" style="text-decoration:underline" onclick="setFpk('k','${ckey(c)}')">${cname(b.alias,c.no,c.ten)} · 무료 ${overOf(ckey(c))}대 초과</span>`).join(' · ')} — 넘는 차량은 월정액으로 바꿔 주차비를 받습니다.</div>`:''}
   <div class="tbl">
     ${list.length?`<div class="tw"><table>
@@ -2573,7 +2573,7 @@ function udHTML(){
           <thead><tr><th>임차인</th><th class="c">계약상태</th><th>계약기간</th></tr></thead>
           <tbody>${cs.map(c=>`<tr class="plk" onclick="closeDrawer();tab3c='요약';go('ctr-3/${ckey(c)}')">
             <td class="c1" style="font-weight:500">${c.ten}</td><td class="c">${stb(c.st)}</td>
-            <td style="white-space:nowrap">${c.base.replace(/-/g,'.')} ~ ${ctrEnd(c).replace(/-/g,'.')}</td></tr>`).join('')}</tbody></table></div>`
+            <td style="white-space:nowrap">${c.base} ~ ${ctrEnd(c)}</td></tr>`).join('')}</tbody></table></div>`
         :'<div class="c2" style="margin:0">등록된 계약이 없습니다</div>'}</div>
 `;
     foot=`<button class="btn pri" onclick="udEdit()">수정</button>
@@ -2660,7 +2660,7 @@ function docHTML(){
       <div class="fg">
         ${R('제목',dTitle(d))}${R('카테고리',`<span class="bd mu">${d.c}</span>`)}${R('귀속 대상',d.k?`계약 · ${docCtr(b,d)}`:`건물 · ${b.name}`)}
         ${R('파일',`${d.t} <span class="c2">${ext} · ${d.sz}</span>`)}
-        ${R('담당자',d.by)}${R('업로드 일시',d.at.replace(/-/g,'.'))}${R('메모',d.m||'—')}</div>
+        ${R('담당자',d.by)}${R('업로드 일시',d.at)}${R('메모',d.m||'—')}</div>
     </div>
     <div class="df"><button class="btn pri" onclick="docDown('${b.id}',${dc.i})">내려받기</button>
       <button class="btn" onclick="docDelOpen('${b.id}',[${dc.i}])">삭제</button></div>
@@ -3333,7 +3333,7 @@ const ymKo=ym=>`${ym.slice(0,4)}년 ${+ym.slice(5)}월분`;
 function mailAdd(o){const m={id:++mailSeq,ch:'이메일',st:'성공',why:'',how:'수동',by:'시스템',att:[],...o}; MAIL_LOG.push(m); return m;}
 /* 메일 문구 — 초안(대표 검토 중, 명세변경에는 아직 없음). 문구는 고정이고 { } 칸만 시스템이 채운다. 9종 모두 같은 틀:
    제목 [보내는 곳] 내용 · 본문 인사 → 내용 → (첨부 안내) → 서명. 건물 메일 서명은 건물 · 운영사 · 건물 관리자에서, 계정 메일은 BRIKKA · 운영사 */
-const d8m=d=>(d||'').replace(/-/g,'.');
+const d8m=d=>(d||'');
 const ruleKo=r=>(r||'').replace('전월','전달 ').replace('당월','').replace('익월','다음 달 ').replace(/\s+/g,' ').trim();
 const signB=bd=>{const g=bd.ph?{n:'{건물 관리자}',co:'{운영사}',tel:'{관리자 연락처}',mail:'{관리자 이메일}'}:mgrOf((bd.mgrs||[])[0]); return `──\n${bd.name} 관리사무소 · ${g.co||'(주)테온하우스'}\n담당 ${g.n} · ${g.tel||''} · ${g.mail||''}\n이 메일은 보내기 전용입니다. 문의는 위 담당자에게 해 주세요.`;};
 const signA=ph=>`──\nBRIKKA · ${ph?'{운영사}':'(주)테온하우스'}\n이 메일은 보내기 전용입니다.`;
@@ -3421,7 +3421,7 @@ const MST={'성공':'ok','실패':'da','대기':'mu'};
 const mailCtr=m=>{const cs=(m.ks||[]).map(k=>CTRS.find(x=>ckey(x)===k)).filter(Boolean); if(!cs.length) return '<span style="color:var(--faint)">—</span>';
   const c=cs[0]; return `${cname((BUILDINGS.find(x=>x.id===c.b)||{}).alias,c.no,c.ten)}${cs.length>1?` <span class="c2" style="display:inline;margin:0">외 ${cs.length-1}</span>`:''}`;};
 /* 발송 내역 표 — 발송 내역(NTF-6)과 건물 상세 · 계약 상세의 발송 탭이 같은 칸 · 같은 줄을 쓴다 */
-function mailTable(P){const d8=d=>d.replace(/-/g,'.');
+function mailTable(P){const d8=d=>d;
   return `<table>
     <thead><tr><th>발송일시</th><th>발송종류</th><th>채널</th><th>받는 사람</th><th>받는 주소</th><th>계약고유이름</th><th>발송방식</th><th>담당자</th><th class="c">상태</th><th class="c">더보기</th></tr></thead>
     <tbody>${P.length?P.map(m=>{const one=(L,f)=>`${L[0]?L[0][f]:'—'}${L.length>1?` <span class="c2" style="display:inline;margin:0">외 ${L.length-1}</span>`:''}`;
@@ -3446,7 +3446,7 @@ function mailTab(rows,scope){
   return `${tabBar(`${perBtn('fmt',fmt)}${S('kind',[...new Set(rows.map(m=>m.kind))],'전체 발송종류')}${S('ch',['이메일'],'전체 채널')}${S('st',['성공','실패','대기'],'전체 상태')}`)}
   <div class="tbl"><div class="tw">${mailTable(P)}</div>${pagerHTML(R.length,cur,`(p=>{hp['${scope}']=p;render(true);})`)}</div>`;}
 function NTF6(){
-  const d8=d=>d.replace(/-/g,'.');
+  const d8=d=>d;
   const R=mailRows().filter(m=>(!fm.kind||m.kind===fm.kind)&&(!fm.st||m.st===fm.st)&&(!fm.ch||m.ch===fm.ch)
       &&(!fm.from||m.at.slice(0,10)>=fm.from)&&(!fm.to||m.at.slice(0,10)<=fm.to)&&qHit(fm.q,m.to.flatMap(x=>[x.n,x.mail]).concat([m.rel])))
     .sort((p,q)=>p.at<q.at?1:p.at>q.at?-1:q.id-p.id);
@@ -3470,7 +3470,7 @@ function NTF6(){
 function mvHTML(){
   if(DRAWER!=='mlv'||!mv) return '';
   const m=MAIL_LOG.find(x=>x.id===mv.id); if(!m) return '';
-  const Rw=(k,v)=>`<div class="fr"><span class="fk">${k}</span><span class="fv">${v}</span></div>`, d8=d=>d.replace(/-/g,'.');
+  const Rw=(k,v)=>`<div class="fr"><span class="fk">${k}</span><span class="fv">${v}</span></div>`, d8=d=>d;
   const now=mailNowTo(m), diff=now.map(x=>x.mail).join()!==m.to.map(x=>x.mail).join();
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
     <div class="dh"><div><div class="t">${mv.re?'다시 보내기':'발송 내용'}</div><div class="s">${m.kind} · ${d8(m.at)}</div></div>
@@ -3781,7 +3781,7 @@ const recName=r=>{const c=r.k&&CTRS.find(x=>ckey(x)===r.k); return c?cname((BUIL
 const recTable=(rows,key,off,empty)=>`<table>
     <thead><tr><th>일시</th><th>대상 종류</th><th>계약고유이름</th><th>변경 유형</th><th>변경 요약</th><th>담당자</th><th class="c">더보기</th></tr></thead>
     <tbody>${rows.length?rows.map((r,i)=>`<tr style="cursor:pointer" onclick="hdOpen('${key}',${off+i})">
-        <td style="white-space:nowrap">${r.at.replace(/-/g,'.')}</td>
+        <td style="white-space:nowrap">${r.at}</td>
         <td><span class="bd mu">${r.kind}</span></td><td style="white-space:nowrap">${recName(r)}</td><td>${r.type}</td>
         <td style="white-space:nowrap">${r.sum}</td><td style="white-space:nowrap">${r.by}</td>
         <td class="c">${moreCell([{t:'상세',go:`hdOpen('${key}',${off+i})`},{t:'삭제',go:`hdOpen('${key}',${off+i},true)`,title:'슈퍼관리자만 · 사유를 남깁니다'}])}</td></tr>`).join('')
@@ -3828,7 +3828,7 @@ function docTable(L,P){const allOn=L.length&&L.every(x=>selG[docKey(x)]);
     <tbody>${L.length?P.map(x=>`<tr class="mrow ${selG[docKey(x)]?'on':''}" onclick="docOpen('${x.b.id}',${x.i})">
       <td class="c"><span class="cb ${selG[docKey(x)]?'on':''}" style="cursor:pointer" onclick="event.stopPropagation();selG['${docKey(x)}']=!selG['${docKey(x)}'];render(true)"></span></td>
       <td>${dTitle(x.d)}</td><td><span class="bd mu">${x.d.c}</span></td>
-      <td>${x.d.k?`계약 · ${docCtr(x.b,x.d)}`:`건물 · ${x.b.name}`}</td><td>${x.ext}</td><td class="n">${x.d.sz}</td><td>${x.d.by}</td><td>${x.d.at.replace(/-/g,'.')}</td>
+      <td>${x.d.k?`계약 · ${docCtr(x.b,x.d)}`:`건물 · ${x.b.name}`}</td><td>${x.ext}</td><td class="n">${x.d.sz}</td><td>${x.d.by}</td><td>${x.d.at}</td>
       <td class="c">${moreCell([{t:'상세',go:`docOpen('${x.b.id}',${x.i})`},{t:'내려받기',go:`docDown('${x.b.id}',${x.i})`},{t:'삭제',go:`docDelOpen('${x.b.id}',[${x.i}])`}])}</td></tr>`).join('')
       :`<tr><td colspan="9" style="text-align:center;padding:28px 0;color:var(--muted)">조건에 맞는 자료가 없습니다</td></tr>`}</tbody></table>`;}
 function DOC1(){
@@ -4005,7 +4005,7 @@ const dsGo=js=>{eval(js);};
 /* 날짜까지 남은 · 지난 날 */
 const dLeft=d=>{const n=dday(d);return n>0?`${n}일 남음`:n===0?'오늘':`${-n}일 지남`;};
 function dashItems(){
-  const Bs=BUILDINGS.filter(b=>!fdb||b.id===fdb), inB=c=>!fdb||c.b===fdb, BN=id=>(BUILDINGS.find(x=>x.id===id)||{}), d8=d=>d.replace(/-/g,'.');
+  const Bs=BUILDINGS.filter(b=>!fdb||b.id===fdb), inB=c=>!fdb||c.b===fdb, BN=id=>(BUILDINGS.find(x=>x.id===id)||{}), d8=d=>d;
   const ym='2026-08', ctrName=c=>cname(BN(c.b).alias,c.no,c.ten), toC=c=>`tab3c='요약';go('ctr-3/${encodeURIComponent(ckey(c))}')`;
   const L=[];
   const add=(k,t,why,rows)=>L.push({k,t,why,rows});
@@ -4313,7 +4313,7 @@ const CTRS=[
  {b:'b2',no:'본관401호',ten:'(주)혜인테크',st:'진행중',base:'2025-06-01',it:[['임대료',4600000],['고정관리비',1350000]]},
  {b:'b2',no:'본관501호',ten:'(주)세움파트너스',st:'진행중',base:'2025-02-01',it:[['임대료',3900000],['고정관리비',1200000]]},
  {b:'b2',no:'본관601호',ten:'(주)토끼어패럴',st:'진행중',base:'2025-11-01',it:[['임대료',4300000],['고정관리비',1350000]]},
- /* 601호의 전 임차인 — 2025.01.31 만기로 끝났다. 같은 유닛이라 계약 키를 시작일로 나눈다 */
+ /* 601호의 전 임차인 — 2025-01-31 만기로 끝났다. 같은 유닛이라 계약 키를 시작일로 나눈다 */
  {b:'b2',no:'본관601호',key:'b2본관601호@2023-02-01',ten:'리틀브릿지',st:'종료됨',base:'2023-02-01',it:[['임대료',4100000],['고정관리비',1300000]]},
  {b:'b2',no:'본관701호',ten:'(주)쿠키랩',st:'진행중',base:'2024-09-01',it:[['임대료',4500000],['고정관리비',1350000]]},
  /* 옥상 통신 중계기 — 1년치 또는 2년치를 한 번에 미리 받는다. 보증금 없음. 임대료는 전기료를 뺀 공간 임대료.
@@ -4604,7 +4604,7 @@ function PAY1(){
    :`<div class="fnd wa3"><span class="h">발행이 끝난 회차입니다</span>
     ${ymL} 청구서는 이미 발행했습니다. 입금이 없는 청구서는 더보기의 <b>청구서 취소</b>로 취소할 수 있습니다.</div>`):''}
   ${stop?`<div class="fnd wa3"><span class="h">비운영중인 건물입니다</span>
-    ${BN(f1.b)}은 ${BOP[f1.b].at.replace(/-/g,'.')}부터 비운영중입니다(${BOP[f1.b].why}). 청구서를 발행할 수 없습니다.
+    ${BN(f1.b)}은 ${BOP[f1.b].at}부터 비운영중입니다(${BOP[f1.b].why}). 청구서를 발행할 수 없습니다.
     <span class="golk" onclick="go('pro-3/${f1.b}')">건물 상세</span></div>`:''}
   ${ok?'':`<div class="fnd"><span class="h">정산이 확정되지 않았습니다</span>
     ${BN(f1.b)}의 2026년 8월 정산 상태는 <b>${P.settle}</b>입니다.
@@ -5656,7 +5656,7 @@ function fixOpen(k,mode){
 const rowCutBills=x=>{const k=rowK(x), ids=x.items.map(r=>r.bill).filter(Boolean); return k?cutBills(k).filter(i=>ids.includes(i.id)):[];};
 const rowK=x=>{const id=(x.items.find(r=>r.bill)||{}).bill, b=id&&BILLS.find(i=>i.id===id); return b?b.k:'';};
 function fixOpenRow(key){const x=LEDG[key], C=x&&rowCutBills(x); if(!C||!C.length) return;
-  fz={k:rowK(x),mode:'cut',ym:'',ids:C.map(i=>i.id),ttl:`${x.date.slice(2).replace(/-/g,'.')} · ${x.title}`,item:'',id:'',name:'',pick:'',doc:'세금계산서',amt:0,why:''};
+  fz={k:rowK(x),mode:'cut',ym:'',ids:C.map(i=>i.id),ttl:`${x.date.slice(2)} · ${x.title}`,item:'',id:'',name:'',pick:'',doc:'세금계산서',amt:0,why:''};
   if(C.length===1){fz.id=C[0].id;fz.item=itemOfBill(C[0]);}
   DRAWER='fix';render(true);
 }
@@ -5718,7 +5718,7 @@ function fixHTML(){
       ${cut&&I&&V.amt>left?`<div class="prev warn2"><div class="pt">청구액보다 많이 줄일 수 없습니다</div>남은 청구액 ${won(left)}까지 줄일 수 있습니다.</div>`
        :fz.amt||all?`<div class="prev"><div class="pt">${cut?'감액 확정하면':'발행하면'}</div>${cut
           ?`오늘(${TODAY_S.slice(5).replace('-','.')}) 날짜로 원장에 <b>${I?billLabel(I):''} 감액 ${won(V.amt)}</b>이 기록됩니다.${over>0?` 이미 낸 돈이 있어 <b>과납액 ${won(over)}</b>이 생기고, 다음 청구서를 발행할 때 먼저 빠집니다.`:''}`
-          :`「${fz.name||'새 항목'}」 ${won(V.amt)}의 <b>비정기 청구서</b>가 바로 발행되고, 오늘(${TODAY_S.slice(5).replace('-','.')}) 날짜로 원장에 청구가 기록됩니다. 납부마감일 <b>${dueStr(adYm()).replace(/-/g,'.')}</b>.${(to=>to.length?` 메일을 보내면 ${to.map(x=>x.n).join(', ')}에게 갑니다.`:' 청구서 메일 받는 담당자가 없어 메일은 보내지 않습니다.')(billTo(c))}`}</div>`:''}
+          :`「${fz.name||'새 항목'}」 ${won(V.amt)}의 <b>비정기 청구서</b>가 바로 발행되고, 오늘(${TODAY_S.slice(5).replace('-','.')}) 날짜로 원장에 청구가 기록됩니다. 납부마감일 <b>${dueStr(adYm())}</b>.${(to=>to.length?` 메일을 보내면 ${to.map(x=>x.n).join(', ')}에게 갑니다.`:' 청구서 메일 받는 담당자가 없어 메일은 보내지 않습니다.')(billTo(c))}`}</div>`:''}
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button>
       ${cut?`<button class="btn pri" ${fxOK()?'':'disabled'} onclick="fxConfirm()">감액 확정</button>`
@@ -5864,7 +5864,7 @@ function openDue(k,ym){dk=k;dym=ym||null;DRAWER='due';render(true);}
 function dueHTML(){
   if(DRAWER!=='due'||!dk) return '';
   const c=CTRS.find(x=>ckey(x)===dk), bn=BUILDINGS.find(x=>x.id===c.b)||BUILDINGS[0], a=arrears(c);
-  const md=d=>d.slice(5).replace('-','.'), ymd=d=>d.slice(2).replace(/-/g,'.'), R=(k,b)=>`<div class="fr" style="align-items:flex-start"><span class="fk">${k}</span><div>${b}</div></div>`;
+  const md=d=>d.slice(5).replace('-','.'), ymd=d=>d.slice(2), R=(k,b)=>`<div class="fr" style="align-items:flex-start"><span class="fk">${k}</span><div>${b}</div></div>`;
   /* 그 달에 있었던 일만 — 청구 · 받은 돈 · 남은 미납액 · 연체료 · 계산법 */
   const months=a.months.slice().reverse().filter(m=>!dym||m.ym===dym);
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
@@ -6060,14 +6060,14 @@ const ctrEmpty=f=>f.q||f.dd||(f.b&&f.st)?'조건에 맞는 계약이 없습니�
 function ctrTbl(all,key,per,sig,emp){
   const PG=paged(key,all,per,sig), rows=PG.rows;
   const BA=id=>(BUILDINGS.find(x=>x.id===id)||{}).alias||'';
-  const d8=d=>d.replace(/-/g,'.');
+  const d8=d=>d;
   return `<div class="tbl"><div class="tw"><table class="nowr">
     <thead><tr><th>만료까지 <span class="so">⇅</span></th><th>계약고유이름</th><th>계약상태</th><th>계약 조건 <span class="c2" style="margin:0">(부가세 포함)</span></th><th class="c">더보기</th></tr></thead>
     <tbody>${rows.map(({c,end,dd})=>`<tr onclick="tab3c='요약';go('ctr-3/${ckey(c)}')">
       <td>${c.st==='진행중'?ddBadge(end):'<span style="color:var(--faint)">—</span>'}</td>
       <td>${cnameHTML(BA(c.b),c.no,c.ten)}</td>
       <td><span class="bd ${c.st==='진행중'?'ok':'mu'}">${c.st}</span>${leftTag(c)}</td>
-      <td>${d8(c.base)} - ${d8(end)} <span class="c2" style="margin:0 0 0 6px">보증금 ${man(ctrDeposit(c))} · 임대료 ${man(Math.round(ctrAmt(c,'임대료')*1.1))} · 관리비 ${ctrAmt(c,'고정관리비')?man(Math.round(ctrAmt(c,'고정관리비')*1.1)):'없음'}</span></td>
+      <td>${d8(c.base)} ~ ${d8(end)} <span class="c2" style="margin:0 0 0 6px">보증금 ${man(ctrDeposit(c))} · 임대료 ${man(Math.round(ctrAmt(c,'임대료')*1.1))} · 관리비 ${ctrAmt(c,'고정관리비')?man(Math.round(ctrAmt(c,'고정관리비')*1.1)):'없음'}</span></td>
       <td class="c">${moreCell([{t:'계약 상세',go:`tab3c='요약';go('ctr-3/${ckey(c)}')`},
         {t:`재계약`,go:`rnwOpen('${ckey(c)}')`,off:c.st!=='진행중'?'진행중인 계약만 재계약할 수 있습니다':c.next?'이미 재계약을 등록했습니다':''},
         {t:'해지',go:`tab3c='요약';go('ctr-3/${ckey(c)}');termOpen('${ckey(c)}')`,off:c.st==='진행중'||c.st==='종료됨'&&!TERMS[ckey(c)]&&!c.next?'':'진행중인 계약 · 해지 처리 전에 끝난 계약만 해지할 수 있습니다'}])}</td></tr>`).join('')}
@@ -6266,7 +6266,7 @@ function CTR2(rk){
     return `<option value="${v}" ${String(nc[f])===String(v)?'selected':''}>${t}</option>`;}).join('')}</select>`;
   const C=(f,t)=>`<label class="ck"><input type="checkbox" ${nc[f]?'checked':''} onchange="ncSet('${f}',this.checked)">${t}</label>`;
   const R=(k,body,req,tip,ek)=>`<div class="fr${ek&&EE[ek]?' err':''}"><span class="fk">${k}${req?' <b style="color:var(--warn)">*</b>':''}${tip?`<i class="tip" data-tip="${tip}">i</i>`:''}</span>${body}</div>${ek&&EE[ek]?`<div class="ferr">${EE[ek]}</div>`:''}`;
-  const d8=d=>d?d.replace(/-/g,'.'):'';
+  const d8=d=>d?d:'';
   const card=(t,body,sub)=>`<div class="card" style="margin:0 0 16px"><div class="ct">${t}${sub?`<span class="sub">${sub}</span>`:''}</div><div class="cc">${body}</div></div>`;
   /* 재계약은 계약 등록과 같은 칸 · 같은 순서. 기존 계약에서 이어지는 칸만 잠근다 */
   const LK=(v,ty)=>`<input type="${ty||'text'}" value="${v||''}" disabled>`, LS=v=>`<select disabled><option>${v}</option></select>`;
@@ -6279,7 +6279,7 @@ function CTR2(rk){
           return [u.no,`${u.no} · ${u.st==='비운영중'?'비운영중':on?`${on.ten} (${d8(ctrEnd(on))} 종료)`:pre?`${pre.ten} (준비중 · ${d8(pre.base)} 시작)`:'공실'}`];})],'wl')
           :'<span class="c2" style="margin:0">이 건물에 등록된 유닛이 없습니다. 건물 상세 › 유닛 탭에서 먼저 등록하세요</span>',1)
       +(cl&&!RW?`<div class="prev ${cl.block?'warn2':''}" style="margin:0 0 10px"><div class="pt">${cl.block?'기간이 겹치는 진행중 계약이 있습니다':'기간이 겹치는 준비중 계약이 있습니다'}</div>
-          ${cl.c.ten} · ${d8(cl.c.base)} - ${d8(cl.end)}.
+          ${cl.c.ten} · ${d8(cl.c.base)} ~ ${d8(cl.end)}.
           ${cl.block?`계약시작일을 <b>${d8(new Date((dnum(cl.end)+1)*864e5).toISOString().slice(0,10))}</b> 이후로 정해야 등록할 수 있습니다.`:'저장은 할 수 있습니다.'}</div>`:'')
       +R('계약상태',RW?LS('준비중'):S('st',['준비중','진행중']),1)
       +R('계약시작일',RW?LK(nc.start,'date'):D('start'),1)
@@ -6365,7 +6365,7 @@ function CTR2(rk){
   <div class="ph"><h1>${RW?`재계약`:'새로운 계약 등록'}</h1><span class="sid">${RW?'CTR-4':'CTR-2'}</span>
   ${RW?'':'<button class="btn sm" style="margin-left:10px" title="목업 시험용 — 모든 칸을 예시 값으로 채웁니다" onclick="ncDemo()">시험용으로 모두 채우기 (임시)</button>'}
 </div>
-  ${RW?`<div class="c2" style="margin:-6px 0 14px;white-space:normal">${cname(bd.alias,RW.no,RW.ten)} · 기존 계약 ${d8(RW.base)} - ${d8(ctrEnd(RW))}의 정보를 복사했습니다.</div>`:'<div class="c2" style="margin:-6px 0 14px"><b style="color:var(--warn)">*</b> 표시는 필수입니다.</div>'}
+  ${RW?`<div class="c2" style="margin:-6px 0 14px;white-space:normal">${cname(bd.alias,RW.no,RW.ten)} · 기존 계약 ${d8(RW.base)} ~ ${d8(ctrEnd(RW))}의 정보를 복사했습니다.</div>`:'<div class="c2" style="margin:-6px 0 14px"><b style="color:var(--warn)">*</b> 표시는 필수입니다.</div>'}
   <div class="two" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">${'<div>'+left+'</div><div>'+right+'</div>'}</div>
   ${miss.length||(nc.tried&&cl&&cl.block)?`<div class="fnd wa3" style="margin-bottom:12px"><span class="h">저장할 수 없습니다</span>
     ${miss.length?`아래 칸을 채우거나 고쳐 주세요: <b>${miss.join(' · ')}</b>`:''}${cl&&cl.block?`${miss.length?'<br>':''}같은 유닛의 진행중 계약과 기간이 겹칩니다.`:''}</div>`:''}
@@ -6453,7 +6453,7 @@ let ak=null;
 function akOpen(k,i){ak={k,i};DRAWER='adjok';render(true);}
 function akOK(){const c=CTRS.find(x=>ckey(x)===ak.k), a=c&&c.adj[ak.i]; if(!a) return;
   a.ok={by:'슈퍼관리자',at:`${TODAY_S} ${new Date().toTimeString().slice(0,5)}`};
-  clog(ak.k,'계약','확인',`임대료 인상 예약 확인 — 적용일 ${a.d.replace(/-/g,'.')}`);
+  clog(ak.k,'계약','확인',`임대료 인상 예약 확인 — 적용일 ${a.d}`);
   ak=null;DRAWER=null;render(true);}
 function akHTML(){
   if(DRAWER!=='adjok'||!ak) return '';
@@ -6463,7 +6463,7 @@ function akHTML(){
     <div class="dh"><div><div class="t">임대료 인상 예약 확인</div><div class="s">${cname(bd.alias,c.no,c.ten)}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db"><div class="fg"><div class="fl">예약 내용</div>
-      ${Rw('적용일',`<b>${a.d.replace(/-/g,'.')}</b> · ${dLeft(a.d)}`)}
+      ${Rw('적용일',`<b>${a.d}</b> · ${dLeft(a.d)}`)}
       ${Rw('임대료',a.rent?`${cur('임대료')} → <b>${won(a.rent)}</b>`:'바뀌지 않음')}
       ${Rw('고정관리비',a.mgmt?`${cur('고정관리비')} → <b>${won(a.mgmt)}</b>`:'바뀌지 않음')}
       ${Rw('메모',a.memo||'—')}</div></div>
@@ -6493,7 +6493,7 @@ function ciHTML(){
     ok=!chg||ci.why.trim();
   } else if(ci.mode==='rf'){
     t='렌트프리 · 기산일 수정';
-    body=R(`렌트프리`,`<span class="fv">${c.rf?`${rfDaysOf(c.base,c.rf.end)}일 (${c.base.replace(/-/g,'.')} - ${c.rf.end.replace(/-/g,'.')})`:'—'}</span>`)
+    body=R(`렌트프리`,`<span class="fv">${c.rf?`${rfDaysOf(c.base,c.rf.end)}일 (${c.base} - ${c.rf.end})`:'—'}</span>`)
       +R('임대료 기산일',DT('fR'))+R('관리비 기산일',DT('fM'));
     ok=ci.fR&&ci.fM;
   } else if(ci.mode==='adjl'){
@@ -6502,7 +6502,7 @@ function ciHTML(){
     const L=(c.adj||[]).map((a,i)=>({a,i})).sort((p,q)=>p.a.d<q.a.d?-1:1), done=a=>dnum(a.d)<=dnum(TODAY_S);
     const cur=n=>won(Math.round(ctrAmt(c,n)*1.1)), chg=(n,v)=>v?`${cur(n)} → <b>${won(v)}</b>`:'변동 없음';
     body=(L.length?L.map(({a,i})=>`<div class="fg" style="border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px 2px">
-        <div class="fl" style="display:flex;align-items:center;gap:8px">${a.d.replace(/-/g,'.')} <span class="bd ${done(a)?'ok':a.ok?'mu':'ac'}">${done(a)?'적용완료':a.ok?'확인함':'예정'}</span>
+        <div class="fl" style="display:flex;align-items:center;gap:8px">${a.d} <span class="bd ${done(a)?'ok':a.ok?'mu':'ac'}">${done(a)?'적용완료':a.ok?'확인함':'예정'}</span>
           ${done(a)?'':`<span style="margin-left:auto;display:flex;gap:6px">${a.ok?'':`<button class="btn sm" onclick="akOpen('${ci.k}',${i})">확인</button>`}<button class="btn sm" onclick="ciOpen('${ci.k}','adj',${i})">수정</button><button class="btn sm" style="color:var(--danger)" onclick="ciDelAdj('${ci.k}',${i})">삭제</button></span>`}</div>
         ${R('임대료',`<span class="fv">${chg('임대료',a.rent)}</span>`)}${R('고정관리비',`<span class="fv">${chg('고정관리비',a.mgmt)}</span>`)}${a.memo?R('메모',`<span class="fv">${a.memo}</span>`):''}</div>`).join('')
       :'<div style="color:var(--muted);margin:0 0 10px">예약된 인상이 없습니다.</div>')
@@ -6525,7 +6525,7 @@ function ciHTML(){
 /* 계약마다 다른 것은 고정액(임대료·고정관리비)뿐이다. 전기·수도 같은 정산 항목은 계약에 두지 않고 건물 청구항목 탭을 그대로 따른다 → PAY-3 */
 /* 임대료 인상 예약 — 요약 탭 카드(화면 폭 전체). 적용일부터 자동으로 새 금액 → PAY-3 · 4.2.7 */
 function CTR3adj(c,k){
-  const d8=d=>d.replace(/-/g,'.'), dash='<span style="color:var(--faint)">—</span>';
+  const d8=d=>d, dash='<span style="color:var(--faint)">—</span>';
   const L=(c.adj||[]).map((a,i)=>({a,i})).sort((p,q)=>p.a.d<q.a.d?-1:1), done=a=>dnum(a.d)<=dnum(TODAY_S);
   const cur=n=>Math.round(ctrAmt(c,n)*1.1);
   return `<div class="card"><div class="ct">임대료 인상 예약
@@ -6536,7 +6536,7 @@ function CTR3adj(c,k){
         <td class="n">${a.rent?`<span class="c2" style="margin:0">${won(cur('임대료'))} →</span> ${won(a.rent)}`:dash}</td>
         <td class="n">${a.mgmt?`<span class="c2" style="margin:0">${won(cur('고정관리비'))} →</span> ${won(a.mgmt)}`:dash}</td>
         <td class="c2">${a.memo||''}</td>
-        <td class="c"><span class="bd ${done(a)?'ok':a.ok?'mu':'ac'}" ${a.ok?`title="${a.ok.by} · ${a.ok.at.replace(/-/g,'.')}"`:''}>${done(a)?'적용완료':a.ok?'확인함':'예정'}</span></td></tr>`).join('')}</tbody></table></div>`
+        <td class="c"><span class="bd ${done(a)?'ok':a.ok?'mu':'ac'}" ${a.ok?`title="${a.ok.by} · ${a.ok.at}"`:''}>${done(a)?'적용완료':a.ok?'확인함':'예정'}</span></td></tr>`).join('')}</tbody></table></div>`
     :'<div class="cc"><div class="c2" style="margin:0">예약된 인상이 없습니다.</div></div>'}</div>`;
 }
 
@@ -6572,33 +6572,33 @@ function rnwInit(k){
 }
 /* ncSave가 만든 새 계약을 연장 계약으로 잇는다 */
 function rnwLink(n){
-  const k=nc.rnw, c=CTRS.find(x=>ckey(x)===k), d8=d=>d.replace(/-/g,'.');
+  const k=nc.rnw, c=CTRS.find(x=>ckey(x)===k), d8=d=>d;
   c.end=ctrEnd(c);   /* 기존 계약 종료일을 굳힌다 */
   /* 기산일 · 렌트프리는 ncSave가 계약 등록과 똑같이 정한다(없으면 계약시작일) */
   Object.assign(n,{st:'준비중',kind:ctrKind(c),prev:k,key:`${c.b}${c.no}@${n.base}`,
     vehP:vehOf(k).map(v=>({...v}))});
   c.next=n.key;
   const same=numOf(nc.rent)===Math.round(ctrAmt(c,'임대료')*1.1)&&numOf(nc.mgmt)===Math.round(ctrAmt(c,'고정관리비')*1.1);
-  clog(k,'계약','등록',`재계약 등록 · 연장 계약 ${d8(n.base)} - ${d8(n.end)}${same?' · 금액 동결':''}`);
-  clog(n.key,'계약','등록',`재계약으로 등록 · 이전 계약 ${d8(c.base)} - ${d8(c.end)}`);
+  clog(k,'계약','등록',`재계약 등록 · 연장 계약 ${d8(n.base)} ~ ${d8(n.end)}${same?' · 금액 동결':''}`);
+  clog(n.key,'계약','등록',`재계약으로 등록 · 이전 계약 ${d8(c.base)} ~ ${d8(c.end)}`);
 }
 /* 재계약 취소 — 시작 전인 연장 계약만. 기존 계약은 바뀌지 않는다 */
 let rx=null;
 function rnxOpen(k){const c=CTRS.find(x=>ckey(x)===k); if(!c||!c.prev||c.st!=='준비중') return; rx={k,why:''};DRAWER='rnwx';render(true);}
 function rnxSave(){
   if(!rx) return;
-  const n=CTRS.find(x=>ckey(x)===rx.k), pk=n.prev, p=CTRS.find(x=>ckey(x)===pk), d8=d=>d.replace(/-/g,'.');
+  const n=CTRS.find(x=>ckey(x)===rx.k), pk=n.prev, p=CTRS.find(x=>ckey(x)===pk), d8=d=>d;
   CTRS.splice(CTRS.indexOf(n),1); delete p.next;
   [CPPL,CPARK,CPARTY,CREF,CPROXY,CHVAC,CLOG].forEach(M=>delete M[rx.k]);
-  clog(pk,'계약','삭제',`재계약 취소 · 연장 계약 ${d8(n.base)} - ${d8(n.end)}`,'');
+  clog(pk,'계약','삭제',`재계약 취소 · 연장 계약 ${d8(n.base)} ~ ${d8(n.end)}`,'');
   DRAWER=null;rx=null;tab3c='요약';go('ctr-3/'+pk);
 }
 function rnxHTML(){
   if(DRAWER!=='rnwx'||!rx) return '';
-  const n=CTRS.find(x=>ckey(x)===rx.k), b=BUILDINGS.find(x=>x.id===n.b)||BUILDINGS[0], d8=d=>d.replace(/-/g,'.');
+  const n=CTRS.find(x=>ckey(x)===rx.k), b=BUILDINGS.find(x=>x.id===n.b)||BUILDINGS[0], d8=d=>d;
   const inp='border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 9px;font:inherit';
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
-    <div class="dh"><div><div class="t">재계약 취소</div><div class="s">${cname(b.alias,n.no,n.ten)} · 연장 계약 ${d8(n.base)} - ${d8(n.end)}</div></div>
+    <div class="dh"><div><div class="t">재계약 취소</div><div class="s">${cname(b.alias,n.no,n.ten)} · 연장 계약 ${d8(n.base)} ~ ${d8(n.end)}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="c2" style="white-space:normal;margin:0 0 12px">연장 계약을 지웁니다. 기존 계약은 종료일 ${d8(rnAdd(n.base,-1))} 그대로 진행중으로 남고, 계약 이력에 남습니다. 취소한 뒤 다시 재계약할 수 있습니다.</div>
@@ -6656,13 +6656,13 @@ const F7ST=[['','전체 납부상태'],['미납·부분납','미납 · 부분납
 const billTo=c=>pplOf(c).filter((x,i)=>x.bill!=null?x.bill:i===0);
 /* 연체료 중지 안내 — 중지 중일 때만 청구·수납 탭 위에 한 줄 → 19 */
 function feeStopNote(k){const st=feeStop(k);
-  return st?`<div class="fnd"><span class="h">연체료 중지 중 · ${st.replace(/-/g,'.')}부터</span>재개할 때까지 이 계약의 연체료를 세지 않습니다. <span class="golk" onclick="tab3c='요약';render()">요약 탭</span></div>`:'';}
+  return st?`<div class="fnd"><span class="h">연체료 중지 중 · ${st}부터</span>재개할 때까지 이 계약의 연체료를 세지 않습니다. <span class="golk" onclick="tab3c='요약';render()">요약 탭</span></div>`:'';}
 /* 연체료 중지 · 재개 — 요약 › 임대정보의 연체료 부과 토글. 누르면 바로 바뀌고 그날(오늘)이 중지일 · 재개일이다. 사유 · 패널 없음 → 19
    같은 날 다시 켜면 그 중지는 없던 일로 지운다 */
 function feeToggle(k){const S=csetOf(k), st=feeStop(k);
-  if(!st){S.off.push({from:TODAY_S}); clog(k,'계약','수정',`연체료 부과 중지 — ${TODAY_S.replace(/-/g,'.')}부터`,'',[['연체료 부과','부과','중지']]);}
+  if(!st){S.off.push({from:TODAY_S}); clog(k,'계약','수정',`연체료 부과 중지 — ${TODAY_S}부터`,'',[['연체료 부과','부과','중지']]);}
   else{if(st===TODAY_S) S.off.pop(); else S.off[S.off.length-1].to=TODAY_S;
-    clog(k,'계약','수정',`연체료 부과 재개 — ${TODAY_S.replace(/-/g,'.')}부터`,'',[['연체료 부과','중지','부과']]);}
+    clog(k,'계약','수정',`연체료 부과 재개 — ${TODAY_S}부터`,'',[['연체료 부과','중지','부과']]);}
   render(true);}
 function CTR3month(c,k){
   return feeStopNote(k)+CTR3monthT(c,k);}
@@ -6687,8 +6687,8 @@ function CTR3monthT(c,k){
   return fbar+`<div class="tbl schl">
     ${hd}
     ${P.map(r=>rcvRow(r.x,{cls:'ctm',op:g7Open(r.ym),tog:`g7['${r.ym}']=!g7Open('${r.ym}');render(true)`,label:`${r.ym.replace('-','년 ')}월분`,ym:r.ym,
-      dueCol:r.ym===pend?'<span class="c2" style="margin:0">청구서 발행 전</span>':dueStr(r.ym,c.b).replace(/-/g,'.'),
-      closeCol:(d=>d?d.replace(/-/g,'.'):'<span class="c2" style="margin:0">마감 전</span>')(r.ym!==pend&&closedBy(c.b,r.ym,TODAY_S)?closeOn(c.b,r.ym):null),
+      dueCol:r.ym===pend?'<span class="c2" style="margin:0">청구서 발행 전</span>':dueStr(r.ym,c.b),
+      closeCol:(d=>d?d:'<span class="c2" style="margin:0">마감 전</span>')(r.ym!==pend&&closedBy(c.b,r.ym,TODAY_S)?closeOn(c.b,r.ym):null),
       more:moreCell(r.ym===pend?[{t:'상세',off:'청구서 발행 전입니다. 이월 미납액의 내역은 앞 달의 상세에서 봅니다'},{t:'청구서 보기',off:'청구서 발행 전입니다'}]
         :[{t:'상세',go:`openDue('${k}','${r.ym}')`,off:late.has(r.ym)?null:'미납 · 연체료가 없는 달입니다'},{t:'청구서 보기',go:`billView('${k}','${r.ym}')`}])})).join('')}
     ${pagerHTML(rows.length,cur,`(p=>{hp['m${k}']=p;render(true);})`)}
@@ -6916,7 +6916,7 @@ function termSave(mail){if(!tm.out||!tm.why.trim()) return;
       FEE_CUT[k]=out;}
     TERMS[k].act=mode;}
   if(!prev.act) TERMS[k].made={bills:BILLS.filter(b=>!B0.has(b)&&!((ISS[k]||{}).bills||[]).includes(b)),cuts:CUTS.slice(C0),cut0,feeOff:!off0&&!!(OFF1[k]||{})['연체료']};
-  clog(k,'계약','해지',`해지 처리 — 해지일 ${out.replace(/-/g,'.')} · ${tm.type}`,tm.why.trim());
+  clog(k,'계약','해지',`해지 처리 — 해지일 ${out} · ${tm.type}`,tm.why.trim());
   /* 해지일 뒤로는 연체료를 세지 않는다 → 18-5 · 질문 3-2 */
   FEE_END[k]=out;
   DRAWER=null;tm=null;render(true);}
@@ -6947,7 +6947,7 @@ function tcxConfirm(){if(!tcx) return; const k=tcx.k, why=''; if(tcxWhyNot(k)) r
     CANCELS.push({kind:'cut',rec:x,date:TODAY_S,why,sq:++paySeq});});
   if(M.cut0) FEE_CUT[k]=M.cut0; else delete FEE_CUT[k];
   if(M.feeOff&&OFF1[k]){delete OFF1[k]['연체료']; if(!Object.keys(OFF1[k]).length) delete OFF1[k];}
-  clog(k,'계약','해지 취소',`해지 취소 — 해지일 ${t.out.replace(/-/g,'.')}`,why);
+  clog(k,'계약','해지 취소',`해지 취소 — 해지일 ${t.out}`,why);
   delete TERMS[k]; delete FEE_END[k];
   DRAWER=null;tcx=null;render(true);}
 function tcxHTML(){
@@ -7042,7 +7042,7 @@ const kindL=k=>({법인:'법인사업자',개인:'개인사업자'}[k]||k);   /*
 function CTR3sum(c,k){
   /* 카드 나눔 · 순서는 계약 등록(CTR-2)과 같다. 빈 값은 모두 「—」(「없음」을 섞지 않는다) */
   const bn=BUILDINGS.find(x=>x.id===c.b)||BUILDINGS[0], L=ledgerOf(k), end=ctrEnd(c);
-  const dash='<span style="color:var(--faint)">—</span>', d8=d=>d?d.replace(/-/g,'.'):dash;
+  const dash='<span style="color:var(--faint)">—</span>', d8=d=>d?d:dash;
   const card=(t,body,act)=>`<div class="card"><div class="ct">${t}${act?`<span class="ca">${act}</span>`:''}</div><div class="cc">${body}</div></div>`;
   const edit=m=>moreCell([{t:'수정',go:`cx3Open('${k}','${m}')`}]), rentEd=moreCell([{t:'수정',go:`ciOpen('${k}','rent')`}]);
   const warn='<span style="color:var(--warn)">미입력</span>';
@@ -7054,8 +7054,8 @@ function CTR3sum(c,k){
       <dt>계약상태</dt><dd><span class="bd ${c.st==='진행중'?'ok':'mu'}">${c.st}</span></dd>
       <dt>계약시작일</dt><dd>${d8(c.base)}</dd>
       <dt>계약종료일</dt><dd>${d8(end)}</dd>
-      ${(p=>p?`<dt>이전 계약</dt><dd><span class="lk" onclick="tab3c='요약';go('ctr-3/${c.prev}')">${d8(p.base)} - ${d8(ctrEnd(p))}</span></dd>`:'')(c.prev&&CTRS.find(x=>ckey(x)===c.prev))}
-      ${(n=>n?`<dt>다음 계약</dt><dd><span class="lk" onclick="tab3c='요약';go('ctr-3/${c.next}')">${d8(n.base)} - ${d8(ctrEnd(n))}</span> <span class="bd ${n.st==='진행중'?'ok':'mu'}">${n.st}</span></dd>`:'')(c.next&&CTRS.find(x=>ckey(x)===c.next))}
+      ${(p=>p?`<dt>이전 계약</dt><dd><span class="lk" onclick="tab3c='요약';go('ctr-3/${c.prev}')">${d8(p.base)} ~ ${d8(ctrEnd(p))}</span></dd>`:'')(c.prev&&CTRS.find(x=>ckey(x)===c.prev))}
+      ${(n=>n?`<dt>다음 계약</dt><dd><span class="lk" onclick="tab3c='요약';go('ctr-3/${c.next}')">${d8(n.base)} ~ ${d8(ctrEnd(n))}</span> <span class="bd ${n.st==='진행중'?'ok':'mu'}">${n.st}</span></dd>`:'')(c.next&&CTRS.find(x=>ckey(x)===c.next))}
       <dt>연체이자율 (연)</dt><dd>${rateOf(k)}%</dd>
       <dt>연체료 부과</dt><dd>${(st=>st?`미부과<span class="lock">${d8(st)}부터</span>`:'부과')(feeStop(k))}</dd></dl>`,
     ctrMore(c,k,[{t:'수정',go:`cx3Open('${k}','ctr')`},{t:'계약상태 변경',go:`cx3Open('${k}','st')`,off:c.prev&&c.st==='준비중'?'연장 계약은 시작일에 진행중으로 전환됩니다':c.st==='준비중'||c.st==='진행중'?'':'끝난 계약은 계약상태를 바꿀 수 없습니다'}]));
@@ -7099,7 +7099,7 @@ function CTR3sum(c,k){
       <dt>청구일 · 마감일</dt><dd>${bn.billDay} · ${bn.dueDay}</dd></dl>`,rentEd);
   const rfx=c.rf&&c.from, rfIt=rfx?[c.rf.rent&&'임대료',c.rf.mgmt&&'고정관리비',c.rf.vars&&'정산 항목'].filter(Boolean).join(' · '):'';
   const rf=card('렌트프리 · 기산일',`<dl class="dl">
-      <dt>렌트프리</dt><dd>${rfx?`${rfIt} ${rfDaysOf(c.base,c.rf.end)}일<span class="lock">${d8(c.base)} - ${d8(c.rf.end)}</span>`:dash}</dd>
+      <dt>렌트프리</dt><dd>${rfx?`${rfIt} ${rfDaysOf(c.base,c.rf.end)}일<span class="lock">${d8(c.base)} ~ ${d8(c.rf.end)}</span>`:dash}</dd>
       <dt>임대료 기산일</dt><dd>${d8(itemFrom(c,'임대료'))}</dd>
       <dt>관리비 기산일</dt><dd>${d8(itemFrom(c,'고정관리비'))}</dd></dl>`,moreCell([{t:'수정',go:`ciOpen('${k}','rf')`}]));
   const ref=card('환불계좌',`<dl class="dl">
@@ -7126,7 +7126,7 @@ function CTR3sum(c,k){
   <div class="two">${hv}${memo}</div>
   ${TERMS[k]?`<div class="card"><div class="ct">해지정보<span class="ca">${moreCell([{t:'수정',go:`termOpen('${k}')`}])}</span></div><div class="cc"><dl class="dl">
       <dt>해지유형</dt><dd>${TERMS[k].type}</dd>
-      <dt>해지일</dt><dd>${TERMS[k].out.replace(/-/g,'.')}</dd>
+      <dt>해지일</dt><dd>${TERMS[k].out}</dd>
       <dt>해지사유</dt><dd>${TERMS[k].why}</dd>
     </dl></div></div>`:''}
   ${(()=>{const why=c.prev&&c.st==='준비중'?'연장 계약은 재계약 취소로 지웁니다':BILLS.some(i=>i.k===k)?'발행한 청구서가 있어 삭제할 수 없습니다. 해지 처리를 이용하세요':c.next?'연장 계약이 있어 삭제할 수 없습니다':'';
@@ -7289,8 +7289,8 @@ function histC(c){
     else if(r.type==='보증금 상계') out.push({at:withT(r.date,'dd'+r.g+k),by:'김관리',kind:'수납',name:nm,type:'등록',sum:`보증금상계 ${won(sum())}`});
     else if(r.type==='보증금 예치'&&r.g.startsWith('di')) out.push({at:withT(r.date,'di'+r.g+k),by:'김관리',kind:'수납',name:nm,type:'등록',sum:`${r.item} ${won(sum())}`});
     else if(r.type==='보증금 반환') out.push({at:withT(r.date,'dr'+r.g+k),by:'김관리',kind:'수납',name:nm,type:'등록',sum:`${r.item} ${won(sum())}`,why:r.why});});
-  if(!c.prev) out.push({at:withT(c.base,'ctr'+k),by:'김관리',kind:'계약',name:nm,type:'등록',sum:`계약 등록 · ${c.base.replace(/-/g,'.')} - ${ctrEnd(c).replace(/-/g,'.')}`});
-  if(TERMS[k]) out.push({at:TERMS[k].at||withT(TODAY_S,'term'+k),by:'슈퍼관리자',kind:'계약',name:nm,type:'상태변경',sum:`해지 — ${TERMS[k].type} · 해지일 ${TERMS[k].out.replace(/-/g,'.')}`,why:TERMS[k].why});
+  if(!c.prev) out.push({at:withT(c.base,'ctr'+k),by:'김관리',kind:'계약',name:nm,type:'등록',sum:`계약 등록 · ${c.base} - ${ctrEnd(c)}`});
+  if(TERMS[k]) out.push({at:TERMS[k].at||withT(TODAY_S,'term'+k),by:'슈퍼관리자',kind:'계약',name:nm,type:'상태변경',sum:`해지 — ${TERMS[k].type} · 해지일 ${TERMS[k].out}`,why:TERMS[k].why});
   (CLOG[k]||[]).forEach(x=>out.push({...x,name:nm}));
   return out.map(at);
 }
@@ -7324,7 +7324,7 @@ let hdDel=null;
 function hdDelete(){if(!hdDel||!hdDel.why.trim()) return; HDEL.add(hKey(hd)); hd=null;hdDel=null;DRAWER=null;render(true);}
 function hdHTML(){
   if(DRAWER!=='hdet'||!hd) return '';
-  const r=hd, Rw=(k,v)=>`<div class="fr"><span class="fk">${k}</span><span class="fv">${v}</span></div>`, d=a=>a.replace(/-/g,'.');
+  const r=hd, Rw=(k,v)=>`<div class="fr"><span class="fk">${k}</span><span class="fv">${v}</span></div>`, d=a=>a;
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
     <div class="dh"><div><div class="t">이력 상세</div><div class="s">${recName(r)}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
@@ -7390,7 +7390,7 @@ function CTR3(k){
     /* 비정기 청구서는 항목이 하나라 펼치지 않는다 */
     const body=P.map(x=>{const op=g3Open(x.key), many=x.items.length>1||(x.type==='청구'&&x.g.startsWith('bill'))||x.type==='수납';   /* 비정기 · 연체료 청구는 한 줄짜리라 펼치지 않는다 */
       return `<div class="schr led grp" onclick="${many?`g3Tog('${x.key}')`:''}">
-        <div class="nm"><span class="tg ${op?'op':''}" style="${many?'':'visibility:hidden'}">${ic('chev',16)}</span>${x.date.slice(2).replace(/-/g,'.')}</div>
+        <div class="nm"><span class="tg ${op?'op':''}" style="${many?'':'visibility:hidden'}">${ic('chev',16)}</span>${x.date.slice(2)}</div>
         <div><span class="bd ${TP[x.type]||'mu'}">${x.type}</span></div>
         <div>${x.title}${x.items[0].cxd?'<span class="bd mu" style="margin-left:6px">취소됨</span>':''}${x.mtax?'<span class="bd mu" style="margin-left:6px">수정세금계산서 대상</span>':''}${many?`<span class="c2" style="margin-left:6px">${x.type==='수납'?`${x.items.length}건에 배분`:`${x.items.length}건`}</span>`:''}</div>
         <div class="n">${x.dr?won(x.dr):''}</div>
@@ -7438,7 +7438,7 @@ function CTR3(k){
 /* ═══ 청구서 — 임차인에게 보내는 청구서 PDF 한 장의 모양. 청구서 발행 · 청구서 보기 · 청구 추가 · 해지 처리의 미리보기가 모두 이것을 쓴다 ═══
    이번 청구 항목(공급가액 · 부가세 · 금액)과 합계 → 별도 안내(이월 미납액 · 과납, 합계와 세금계산서에는 넣지 않는다 → PAY-1)
    → 납부하실 금액 → 납부 계좌(두 계좌면 계좌별 금액: 임대료 계좌는 임대료, 관리비 계좌는 그 밖의 모든 금액 → 명세변경_261025 9) */
-const d8=d=>(d||'').replace(/-/g,'.');
+const d8=d=>(d||'');
 function invDoc(d){
   const c=CTRS.find(x=>ckey(x)===d.k), b=BUILDINGS.find(x=>x.id===c.b)||BUILDINGS[0], tx=BTAX[b.id]||{};
   const L=d.lines.filter(l=>l.amt!=null), sum=L.reduce((a,l)=>a+l.amt,0), sup=L.reduce((a,l)=>a+(l.sup||0),0), vat=L.reduce((a,l)=>a+(l.vat||0),0);
@@ -7551,7 +7551,7 @@ function stLines(k,from,to,acc){const G=[];
     if(l&&l.g===r.g&&l.date===r.date){l.dr+=r.dr||0;l.cr+=r.cr||0;l.bal=r.bal;} else G.push({g:r.g,date:r.date,type:r.type,r,dr:r.dr||0,cr:r.cr||0,bal:r.bal});});
   return G.map(x=>({...x,t:x.r.ttl?x.r.ttl:x.type==='청구'&&x.r.ym?`${x.r.ym.slice(2).replace('-','.')}월분 청구서`:x.type==='수납'?(x.r.src==='이전 입금'?'이전 입금':`${(x.r.src||'').replace(/^\d\d:\d\d:\d\d /,'')} ${x.r.hand?'수납':'입금'}`):x.r.item}));}
 function stPreview(c,bd,S){
-  const bt=v=>v<0?`과납액 ${won(-v)}`:won(v), d8=d=>d.replace(/-/g,'.'), th='padding:6px 8px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted);text-align:left;font-weight:500', td='padding:6px 8px;border-bottom:1px solid var(--line2,var(--line));font-size:12px';
+  const bt=v=>v<0?`과납액 ${won(-v)}`:won(v), d8=d=>d, th='padding:6px 8px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted);text-align:left;font-weight:500', td='padding:6px 8px;border-bottom:1px solid var(--line2,var(--line));font-size:12px';
   const sec=(t,acc,a)=>{const L=stLines(st.k,st.from,st.to,acc);
     return `<div style="margin:14px 0 4px;font-weight:700;font-size:13px">${t}</div>
     <table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th}">날짜</th><th style="${th}">거래유형</th><th style="${th}">내용</th><th style="${th};text-align:right">차변</th><th style="${th};text-align:right">대변</th><th style="${th};text-align:right">잔액</th></tr></thead><tbody>
@@ -7616,11 +7616,11 @@ function lcxHTML(){
   if(DRAWER!=='lcx'||!lcx||!LEDG[lcx.key]) return '';
   const x=LEDG[lcx.key], R=ledRec(x), r0=x.items[0], adh=R&&R.kind==='adh', pay=R&&R.kind==='pay', nm=pay?(R.dd?'보증금 상계 취소':'수납 취소'):adh?'청구 취소':R&&R.kind==='di'?'보증금 예치 취소':R&&R.kind==='dr'?'보증금 반환 취소':R&&R.kind==='rf'?'환불 취소':'감액 취소', F=(k,b)=>`<div class="fr"><span class="fk">${k}</span>${b}</div>`;
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
-    <div class="dh"><div><div class="t">${nm}</div><div class="s">${x.date.replace(/-/g,'.')} · ${x.title}</div></div>
+    <div class="dh"><div><div class="t">${nm}</div><div class="s">${x.date} · ${x.title}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fg"><div class="fl">취소할 거래</div>
-        ${F('날짜',x.date.replace(/-/g,'.'))}${F('거래유형',x.type)}${F('내용',x.title)}${F('금액',`<b>${won(x.dr||x.cr)}</b>`)}${r0.why?F('원래 사유',r0.why):''}</div>
+        ${F('날짜',x.date)}${F('거래유형',x.type)}${F('내용',x.title)}${F('금액',`<b>${won(x.dr||x.cr)}</b>`)}${r0.why?F('원래 사유',r0.why):''}</div>
       <div class="prev"><div class="pt">취소 확정하면</div>원장에 <b>${nm} ${won(x.dr||x.cr)}</b>이 오늘(${TODAY_S.slice(5).replace('-','.')}) 날짜로 더해지고, 원래 줄은 「취소됨」으로 남습니다. 잔액은 처음으로 돌아갑니다.${adh?' 청구·수납 탭에서 이 청구는 빠집니다.':''}${pay?R.dd?' 이 상계로 채웠던 수납도 함께 취소되어(수납 취소) 그 청구는 다시 미납이 되고, 보증금 잔액이 돌아옵니다.':` 이 돈으로 채웠던 청구는 다시 미납이 됩니다.${R.rec.md?' 보증금 상계도 함께 취소되어 보증금 잔액이 돌아옵니다.':''}`:''}${pay&&R.rec.fee.length?' 함께 받은 연체료 청구도 취소되어 그 연체료는 다시 청구 전으로 돌아갑니다.':''}</div>
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button>
@@ -7633,11 +7633,11 @@ function ledHTML(){
   const x=LEDG[ldk], r0=x.items[0], R=(k,b)=>`<div class="fr"><span class="fk">${k}</span>${b}</div>`;
   const amt=x.dr||x.cr;
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
-    <div class="dh"><div><div class="t">원장 거래 상세</div><div class="s">${x.date.replace(/-/g,'.')} · ${x.type}</div></div>
+    <div class="dh"><div><div class="t">원장 거래 상세</div><div class="s">${x.date} · ${x.type}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fg"><div class="fl">거래</div>
-        ${R('날짜',x.date.replace(/-/g,'.'))}${R('거래유형',`<span class="bd ${({'청구':'ac','수납':'ok','감액':'wa2','환불':'da','보증금 반환':'da','보증금 상계':'wa'})[x.type]||'mu'}">${x.type}</span>`)}
+        ${R('날짜',x.date)}${R('거래유형',`<span class="bd ${({'청구':'ac','수납':'ok','감액':'wa2','환불':'da','보증금 반환':'da','보증금 상계':'wa'})[x.type]||'mu'}">${x.type}</span>`)}
         ${R('계정',x.acc)}${R('내용',x.title)}
         ${x.sup!=null&&x.vat?R('공급가액',won(x.sup))+R('부가세',won(x.vat)):''}
         ${R(x.dr?'차변':'대변',`<b>${won(amt)}</b>`)}
