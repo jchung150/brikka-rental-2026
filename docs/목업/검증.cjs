@@ -1268,7 +1268,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   PX.tab3 = '청구항목'; PX.MORE.length = 0; const t = PX.PRO3('b1'), clk = /onclick="cdOpen\('adhoc'\)"/.test(t) && /onclick="cdOpen\('fee'\)"/.test(t);
   PX.cdOpen('fee'); const hf = PX.cdHTML(), fee = /<div class="t">연체료</.test(hf) && /<button class="btn pri" disabled[^>]*>수정/.test(hf);
   PX.cdOpen('adhoc'); const ha = PX.cdHTML(), adh = /<div class="t">비정기 청구</.test(ha) && /<b>98<\/b>/.test(ha);
-  PX.openCS(); PX.csSet('item', '__new'); PX.csApply(); const e1 = /color:var\(--danger\)">항목명을 입력하세요/.test(PX.csHTML()) && PX.DRAWER === 'chargeset';
+  PX.openCS(); PX.csSet('item', '__new'); PX.csApply(); const e1 = /<div class="ferr">항목명을 입력하세요</.test(PX.csHTML()) && PX.DRAWER === 'chargeset';
   PX.csSet('name', '전기요금'); const e2 = /이미 있는 항목명입니다/.test(PX.csHTML());
   const src = require('fs').readFileSync(file, 'utf8'), noAlert = !/alert\(/.test(src) && /function say\(/.test(src);
   r6.push(['비정기 청구 · 연체료 줄을 누르면 상세(연체료 근거 임대차계약서 · 계산식 · 수정 · 삭제 잠김) · 알림창 없음 — 항목명 빈칸 · 중복은 패널 안 빨간 글씨 · 목업에서 안 하는 동작은 화면 아래 안내(say)',
@@ -1336,14 +1336,14 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const b = AU.BUILDINGS[0];
   AU.upOpen('b1', false, 'b1본관801호'); const hu = AU.upHTML(); Object.assign(AU.up.files[0], {t:'합의서.pdf', sz:'100 KB', ttl:'합의서', c:'계약서'}); AU.upSave();
   AU.tab3c = '자료'; const hc = AU.CTR3('b1본관801호');
-  AU.MORE.length = 0; AU.PRO1(); const dm = AU.MORE.find(x => x[0].go.includes("pro-3/b1")); const lock = !!dm && dm.length === 2 && dm[0].t === '상세' && dm[1].t === '수정';   /* 더보기 = 상세 · 수정 */
+  AU.MORE.length = 0; AU.PRO1(); const dm = AU.MORE.find(x => x[0].go.includes("pro-3/b1")); const lock = !!dm && dm.length === 3 && dm[0].t === '상세' && dm[1].t === '수정' && dm[2].t === '삭제' && !!dm[2].off;   /* 더보기 = 상세 · 수정 · 삭제(유닛 · 계약이 있으면 잠김, C-49) */
   const nb = {id:'bx', name:'빈 건물', charge:[], units:[]}; const ec = AU.t청구(nb);
-  r6.push(['감사 반영 — 계약 상세 자료 탭에 그 계약 문서(합의서) · 귀속 대상 계약 · 건물 목록 더보기 상세 · 수정 · 빈 청구항목 탭에 「+ 항목 추가」',
+  r6.push(['감사 반영 — 계약 상세 자료 탭에 그 계약 문서(합의서) · 귀속 대상 계약 · 건물 목록 더보기 상세 · 수정 · 삭제(잠김) · 빈 청구항목 탭에 「+ 항목 추가」',
     /계약 · 카리나\|본관801호/.test(hu) && !/관련 계약/.test(hu) && hc.includes('합의서') && !hc.includes('등기부등본') && lock && /항목 추가/.test(ec)]); }
 /* 요약 탭 아래쪽 — 청구 정보 · 건물관리자 · 위탁운영계약 · 운영 상태(패널로 수정). 설정 탭은 없다 */
 { const ST = new Function(stub + bare + '; return {PRO3,spOpen,spSave,spHTML,BUILDINGS,BLOG,dueStr,get sp(){return sp;},set tab3(v){tab3=v;}};')();
   const b = ST.BUILDINGS[0]; ST.tab3 = '요약'; const sum = ST.PRO3('b1');
-  const sumOk = ['<div class="ct">청구 정보','<dt>건물관리자</dt>','위탁운영계약','운영 상태','운영 중지','건물 삭제','<dt>건축일</dt>','<dt>사용승인일</dt>'].every(t => sum.includes(t))
+  const sumOk = ['<div class="ct">청구 정보','<dt>건물관리자</dt>','<div class="ct">위탁운영','운영 상태','운영 중지','건물 삭제','<dt>건축일</dt>','<dt>사용승인일</dt>'].every(t => sum.includes(t))
     && sum.indexOf('청구 정보') < sum.indexOf('운영 상태') && !/관리 수수료|운영방식|변경 이력|등기 변동 시/.test(sum);
   const setOk = !/>설정</.test(sum);
   ST.spOpen('b1', 'mgr'); const hp = ST.spHTML(); ST.sp.pick = ['박현장', '이담당']; ST.spSave(); const mg = b.mgrs.join() === '박현장,이담당' && /김관리 빼기/.test(ST.BLOG.b1[0].det);
