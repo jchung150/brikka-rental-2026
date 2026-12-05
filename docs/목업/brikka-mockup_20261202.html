@@ -1383,7 +1383,7 @@ function csHTML(){
     <div class="db">
       <div class="fg"><div class="fl">항목</div>
         <div class="fr"><span class="fk">청구항목</span>
-          <select onchange="csSet('item',this.value)" ${cs.fixed?'disabled':''}>
+          <select class="wm" onchange="csSet('item',this.value)" ${cs.fixed?'disabled':''}>
             ${/* 이미 이 건물에 있는 청구항목은 목록에서 뺀다(검증 환경과 같게). 수정 중인 항목만 남긴다 */
               MASTER.filter(x=>!used.includes(x.name)||x.code===cs.item).map(x=>`<option value="${x.code}" ${!cs.neu&&x.code===cs.item?'selected':''}>${x.name}</option>`).join('')}
             <option value="__new" ${cs.neu?'selected':''}>+ 새 청구항목 만들기</option>
@@ -1395,11 +1395,11 @@ function csHTML(){
         ${cs.editing?`<div class="fr"><span class="fk">사용여부${TIP(CS_TIP.use)}</span>
           <span style="display:flex;align-items:center;gap:10px"><button class="tgl ${cs.use?'on':''}" ${cs.fixed?'disabled title="계약서 약정 항목은 늘 사용합니다"':''} aria-label="사용여부" onclick="csSet('use',!cs.use)"></button>${cs.use?'사용':'미사용'}</span></div>`:''}
         <div class="fr"><span class="fk">발행 문서${TIP(CS_TIP.bill)}</span>
-          <select onchange="csSet('bill',this.value)">
+          <select class="wm" onchange="csSet('bill',this.value)">
             ${BILLDOC.map(b=>`<option value="${b.k}" ${cs.bill===b.k?'selected':''}>${b.k}(${b.t})</option>`).join('')}
           </select></div>
         <div class="fr"><span class="fk">반복주기${TIP(CS_TIP.cycle)}</span>
-          <select onchange="csSet('cycle',this.value)" ${cs.fixed?'disabled':''}>
+          <select class="wm" onchange="csSet('cycle',this.value)" ${cs.fixed?'disabled':''}>
             ${(cs.fixed?['매월']:CYCLES).map(c=>`<option value="${c}" ${cs.cycle===c?'selected':''}>${c}</option>`).join('')}
           </select></div>
         <div class="fr"><span class="fk">배분 우선순위${TIP(CS_TIP.pr)}</span>
@@ -1408,7 +1408,7 @@ function csHTML(){
 
       <div class="fg"><div class="fl">근거 문서${cs.fixed?' · 계약서 약정이라 바꿀 수 없습니다':''}</div>
         <div class="fr"><span class="fk">문서 종류</span>
-          <select onchange="csSet('doc',this.value)" ${cs.fixed?'disabled':''}>
+          <select class="wm" onchange="csSet('doc',this.value)" ${cs.fixed?'disabled':''}>
             ${['고지서','내역서','계약서','집계표'].map(o=>`<option value="${o}" ${cs.doc===o?'selected':''}>${o}</option>`).join('')}
           </select></div>
         <div class="fr"><span class="fk">발행처</span>
@@ -1418,11 +1418,11 @@ function csHTML(){
 
       <div class="fg"><div class="fl">배분 방식${cs.fixed?' · 계약서 약정이라 바꿀 수 없습니다':''}</div>
         <div class="fr"><span class="fk">배분 기준${TIP(CS_TIP.basis)}</span>
-          <select onchange="csBasis(this.value)" ${cs.fixed?'disabled':''}>
+          <select class="wm" onchange="csBasis(this.value)" ${cs.fixed?'disabled':''}>
             ${(cs.fixed?[{k:'계약 약정액'}]:BASIS).map(o=>`<option value="${o.k}" ${cs.basis===o.k?'selected':''}>${o.k}</option>`).join('')}
           </select></div>
         ${cs.basis==='사용량'&&!cs.fixed?`<div class="fr"><span class="fk">다른 항목 검침값 쓰기</span>
-          <select onchange="csSet('ref',this.value||null)">
+          <select class="wm" onchange="csSet('ref',this.value||null)">
             <option value="" ${cs.ref?'':'selected'}>쓰지 않음</option>
             ${MASTER.filter(x=>x.code!==cs.item&&(METER[x.code]||[]).length).map(x=>
               `<option value="${x.code}" ${cs.ref===x.code?'selected':''}>${x.name} 검침값</option>`).join('')}
@@ -1432,8 +1432,8 @@ function csHTML(){
 
       ${needM&&!cs.ref?`<div class="fg"><div class="fl">계량기 보유 유닛</div>
         <div class="utool">
-          <button onclick="csAll(true)">전체 선택</button>
-          <button onclick="csAll(false)">전체 해제</button></div>
+          <button class="btn sm" onclick="csAll(true)">전체 선택</button>
+          <button class="btn sm" onclick="csAll(false)">전체 해제</button></div>
         <div class="ulist">${U.map(u=>{const on=cs.meters.includes(u.no);return `
           <div class="ur ${on?'on':''}">
             <div class="ck2" onclick="csUnit('${u.no}')">${on?'✓':''}</div>
@@ -2124,7 +2124,7 @@ function spHTML(){
       ${dis&&sp.bd&&sp.dd?'<div class="ferr" style="margin-left:0">납부마감일은 청구일보다 뒤여야 합니다</div>':''}`;}
   else {t='건물 삭제'; ok='건물 삭제'; dis=!bCanDel(b);
     body=dis?`<div class="fnd wa3" style="margin:0"><span class="h">지울 수 없는 건물입니다</span>유닛이나 계약이 있습니다. 운영을 멈추려면 <b>운영 중지</b>를 쓰세요.</div>`
-      :`<div style="font-size:12.5px;line-height:1.7;white-space:normal">유닛도 계약도 없는 건물입니다. 지우면 건물 목록에서 사라지고 되돌릴 수 없습니다.</div>`;}
+      :`<div style="line-height:1.7;white-space:normal">유닛도 계약도 없는 건물입니다. 지우면 건물 목록에서 사라지고 되돌릴 수 없습니다.</div>`;}
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
     <div class="dh"><div><div class="t">${t}</div><div class="s">${b.name}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
@@ -6290,7 +6290,7 @@ function CTR2(rk){
   const d8=d=>d?d:'';
   const card=(t,body,sub)=>`<div class="card" style="margin:0 0 16px"><div class="ct">${t}${sub?`<span class="sub">${sub}</span>`:''}</div><div class="cc">${body}</div></div>`;
   /* 재계약은 계약 등록과 같은 칸 · 같은 순서. 기존 계약에서 이어지는 칸만 잠근다 */
-  const LK=(v,ty)=>`<input type="${ty||'text'}" value="${v||''}" disabled>`, LS=v=>`<select disabled><option>${v}</option></select>`;
+  const LK=(v,ty)=>`<input type="${ty||'text'}" class="${ty==='date'?'':'wl'}" value="${v||''}" disabled>`, LS=v=>`<select class="wm" disabled><option>${v}</option></select>`;
   const left=
     card('기본 정보',
       R('건물',RW?LS(bd.name):`<select class="wl" onchange="ncSet('b',this.value)">${BUILDINGS.map(x=>bOp(x.id)==='비운영중'
