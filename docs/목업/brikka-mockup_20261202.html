@@ -6570,7 +6570,7 @@ function CTR3adj(c,k){
   const d8=d=>d.replace(/-/g,'.'), dash='<span style="color:var(--faint)">—</span>';
   const L=(c.adj||[]).map((a,i)=>({a,i})).sort((p,q)=>p.a.d<q.a.d?-1:1), done=a=>dnum(a.d)<=dnum(TODAY_S);
   const cur=n=>Math.round(ctrAmt(c,n)*1.1);
-  return `<div class="card"><div class="ct">임대료 인상 예약${tipI('계약서의 임대료 · 관리비 변경 약정(적용일 · 금액)을 입력합니다. 적용일부터 변경 금액으로 청구하며, 30일 전 대시보드에 표시합니다')}
+  return `<div class="card"><div class="ct">임대료 인상 예약
     <span class="ca">${moreCell([{t:'수정',go:`ciOpen('${k}','adjl')`}])}</span></div>
     ${L.length?`<div class="tw"><table>
       <thead><tr><th>적용일</th><th class="n">임대료</th><th class="n">고정관리비</th><th>메모</th><th class="c">상태</th></tr></thead>
@@ -7147,7 +7147,7 @@ function CTR3sum(c,k){
       <dt>은행</dt><dd>${CREF[k]?CREF[k].rb:warn}</dd>
       <dt>계좌번호</dt><dd>${CREF[k]?CREF[k].ra:warn}</dd>
       <dt>예금주</dt><dd>${CREF[k]?CREF[k].rn:warn}</dd></dl>`,edit('dep'));
-  const park=card(`주차${tipI('등록 차량은 주차 탭에서 관리합니다')}`,`<dl class="dl">
+  const park=card('주차',`<dl class="dl">
       <dt>무료 주차</dt><dd>${CPARK[k]?`${CPARK[k].free}대`:dash}</dd>
       ${(V=>{const over=CPARK[k]?vehCnt(V).fr-CPARK[k].free:0;   /* 차량 목록은 주차 탭에서 — 여기는 대수와 경고만 */
         return `<dt>등록 차량</dt><dd>${V.length?vehCntTx(V):dash}${over>0?` <span class="bd wa">무료 ${over}대 초과</span>`:''}${V.some(v=>!v.own||!v.tel)?' <span class="bd wa2">연락처 미확인</span>':''}
@@ -7756,7 +7756,9 @@ function render(keep){
     const m=ALL.find(i=>i.id===id);
     crumb=(g?g.g+' <span>›</span> ':'')+`<b>${m?m.n:'—'}</b>`;}
   /* 브레드크럼은 두지 않는다 — 화면 깊이가 2단(목록 → 상세)뿐이고 왼쪽 메뉴 · 제목이 위치를 보여 준다 */
-  $('#view').innerHTML=html+drawerHTML();
+  /* ⓘ 숨김 — 건물 등록 · 건물 상세 · 계약 등록 화면과 건물 상세 · 계약 상세의 오른쪽 패널. 대표가 다시 검토할 때까지 화면에서만 뺀다(문구는 코드에 그대로) */
+  {const noTip=x=>x.replace(/<i class="tip"[^>]*>i<\/i>/g,''), dh=drawerHTML(), pg=['pro-2','pro-3','ctr-2','ctr-4'].includes(id);
+   $('#view').innerHTML=(pg?noTip(html):html)+(pg||id==='ctr-3'?noTip(dh):dh);}
   /* 목업 버전 · 날짜를 그 화면 제목 줄 오른쪽 끝으로 */
   {const ph=document.querySelector('#view .ph'), tp=document.querySelector('header.top'); if(ph&&tp&&ph.insertAdjacentHTML) ph.insertAdjacentHTML('beforeend',`<div class="pver">${tp.innerHTML}</div>`);}
   /* 오른쪽 패널 아래 버튼 줄에 닫는 버튼이 없으면 넣는다(C-52) — 입력 패널은 「취소」, 보기 패널은 「닫기」 */
