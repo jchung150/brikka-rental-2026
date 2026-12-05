@@ -411,7 +411,7 @@ r6.push(['6월에 등록한 입금자명으로 7월 입금 10건 자동 매칭 �
 r6.push(['처음 입금한 이름이 상호와 같으면 미매칭이되 임차인을 미리 채움', first[12].st === '후보' && first[12].cand === '비씨에이전시']);
 /* 배분 미리보기는 채우지 못하는 청구까지 보여야 한다 */
 const pvB = W.rcPreview(P6.dep.find(d => d.no === 12), '비씨에이전시', W.rcBiz());
-r6.push(['미리보기 — 비씨에이전시 6월은 마감(07.03)이라 미납액 한 줄 5,054,474 + 7월 7개 항목(연체료 29,911 포함) · 미납액부터 채우고 배분 후 미납 5,176,383',
+r6.push(['미리보기 — 비씨에이전시 6월은 마감(07-03)이라 미납액 한 줄 5,054,474 + 7월 7개 항목(연체료 29,911 포함) · 미납액부터 채우고 배분 후 미납 5,176,383',
   pvB.all.length === 8 && pvB.lines[0].n === '이월 미납액' && pvB.lines[0].due === 5054474 && pvB.all.reduce((a, l) => a + l.due - l.pay, 0) === 5176383]);
 /* 입금 매칭 — 대기열 순서(입금일시 오름차순)대로 한 건씩 임차인을 고르고 확정한다 */
 const PICK = {1:'루비뮤직', 2:'케이큐엔터테이먼트', 3:'케이더블유인터내셔널', 5:'아이씨비', 7:'에스씨케이컴퍼니',
@@ -537,7 +537,7 @@ const mid = S.ctrPay('b1본관601호', '2026-07');
 const auto2 = S.rcGuess(s2, S.rcBiz()).st === '자동';
 S.rcConfirm(902);
 const end = S.ctrPay('b1본관601호', '2026-07');
-r6.push(['나눠 보낸 입금 — 1차 후 100만 남음(7월 마감 뒤라 미납) → 2차(08.01, 마감 전) 자동 매칭 → 완납',
+r6.push(['나눠 보낸 입금 — 1차 후 100만 남음(7월 마감 뒤라 미납) → 2차(08-01, 마감 전) 자동 매칭 → 완납',
   mid.st === '미납' && mid.due === 1000000 && auto2 && end.st === '완납' && end.due === 0]);
 /* 화면을 열 때의 상태 — 7월 입금은 월 마감(8/5) 전에 모두 처리됐다 */
 const O = new Function(stub + bare + '; seedJuly(); return {rcOpenN,dueOf,ctrPay,BILLS};')();
@@ -589,7 +589,7 @@ r6.push(['금액 읽기 — 500만원 · 1억원 · 1억 2,345만 6,789원 · 55
   const QL = Q.ledgerOf('b1본관B201호'), row = QL.rows.find(r => r.type === '청구' && r.item === '엘리베이터 사용료');
   const bill = Q.BILLS.find(i => i.adhoc && i.n === '엘리베이터 사용료');
   Q.openOffset('b1본관B201호'); const pl = Q.payPlan(), hit = pl.all.find(l => l.id === bill.id);
-  r6.push(['비정기 청구 11만 → 비정기 청구서 바로 발행 · 원장 08.10 청구(공급가액 100,000 · 부가세 10,000) · 8월 정기 청구서엔 없음 · 보증금 상계 미납에 바로 올라옴(우선순위 98)',
+  r6.push(['비정기 청구 11만 → 비정기 청구서 바로 발행 · 원장 08-10 청구(공급가액 100,000 · 부가세 10,000) · 8월 정기 청구서엔 없음 · 보증금 상계 미납에 바로 올라옴(우선순위 98)',
     !inReg && row && row.date === '2026-08-10' && row.sup === 100000 && row.vat === 10000 && row.ttl === '엘리베이터 사용료' && hit && hit.pr === 98]); }
 /* 항목별 저장 — 저장해야 ✓. 주차비는 저장 전이라 정산 확정 불가. 저장 후 고치면 다시 저장 전 → PAY-10 */
 const SV = new Function(stub + bare + '; return {PAY10,saveItem,setDirect,SAVED,set pCode(v){pCode=v;}};')();
@@ -654,13 +654,13 @@ r6.push(['임대정보 · 임대료 인상 예약(요약 탭) — 분기 · 기�
   const ratioSum = R.rows.reduce((a, r) => a + r.ratio, 0);
   r6.push(['공용분 빼기 = 배율 0 — 2층 공용분 0 · 개별분은 청구 · 비율 합 1 · 1층 몫 증가 · 합계 = 고지서',
     r2.common === 0 && r2.amt > 0 && Math.abs(ratioSum - 1) < 1e-9 && after > before && R.diff === 0]); }
-/* 감액 · 과납 — 8/7 본관101호 7월 수도요금 18,000 감액. 7월분은 07.31에 완납이라 과납 18,000이 된다 → CTR-3 · 4.3.4 */
+/* 감액 · 과납 — 8/7 본관101호 7월 수도요금 18,000 감액. 7월분은 07-31에 완납이라 과납 18,000이 된다 → CTR-3 · 4.3.4 */
 { const OV = new Function(stub + bare + '; const pre=ctrPay("b1본관101호","2026-07"); seedJuly(); addCut("2026-07|본관101호|수도요금",18000,"2026-08-07","7월 수도 검침값 입력 오류"); return {pre,ctrPay,overOf,ledgerOf,CTRS,PAY1,CTR3,ISSUE,mcChecks,openRefund,ovSet,ovConfirm,cutItems,fixOpen,fxSet,fxConfirm,fixHTML,MORE,set tab3c(v){tab3c=v;}};')();
   const k = 'b1본관101호', L = OV.ledgerOf(k), cut = L.rows.find(r => r.type === '감액');
   const post = OV.ctrPay(k, '2026-07'), item = post.it.find(i => i.n === '수도요금');
   const mv = L.rows.filter(r => r.g === cut.g);
   const shown = OV.ISSUE().find(c => c.no === '본관101호').over === 18000 && /−18,000원/.test(OV.PAY1());
-  r6.push(['감액 — 본관101호 7월 수도 18,000 · 원장엔 08.07 감액 한 줄 · 원장 잔액 −18,000 = 과납 · 7월은 08.05 마감 모습 그대로(수도 1,337,087 받음 · 완납 · 과납액 없음) · 8월 청구서에 −18,000 · 7월 마감 확인 통과',
+  r6.push(['감액 — 본관101호 7월 수도 18,000 · 원장엔 08-07 감액 한 줄 · 원장 잔액 −18,000 = 과납 · 7월은 08-05 마감 모습 그대로(수도 1,337,087 받음 · 완납 · 과납액 없음) · 8월 청구서에 −18,000 · 7월 마감 확인 통과',
     cut && cut.dec === 18000 && cut.date === '2026-08-07' && mv.length === 1 && !L.rows.some(r => r.type === '수납 취소')
     && L.bal.매출채권 === -18000 && OV.overOf(k) === 18000
     && post.bill === OV.pre.bill && post.paid === post.bill && item.paid === 1337087 && item.st === '완납' && post.over === 0 && post.st === '완납'
@@ -705,7 +705,7 @@ run('CTR-3 원장 감액 · 요약 과납', "seedJuly();tab3c='원장';g3All=tru
 run('감액 패널', "seedJuly();fixOpen('b1별관301호','cut');cutSet('amt','10000');fixHTML();cutSet('amt','99999999');fixHTML()");
 run('PAY-1 과납', "seedJuly();g1All=true;PAY1()");
 run('PAY-12 8월 과납 확인', "seedJuly();f12='2026-08';PAY12();mc12('b1','close');mcHTML()");
-/* 미납 이월 — 6월 마감(07.03) 때 비씨에이전시 5,054,474가 미납액으로 · 7/31 입금은 미납액에 · 7월 마감(08.05) 때 54,474 + 5,091,998 → 4.3.6 */
+/* 미납 이월 — 6월 마감(07-03) 때 비씨에이전시 5,054,474가 미납액으로 · 7/31 입금은 미납액에 · 7월 마감(08-05) 때 54,474 + 5,091,998 → 4.3.6 */
 { const CF = new Function(stub + bare + '; seedJuly(); return {ledgerOf,carryAmt,carryParts,ctrPay,MC,mcCarryUsed,mcOpen,mcApply,lateCalc,get mcx(){return mcx;},set s11(v){s11=v;}};')();
   const k = 'b1별관301호', L = CF.ledgerOf(k);
   const noCf = !L.rows.some(r => r.type === '미납 이월'), cp = L.rows.filter(r => r.item === '이월 미납액');
@@ -835,7 +835,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   FI.lineTog(k, v.id); FI.lineTog(k, '연체료'); const reset = row().nOff === 0 && !FI.OFF1[k] && row().sum === r0.sum;
   const fl = ym => FI.withMonth(ym, () => FI.ISSUE()).filter(c => c.lines.some(l => l.n === '연체료')).map(c => c.no + ' ' + c.lines.find(l => l.n === '연체료').amt).join(' / ');
   const past = fl('2026-06') === '' && fl('2026-07') === '본관B201호 1518 / 별관301호 29911';
-  r6.push([`청구서 항목 체크박스 — 8월 연체료 기본 한 줄(발행일 전날 08.09까지 · 별관301호 36,829 · 일반내역서(비과세) · 공급가액 36,829 · 부가세 0 · 면제가 없어 루비뮤직도 1,096) · 기본 모두 넣기 · 임대료 잠김 · ${v.n} · 연체료 빼면 합계에서 빠지고 「2개 항목 미선택」 · 발행하면 정리일 = 발행일 전날(뺀 연체료는 감면) · 체크 잠김 · 취소하면 되돌림(7/18) · 연체료 조정 메뉴 없음 · 6월분엔 연체료 없음 · 7월분엔 루비뮤직 1,518 · 비씨에이전시 29,911`,
+  r6.push([`청구서 항목 체크박스 — 8월 연체료 기본 한 줄(발행일 전날 08-09까지 · 별관301호 36,829 · 일반내역서(비과세) · 공급가액 36,829 · 부가세 0 · 면제가 없어 루비뮤직도 1,096) · 기본 모두 넣기 · 임대료 잠김 · ${v.n} · 연체료 빼면 합계에서 빠지고 「2개 항목 미선택」 · 발행하면 정리일 = 발행일 전날(뺀 연체료는 감면) · 체크 잠김 · 취소하면 되돌림(7/18) · 연체료 조정 메뉴 없음 · 6월분엔 연체료 없음 · 7월분엔 루비뮤직 1,518 · 비씨에이전시 29,911`,
     l0 && l0.amt === 36829 && l0.bill === '일반내역서' && l0.supply === 36829 && l0.vat === 0 && ruby && ruby.amt === 1096 && allOn && rentLocked && noMenu && cut && cap && iss && back && reset && past]); }
 /* 같은 날 원장은 한 일 순서대로 — 보증금 상계 500만 → 취소 → 다시 상계 500만 → 취소. 잔액이 매 줄 맞게 따라간다 */
 { const PO = new Function(stub + bare + '; seedJuly(); return {openOffset,setPm,payConfirm,ledgerOf,CTR3,MORE,LEDG,lcxOpen,lcxConfirm,get lcx(){return lcx;},set tab3c(v){tab3c=v;}};')();
@@ -883,7 +883,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const hd = h => (h.match(/<div class="schr led hd">[\s\S]*?<\/div>/) || [''])[0];
   r6.push(['원장 전체 펼치기 — 버튼 없음 · 머리글 날짜 칸 왼쪽 화살표(전체 펼치기) · 펼치면 돌아간 화살표(전체 접기)',
     !/전체 (펼치기|접기)<\/button>/.test(h0) && /<span class="tg " title="전체 펼치기"/.test(hd(h0)) && /<span class="tg op" title="전체 접기"/.test(hd(h1))]); }
-/* 퇴거 ① 해지일이 청구일(8/19) 앞 — 저장하면 8월분 마지막 청구서를 바로 발행(고정액 1~17일 일할 + 08.17까지 연체료 · 정산 항목 없음)
+/* 퇴거 ① 해지일이 청구일(8/19) 앞 — 저장하면 8월분 마지막 청구서를 바로 발행(고정액 1~17일 일할 + 08-17까지 연체료 · 정산 항목 없음)
    · 청구서 발행 화면엔 「해지 처리로 발행」 · 그 뒤로 연체료를 세지 않음 · 보증금 상계 한 번으로 받을 돈 0 → 4.2.3 · 18-5 · 확인요청 답변 질문 2 */
 { const PF = new Function(stub + bare + '; seedJuly(); return {termOpen,termSet,termSave,termHTML,openOffset,payConfirm,ledgerOf,feeUntil,BILLS,FEE_END,ISS,ISSUE,PAY1,get pm(){return pm;},set f1b(v){f1.b=v;}};')();
   const k = 'b1별관301호', f17 = PF.feeUntil(k, '2026-08-17');
@@ -892,7 +892,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   PF.f1b = 'b1'; const row = PF.ISSUE().find(c => c.k === k), p1 = PF.PAY1();
   const L = PF.ledgerOf(k), due0 = L.bal.매출채권;
   PF.openOffset(k); const amt = PF.pm.amt; PF.payConfirm();
-  r6.push([`퇴거 ① 해지일 08.17(청구일 앞) — 저장하면 8월분 마지막 청구서 바로 발행: 임대료 1,900,161 · 고정관리비 735,935(17/31일 일할) · 연체료 ${f17.toLocaleString()}(08.17까지) · 정산 항목 없음 · 패널 「메일 보내고 해지 처리」 · 청구서 발행 화면 「해지 처리로 발행」 · 정리일 08.17 뒤로 안 셈 · 보증금 상계 한 번으로 받을 돈 0`,
+  r6.push([`퇴거 ① 해지일 08-17(청구일 앞) — 저장하면 8월분 마지막 청구서 바로 발행: 임대료 1,900,161 · 고정관리비 735,935(17/31일 일할) · 연체료 ${f17.toLocaleString()}(08-17까지) · 정산 항목 없음 · 패널 「메일 보내고 해지 처리」 · 청구서 발행 화면 「해지 처리로 발행」 · 정리일 08-17 뒤로 안 셈 · 보증금 상계 한 번으로 받을 돈 0`,
     f17 > 38521 && /마지막 청구서/.test(th) && /메일 보내고 해지 처리/.test(th) && /메일 없이 해지 처리/.test(th) && /<b>17일<\/b> \/ 31일 일할/.test(th) && /연체 내역 보기/.test(th)
     && get('임대료') === 1900161 && get('고정관리비') === 735935 && get('연체료') === f17 && B8.length === 3 && PF.ISS[k].term && PF.ISS[k].mail
     && row.st === '발행 완료' && row.lines.every(l => l.st === '약정' || l.fee) && /해지 처리로 발행/.test(p1)
@@ -918,7 +918,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   TC.termOpen(k); TC.termSet('out', '2026-08-17'); TC.termSet('why', '퇴거'); TC.tm.est.parking = '50000'; TC.tm.est.elec = '300000'; TC.tm.off.elec = true; TC.tm.off['연체료'] = true;
   const h = TC.termHTML(); TC.termSave(false);
   const B = TC.BILLS.filter(i => i.k === k && (i.ym === '2026-08' || i.adhoc));
-  r6.push(['해지 패널 카드 — 청구항목 탭 항목 전부(전기 · 수도 · 전력기금 · TV수신료 · 주차비 08.01~08.17 · 교통유발부담금 · 정화조청소비는 기간 없음) · 임대료 체크 잠김 · 체크 푼 전기요금은 발행 안 됨 · 주차비 퇴거 예상분 발행 · 연체료 빼면 청구 안 하고 정리일만 08.17(감면)',
+  r6.push(['해지 패널 카드 — 청구항목 탭 항목 전부(전기 · 수도 · 전력기금 · TV수신료 · 주차비 08-01~08-17 · 교통유발부담금 · 정화조청소비는 기간 없음) · 임대료 체크 잠김 · 체크 푼 전기요금은 발행 안 됨 · 주차비 퇴거 예상분 발행 · 연체료 빼면 청구 안 하고 정리일만 08-17(감면)',
     U.map(u => u.n).join() === '전기요금,수도요금,전력기금,TV수신료,주차비,교통유발부담금,정화조청소비' && U.find(u => u.n === '주차비').from === '2026-08-01' && !U.find(u => u.n === '정화조청소비').from
     && /계약 약정액이라 뺄 수 없습니다/.test(h) && /이번 회차 고지서 없음/.test(h)
     && !B.some(i => /전기요금 퇴거 예상분/.test(i.n)) && B.some(i => i.n === '주차비 퇴거 예상분' && i.sup === 50000)
@@ -932,9 +932,9 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   /* 해지일이 발행일보다 앞이면 이미 넣은 해지일 뒤 연체료를 감액 */
   const PB = new Function(stub + bare + '; seedJuly(); return {issue1,termOpen,termSet,termSave,BILLS,CUTS,FEE_CUT,set f1b(v){f1.b=v;}};')();
   PB.f1b = 'b1'; PB.issue1([k]); PB.termOpen(k); PB.termSet('out', '2026-08-05'); PB.termSet('why', '퇴거'); PB.termSave(false);
-  const lf = PB.CUTS.find(x => /해지일 뒤 연체료 \(08\.06~08\.09\)/.test(x.why));
-  r6.push(['퇴거 ③ 발행 뒤 해지(08.25) — 임대료 3,465,000 → 25/31일 2,794,354 · 감액 670,646(공급가액 609,679 · 부가세 60,967 — 원래와 일할의 차이 그대로) · 연체료 청구 한 건(08.10~08.25 · 「해지 처리」) · 정리일 08.25 · 버튼은 「해지 처리」 하나 · 해지일 08.05면 이미 넣은 08.06~08.09 연체료를 감액',
-    rent.amt === 3465000 && cr && cr.amt === 670646 && cr.sup === 609679 && cr.vat === 60967 && /해지 일할 \(08\.26~31\)/.test(cr.why)
+  const lf = PB.CUTS.find(x => /해지일 뒤 연체료 \(08-06~08-09\)/.test(x.why));
+  r6.push(['퇴거 ③ 발행 뒤 해지(08-25) — 임대료 3,465,000 → 25/31일 2,794,354 · 감액 670,646(공급가액 609,679 · 부가세 60,967 — 원래와 일할의 차이 그대로) · 연체료 청구 한 건(08-10~08-25 · 「해지 처리」) · 정리일 08-25 · 버튼은 「해지 처리」 하나 · 해지일 08-05면 이미 넣은 08-06~08-09 연체료를 감액',
+    rent.amt === 3465000 && cr && cr.amt === 670646 && cr.sup === 609679 && cr.vat === 60967 && /해지 일할 \(08-26~31\)/.test(cr.why)
     && fb && fb.amt === fAdd && fAdd > 0 && /해지 처리/.test(fb.memo) && PA.FEE_CUT[k] === '2026-08-25' && /이미 발행/.test(th) && !/메일 보내고 해지 처리/.test(th)
     && lf && lf.amt > 0 && PB.FEE_CUT[k] === '2026-08-05']); }
 /* 해지 때 청구서는 한 장 — now · reg: 퇴거 예상분을 그 달 정기 청구서에(now는 바로 · reg는 청구일에) · after: 퇴거 예상분 + 해지 연체료 청구를 해지 청구서 한 장으로 · 해지 청구서는 취소 안 됨 → 28 */
@@ -970,7 +970,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const A = T(); A.f1b = 'b1'; A.issue1([k]); A.termOpen(k); A.termSet('out', '2026-08-25'); A.termSet('why', '퇴거'); A.tm.fee = '5000'; A.termSave(false);
   const fA = A.BILLS.find(i => i.id === `fee|${k}|term`);
   const D = T(); D.openDepRet(k); D.drSet('amt', '1000'); D.drSet('date', '2026-07-31'); const dh = D.drHTML(); D.drConfirm();
-  r6.push(['해지 연체료 줄이기 — 8/17 계산값 대신 10,000원(「감면」 표시) · 정리일 08.17 · 계산값보다 많이 넣으면 계산값 · 발행 뒤 8/25 연체료 청구 5,000원 · 보증금 반환 「보낸 날」 7/31(마감한 달)은 막힘',
+  r6.push(['해지 연체료 줄이기 — 8/17 계산값 대신 10,000원(「감면」 표시) · 정리일 08-17 · 계산값보다 많이 넣으면 계산값 · 발행 뒤 8/25 연체료 청구 5,000원 · 보증금 반환 「보낸 날」 7/31(마감한 달)은 막힘',
     full > 10000 && /에서 [0-9,]+원 감면/.test(h) && fN && fN.amt === 10000 && N.FEE_CUT[k] === '2026-08-17' && fB && fB.amt === full
     && fA && fA.amt === 5000 && /7월은 마감했습니다/.test(dh) && !D.DEP_RET.length]); }
 /* 원장 — 상계 수납 한 건 안의 항목은 배분 순서대로 위에서 아래(오래된 달 → 임대료 · 고정관리비 → … ) · 미납이 안 남으면 「상계 후 미납」 줄 없음 */
@@ -996,7 +996,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   SM.setF3('from', '2026-07-01'); SM.setF3('to', '2026-07-31'); SM.stOpen(k); const h1 = SM.stHTML(); SM.setF3('from', ''); SM.setF3('to', ''); const he = SM.CTR3(k); const S = SM.stSum(k, '2026-07-01', '2026-07-31'), A = SM.stSum(k, '2000-01-01', '2026-08-10');
   const pre = L.rows.filter(r => r.acc === '매출채권' && r.date < '2026-07-01').at(-1), last = L.rows.filter(r => r.acc === '매출채권' && r.date <= '2026-07-31').at(-1);
   const c0 = (SM.CLOG[k] || []).length; SM.stSend(); const lg = SM.MAIL_LOG.at(-1), noLog = (SM.CLOG[k] || []).length === c0, tab = SM.mailTab(SM.mailOfC(k), 'mc' + k);
-  r6.push(['명세서 보내기 — 원장 탭 달력에서 고른 기간 그대로(07.11 ~ 오늘 · 7/1 ~ 7/31 · 비우면 「전체 기간」) · 패널에는 기간 칸 없음 · 시작 잔액 = 6월 끝 잔액 · 끝 잔액 = 7/31 잔액 · 전체 기간 끝 잔액 = 지금 잔액(받을 돈 · 보증금) · 보내면 발송 내역 · 계약 상세 발송 탭에 원장 명세서(변경 이력에는 안 남음)',
+  r6.push(['명세서 보내기 — 원장 탭 달력에서 고른 기간 그대로(07-11 ~ 오늘 · 7/1 ~ 7/31 · 비우면 「전체 기간」) · 패널에는 기간 칸 없음 · 시작 잔액 = 6월 끝 잔액 · 끝 잔액 = 7/31 잔액 · 전체 기간 끝 잔액 = 지금 잔액(받을 돈 · 보증금) · 보내면 발송 내역 · 계약 상세 발송 탭에 원장 명세서(변경 이력에는 안 남음)',
     /2026-07-11 ~ 2026-08-10<span class="rcv">/.test(h) && /전체 기간<span class="rcv">/.test(he) && /2026-07-11 ~ 2026-08-10 <span/.test(h0) && /2026-07-01 ~ 2026-07-31 <span/.test(h1) && !/type="date"/.test(h1)
     && S.매출채권.open === pre.bal && S.매출채권.close === last.bal && A.매출채권.close === L.bal.매출채권 && A.임대보증금.close === L.bal.임대보증금
     && SM.billTo(SM.CTRS.find(c => c.no === '별관301호' && c.b === 'b1')).length > 0 && lg && lg.kind === '원장 명세서' && (lg.ks || []).includes(k) && noLog && /<td>원장 명세서<\/td>/.test(tab) && /<th>발송일시<\/th>/.test(tab)]); }
@@ -1022,8 +1022,8 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   AU.f1b = 'b1'; const h1 = AU.PAY1(), w = AU.suOf('b1').wait;
   AU.setRC('ym', '2026-08'); const h8 = AU.PAY13();
   const h9 = h8;
-  r6.push(['은행 자동 수집 — 7월 입금 ' + nAuto + '건 자동 확정(시스템) · 나머지 ' + nHand + '건 담당자 · 확정 패널은 짧게 「07.25 10:16 · 자동 확정(등록된 입금자명)」(전체는 마우스를 올리면 · 계좌 하나인 건물은 계좌 생략) · 마지막 수집 시각 · 8월 미래상사 미매칭 1건 → 청구서 발행 안내 · 수납 현황 1건',
-    nAuto > 0 && nHand > 0 && />07\.\d\d \d\d:\d\d · 자동 확정\(등록된 입금자명\)<\/span>/.test(h7) && /title="[^"]*자동 수집/.test(h7) && !/계좌이체 · 입금 계좌/.test(h7.replace(/title="[^"]*"/g, '')) && /거래내역 <b[^>]*>08\.10 09:00<\/b>까지/.test(h7)
+  r6.push(['은행 자동 수집 — 7월 입금 ' + nAuto + '건 자동 확정(시스템) · 나머지 ' + nHand + '건 담당자 · 확정 패널은 짧게 「07-25 10:16 · 자동 확정(등록된 입금자명)」(전체는 마우스를 올리면 · 계좌 하나인 건물은 계좌 생략) · 마지막 수집 시각 · 8월 미래상사 미매칭 1건 → 청구서 발행 안내 · 수납 현황 1건',
+    nAuto > 0 && nHand > 0 && />07-\d\d \d\d:\d\d · 자동 확정\(등록된 입금자명\)<\/span>/.test(h7) && /title="[^"]*자동 수집/.test(h7) && !/계좌이체 · 입금 계좌/.test(h7.replace(/title="[^"]*"/g, '')) && /거래내역 <b[^>]*>08-10 09:00<\/b>까지/.test(h7)
     && /미매칭 입금 1건이 있습니다/.test(h1) && /발행은 막지 않습니다/.test(h1) && w === 1 && /미래상사/.test(h8)]); }
 /* 연체료 일부 감면 — 청구서에 들어간 연체료 줄을 청구 감액으로 줄인다(일반내역서 · 부가세 없음) → 18-2 */
 { const CF = new Function(stub + bare + '; seedJuly(); return {fixOpen,fxSet,fxConfirm,fixHTML,ledgerOf,cutBills};')();
@@ -1038,12 +1038,12 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   GW.openOffset(k); const h0 = GW.payHTML(), a0 = GW.pm.amt; GW.setPm('fee', true); const h1 = GW.payHTML(), a1 = GW.pm.amt; GW.payConfirm();
   const fb = GW.BILLS.find(i => i.fee && !i.reg && i.k === k), L = GW.ledgerOf(k);
   const got = fb && fb.amt === 38521 && GW.FEE_CUT[k] === '2026-08-10' && GW.feeUntil(k, '2026-08-31') === 0 && L.bal.매출채권 === 0
-    && L.rows.some(r => r.type === '청구' && /연체료 \(08\.10까지\) · 보증금 상계/.test(r.item) && r.vat === 0);
+    && L.rows.some(r => r.type === '청구' && /연체료 \(08-10까지\) · 보증금 상계/.test(r.item) && r.vat === 0);
   GW.tab3c = '원장'; GW.MORE.length = 0; GW.CTR3(k);
   const key = Object.keys(GW.LEDG).filter(x => x.startsWith('paym')).pop(); GW.lcxOpen(key); const ch = GW.lcxHTML(); GW.lcx.why = '잘못 받음'; GW.lcxConfirm();
   const L2 = GW.ledgerOf(k), back = !GW.BILLS.some(i => i.fee && !i.reg) && GW.FEE_CUT[k] === '2026-07-18' && GW.feeUntil(k, '2026-08-10') === f0
-    && L2.bal.매출채권 === 5176383 && L2.rows.some(r => r.type === '청구 취소' && /연체료 \(08\.10까지\)/.test(r.item));
-  r6.push(['연체료 포함 — 보증금 상계 기본은 미납만(5,176,383) · 연체료 포함 체크하면 받을 금액 5,214,904(+38,521) · 확정하면 연체료 청구 한 줄(08.10까지 · 부가세 0) · 정리일 08.10 · 받을 돈 0 · 상계 취소하면 연체료 청구도 취소 · 정리일 7/18로 되돌림',
+    && L2.bal.매출채권 === 5176383 && L2.rows.some(r => r.type === '청구 취소' && /연체료 \(08-10까지\)/.test(r.item));
+  r6.push(['연체료 포함 — 보증금 상계 기본은 미납만(5,176,383) · 연체료 포함 체크하면 받을 금액 5,214,904(+38,521) · 확정하면 연체료 청구 한 줄(08-10까지 · 부가세 0) · 정리일 08-10 · 받을 돈 0 · 상계 취소하면 연체료 청구도 취소 · 정리일 7/18로 되돌림',
     a0 === 5176383 && /<span class="fk">연체료 포함<i class="tip"/.test(h0) && /켜면 연체료 청구가 추가됩니다/.test(h0) && /확정하면 연체료 청구 38,521원이 원장에 추가됩니다/.test(h1) && /오늘 기준/.test(h0) && !/청구 전/.test(h0) && a1 === 5176383 + 38521 && /class="cb on"/.test(h1)
     && got && /함께 받은 연체료 청구도 취소/.test(ch) && back]); }
 /* 비정기 청구에는 연체료를 붙이지 않는다 — 엘리베이터 사용료를 청구 추가해도 그 달 연체료는 그대로(정기 청구만 센다) */
@@ -1101,15 +1101,15 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   CQ.feeToggle(k);
   const fa = F('2026-08-10'), fb = F('2026-08-31'), sum1 = CQ.CTR3sum(c, k), tab = CQ.CTR3month(c, k);
   CQ.openOffset(k); const pay = CQ.payHTML();
-  r6.push(['연체료 중지 — 요약 › 임대정보 「연체료 부과」는 글자(부과 · 미부과), 바꾸기는 임대정보 수정 패널(K-33) · 오늘(08.10)부터 안 셈: 08.09까지만 · 08.31도 같음 · 꺼짐 · 「중지 2026-08-10부터」 · 청구·수납 탭 위 안내 · 상계 패널 안내 · 이력',
+  r6.push(['연체료 중지 — 요약 › 임대정보 「연체료 부과」는 글자(부과 · 미부과), 바꾸기는 임대정보 수정 패널(K-33) · 오늘(08-10)부터 안 셈: 08-09까지만 · 08-31도 같음 · 꺼짐 · 「중지 2026-08-10부터」 · 청구·수납 탭 위 안내 · 상계 패널 안내 · 이력',
     /<dt>연체료 부과<\/dt><dd>부과</.test(sum0) && !/feeToggle|class="tgl/.test(sum0)
     && f0 === 38521 && CQ.feeStop(k) === '2026-08-10' && fa === f809 && fb === fa && fa < f0
     && /2026-08-10부터/.test(sum1) && /<dd>미부과/.test(sum1) && /연체료 중지 중 · 2026-08-10부터/.test(tab)
-    && /연체료 중지 중\(08\.10부터\)/.test(pay) && /연체료 부과 중지/.test(CQ.CLOG[k][0].sum)]);
+    && /연체료 중지 중\(08-10부터\)/.test(pay) && /연체료 부과 중지/.test(CQ.CLOG[k][0].sum)]);
   CQ.feeToggle(k); const same = !CQ.feeStop(k) && !CQ.CSET[k].off.length && F('2026-08-10') === f0 && /연체료 부과 재개/.test(CQ.CLOG[k][0].sum);
   CQ.CSET[k].off.push({from: '2026-08-01', to: '2026-08-20'});   /* 지난 중지 구간(8/1 중지 · 8/20 재개) */
   const g19 = F('2026-08-19'), g31 = F('2026-08-31');
-  r6.push(['연체료 재개 — 같은 날 다시 켜면 중지가 없던 일 · 중지 구간(08.01~08.19)은 안 셈: 08.19까지 = 7/31까지 · 08.20부터 다시 셈',
+  r6.push(['연체료 재개 — 같은 날 다시 켜면 중지가 없던 일 · 중지 구간(08-01~08-19)은 안 셈: 08-19까지 = 7/31까지 · 08-20부터 다시 셈',
     same && g19 === F('2026-07-31') && g31 > g19 && !/연체료 중지 중/.test(CQ.CTR3month(c, k))]);
   const def = CQ.billTo(c).length === 1 && CQ.billTo(c)[0] === CQ.pplOf(c)[0] && /<dt>청구 이메일<\/dt><dd>[^<]*@/.test(CQ.CTR3sum(c, k));
   CQ.cx3Open(k, 'ppl'); const ph = CQ.cx3HTML(); CQ.cx3.ppl[0].bill = false; CQ.cx3Save();
@@ -1169,16 +1169,16 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   PR.prcOpen('elec', '본관701호'); PR.prc.amt = '0'; PR.prc.why = '퇴거 때 추정액으로 받음'; PR.prcApply();
   const R2 = PR.calc(m), r2 = R2.rows.find(r => r.no === '본관701호');
   r6.push(['일할 계산 — 금액을 직접 0원으로 고치면 그대로 · 사유 남음 · 검증 일치', r2.amt === 0 && r2.pro.why === '퇴거 때 추정액으로 받음' && R2.diff === 0]); }
-/* 퇴거 ② 해지일 8/20이면 8/19 정기 청구서가 일할 · 전기요금 08.10~08.20(11일)이 청구 전 기간 · 예상 금액은 비정기 청구서로 · 사유 없으면 안 됨 */
+/* 퇴거 ② 해지일 8/20이면 8/19 정기 청구서가 일할 · 전기요금 08-10~08-20(11일)이 청구 전 기간 · 예상 금액은 비정기 청구서로 · 사유 없으면 안 됨 */
 { const TM = new Function(stub + bare + '; seedJuly(); return {termOpen,termSave,unbilled,TERMS,BILLS,CTRS,termHTML,ISSUE,get tm(){return tm;},set f1b(v){f1.b=v;}};')();
   const c = TM.CTRS.find(x => x.no === '본관501호');
   TM.termOpen('b1본관501호'); TM.tm.out = '2026-08-20'; TM.termSave(); const noWhy = !TM.TERMS['b1본관501호'];
   const U = TM.unbilled(c, '2026-08-20', 'reg'), e = U.find(u => u.code === 'elec'), w = U.find(u => u.code === 'water');
   TM.tm.why = '이전'; TM.tm.est.elec = '180000'; const h = TM.termHTML(); TM.termSave();
   const row = TM.ISSUE().find(r => r.k === 'b1본관501호').lines.find(l => l.est), noAdh = !TM.BILLS.some(r => r.k === 'b1본관501호' && r.adhoc);
-  r6.push(['퇴거 ② 해지일 8/20(청구일 뒤) — 8/19 정기 청구서가 20/31일 일할 · 청구 전 기간: 전기요금 08.10~08.20 11일 · 수도요금 08.08~08.20 · 사유 없으면 안 됨 · 예상 공급가액 180,000원은 「전기요금 퇴거 예상분 (08.10~08.20)」 198,000(세금계산서 · 부가세 18,000)으로 8/19 정기 청구서에 실림(비정기 청구서 없음)',
+  r6.push(['퇴거 ② 해지일 8/20(청구일 뒤) — 8/19 정기 청구서가 20/31일 일할 · 청구 전 기간: 전기요금 08-10~08-20 11일 · 수도요금 08-08~08-20 · 사유 없으면 안 됨 · 예상 공급가액 180,000원은 「전기요금 퇴거 예상분 (08-10~08-20)」 198,000(세금계산서 · 부가세 18,000)으로 8/19 정기 청구서에 실림(비정기 청구서 없음)',
     noWhy && e && e.from === '2026-08-10' && e.days === 11 && w && w.from === '2026-08-08' && !/정산 항목 — /.test(h) && !/<div class="fl">청구 전 기간/.test(h) && /정기 청구서에 아래 금액이 들어가고/.test(h) && /<b>20일<\/b> \/ 31일 일할/.test(h) && !/\+ 부가세/.test(h)
-    && row && row.n === '전기요금 퇴거 예상분' && /\(08\.10~08\.20\)/.test(row.src) && row.amt === 198000 && row.supply === 180000 && row.vat === 18000 && noAdh && /예상 공급가액/.test(h) && TM.TERMS['b1본관501호'].out === '2026-08-20']);
+    && row && row.n === '전기요금 퇴거 예상분' && /\(08-10~08-20\)/.test(row.src) && row.amt === 198000 && row.supply === 180000 && row.vat === 18000 && noAdh && /예상 공급가액/.test(h) && TM.TERMS['b1본관501호'].out === '2026-08-20']);
   /* 위약금 · 원상복구비는 해지 패널에 없다 — 원장의 청구 추가로 */
   TM.termOpen('b1본관501호'); const th2 = TM.termHTML();
   r6.push(['해지 패널에 위약금 · 원상복구비 칸 없음(원장의 청구 추가로)', !/위약금/.test(th2) && !/원상복구비/.test(th2)]); }
@@ -1566,7 +1566,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const f = MV.RC.f, filt = f.b === 'b1' && f.ym === '2026-07' && f.ten === MV.normName('(주)비씨에이전시') && nAll > 1 && nOne === 1
     && /<span class="t">07-31 08:43<\/span><span class="nm">\(주\)비씨에이전시<\/span>/.test(one) && /<option value="[^"]*" selected>\(주\)비씨에이전시<\/option>/.test(one);
   MV.RC.f.ten = ''; const back = (MV.PAY13().match(/class="mqi /g) || []).length === nAll;
-  r6.push(['수납 처리 없음 — 수납 내역 · 미납 관리 더보기는 「입금 확인」 · 원장 수납 ▾는 과납 환불만 · 입금 확인은 그 임차인 입금만 거른 입금 매칭(비씨에이전시 7월은 07.31 한 건) · 전체 임차인으로 되돌림',
+  r6.push(['수납 처리 없음 — 수납 내역 · 미납 관리 더보기는 「입금 확인」 · 원장 수납 ▾는 과납 환불만 · 입금 확인은 그 임차인 입금만 거른 입금 매칭(비씨에이전시 7월은 07-31 한 건) · 전체 임차인으로 되돌림',
     /moreOpen\(/.test(h) && bc && sc && bc.map(i => i.t).join() === '입금 확인,청구서 보기,원장 보기' && !bc[0].off && !sc[0].off && sc[2].go.includes(`go('ctr-3/b1본관101호')`)
     && p2 && p2.map(i => i.t).join() === '입금 확인' && none && filt && back]); }
 /* 메뉴 — 정기 청구(정산 → 발행 → 마감, 순서대로)와 수납(입금 매칭 · 수납 내역 · 미납 관리, 아무 때나)을 나눈다 */
@@ -1593,7 +1593,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 { const MT = new Function(stub + bare + '; seedJuly(); return {CTR3,MORE,set tab3c(v){tab3c=v;}};')();
   MT.tab3c = '청구·수납'; MT.MORE.length = 0; const h = MT.CTR3('b1별관301호'); const m1 = MT.MORE.slice(); MT.MORE.length = 0; const h2 = MT.CTR3('b1본관101호'); const m2 = MT.MORE.slice();
   const due = m1.filter(m => m[0].t === '상세' && !m[0].off).length === 2 && m1.every(m => m[1].t === '청구서 보기') && m2.length && m2.every(m => m[0].off);
-  r6.push(['계약 상세 청구·수납 탭 — 비씨에이전시 6·7월 줄 · 납부마감일 칸 · 월 마감일 칸(6월 07.03) · 더보기(상세 · 청구서 보기) · 미납 없는 달은 상세 흐림 · 합계 줄 없음',
+  r6.push(['계약 상세 청구·수납 탭 — 비씨에이전시 6·7월 줄 · 납부마감일 칸 · 월 마감일 칸(6월 07-03) · 더보기(상세 · 청구서 보기) · 미납 없는 달은 상세 흐림 · 합계 줄 없음',
     /2026년 07월분/.test(h) && /2026년 06월분/.test(h) && /<div>납부마감일<\/div>/.test(h) && /<div>2026-07-31<\/div>/.test(h) && /<div>납부마감일<\/div><div>월 마감일<\/div>/.test(h) && /<div>2026-07-03<\/div>/.test(h) && due && !/<div>합계<\/div>/.test(h)]); }
 { const LF = new Function(stub + bare + '; seedJuly(); return {CTR3,f3,set tab3c(v){tab3c=v;},set g3All(v){g3All=v;}};')();
   LF.tab3c = '원장'; LF.g3All = true; const k = 'b1별관301호';
