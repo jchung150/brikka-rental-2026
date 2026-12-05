@@ -1407,7 +1407,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 /* 계약 상세 요약 — 기본정보(건물 · 건물주 · 이 달 청구일 · 납부마감일) · 사업자구분 · 렌트프리 · 기산일 · 보증금 3칸 · 중개사 · 메모 · 수정 패널이 저장됨 */
 { const CS = new Function(stub + bare + '; seedJuly(); return {CTR3,cx3Open,cx3Save,cx3HTML,ciOpen,ciSave,CTRS,get cx3(){return cx3;},get ci(){return ci;},set tab3c(v){tab3c=v;}};')();
   CS.tab3c = '요약'; const h = CS.CTR3('b1본관101호'), h8 = CS.CTR3('b1본관801호'), h4 = CS.CTR3('b1본관401호');
-  const CT = ['계약정보','임차인 정보','청구 · 입금','계약자 · 대리인','중개사','임대료 · 관리비 · 보증금','렌트프리 · 기산일','환불계좌','주차','냉난방기','메모'].map(t => h.indexOf(`<div class="ct">${t}`));
+  const CT = ['기본 정보','임차인 정보','청구 · 입금','계약자 · 대리인','중개사','임대료 · 관리비 · 보증금','렌트프리 · 기산일','임대료 인상 예약','환불계좌','주차','냉난방기','메모'].map(t => h.indexOf(`<div class="ct">${t}`));
   const cards = CT.every((x, i) => x >= 0 && (!i || x > CT[i - 1])) && !h.includes('<div class="ct">기본정보') && !/<dt>건물주<\/dt>/.test(h) && !/미납 잔액|보증금 납부마감일|일 남음|건물 설정 ·|수정 불가|대표임차인|억원/.test(h) && /<dt>상호<\/dt>/.test(h)
     && /<dt>청구일 · 마감일<\/dt><dd>당월 \d+일 · /.test(h) && /<dt>관리비 기산일/.test(h) && !/없음/.test(h);
   const vals = /<dt>사업자구분<\/dt><dd>법인/.test(h) && /임대료 \d+일<span class="lock">2025.08.01 - 2025.09.30/.test(h) && /<dt>임대료 기산일<\/dt><dd>2025.10.01/.test(h)
@@ -1640,7 +1640,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const d1 = TX.nbTx('biz') === '123-45-67890' && TX.nbTx('ceo') === '홍길동' && TX.nbTx('addr') === '서울 어딘가 1' && /세금계산서 정보/.test(TX.PRO2());
   TX.nb.owners.push({biz: '999-99-99999', n: '둘째', kind: '개인', share: '50'}); const d2 = TX.nbTx('biz') === '';
   TX.nbTxSet('jong', '비주거용 건물 임대업'); TX.nb.owners.pop(); const d3 = TX.nbTx('biz') === '' && TX.nbTx('jong') === '비주거용 건물 임대업';
-  TX.ncInit(); TX.nc.biz = '211-86-40519'; TX.ncLookup(); const ct = TX.nc.tm1 === 'account@bcagency.kr' && /세금계산서 받는 이메일/.test(TX.CTR2()) && /종사업장번호/.test(TX.CTR2());
+  TX.ncInit(); TX.nc.biz = '211-86-40519'; TX.ncLookup(); const ct = TX.nc.tm1 === 'account@bcagency.kr' && /세금계산서 이메일/.test(TX.CTR2()) && /종사업장번호/.test(TX.CTR2());
   TX.tab3c = '요약'; const c1 = TX.CTR3('b1본관301호'), c2 = TX.CTR3('b1본관501호');
   const ten = /<dt>세금계산서 이메일<\/dt><dd><span style="color:var\(--warn\)">미입력/.test(c1) && /kw\.tax@kwintl\.com · kw\.fin@kwintl\.com/.test(c2) && /<dt>종사업장번호<\/dt><dd>0002/.test(c2);
   r6.push(['세금계산서 발행 정보(명세변경 26) — 건물 요약에 발행 명의 카드 · 비면 기본 정보에 「세금계산서 발행 명의 미입력」 · 수정 패널(종사업장번호 4자리) · 등록 때 임대인 한 명이면 기본값(공동이면 비움 · 고치면 그대로) · 계약 등록에 받는 이메일 2칸 · 종사업장번호(기존 임차인이면 불러옴) · 계약정보에 받는 이메일 · 미입력 표시',
