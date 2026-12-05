@@ -1963,7 +1963,7 @@ function PRO3(id){
   </div>
   ${bOp(b.id)==='비운영중'?`<div class="fnd wa3"><span class="h">비운영중인 건물입니다</span>
     ${BOP[b.id].at.replace(/-/g,'.')} · ${BOP[b.id].why}. 청구서 발행 · 계약 등록 · 관리비 정산을 할 수 없습니다. 수납 · 미납 관리 · 환불 · 월 마감은 계속할 수 있습니다.
-    <span style="color:var(--pri);cursor:pointer;margin-left:6px;white-space:nowrap" onclick="tab3='요약';render();setTimeout(()=>{const e=document.getElementById('bops');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});},30)">운영 재개 →</span></div>`:''}
+    <span class="golk" onclick="tab3='요약';render();setTimeout(()=>{const e=document.getElementById('bops');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});},30)">운영 상태</span></div>`:''}
   <div class="tabs">
     ${T.map(t=>`<button class="${t===tab3?'on':''}" onclick="setTab('${t}')">${t}</button>`).join('')}
   </div>${body}`;
@@ -2939,7 +2939,7 @@ function pay10Head(sel){
     <select onchange="f10ym=this.value;render()">${[['2026-08','2026년 8월분'],['2026-07','2026년 7월분'],['2026-06','2026년 6월분']]
       .map(([v,t])=>`<option value="${v}" ${f10ym===v?'selected':''}>${t}</option>`).join('')}</select>
     <div class="act">${f10ym!=='2026-08'?'':(()=>{const un=(sel||[]).filter(x=>!SAVED[x.code]), gb=BUILDINGS.find(x=>x.id===f10b), gap=gb?uRest(gb):0;
-      if(gap>0) return `<span class="c2" style="margin:0 8px 0 0;color:var(--warn)">유닛 임대면적이 ${gap.toLocaleString('ko-KR')}㎡ 모자랍니다 · <span style="color:var(--pri);cursor:pointer" onclick="tab3='유닛';go('pro-3/${gb.id}')">유닛 탭으로 이동 →</span></span><button class="btn pri" disabled>정산 확정</button>`;
+      if(gap>0) return `<span class="c2" style="margin:0 8px 0 0;color:var(--warn)">유닛 임대면적이 ${gap.toLocaleString('ko-KR')}㎡ 모자랍니다 · <span class="golk" onclick="tab3='유닛';go('pro-3/${gb.id}')">유닛 탭</span></span><button class="btn pri" disabled>정산 확정</button>`;
       return `<button class="btn pri" ${un.length?'disabled':''} onclick="say('정산 확정 → 산출 결과를 고정합니다. 청구 건은 청구서 발행 때 만들어집니다')">정산 확정</button>`;})()}</div>
   </div>
   ${!sel?'':`<div class="itab">
@@ -3480,8 +3480,8 @@ function mvHTML(){
         ${Rw('상태',`<span class="bd ${MST[m.st]}">${m.st}</span>${m.st==='실패'?`<div class="c2" style="color:var(--danger);white-space:normal">${m.why}</div>`:''}`)}
         ${Rw('받는 사람',m.to.map(x=>`${x.n} &lt;${x.mail}&gt;`).join('<br>'))}
         ${Rw('채널',m.ch)}${Rw('관련 대상',m.rel)}${Rw('발송방식',m.how)}${Rw('담당자',m.by)}
-        ${m.of?Rw('원래 메일',`<span class="lk" onclick="mvOpen(${m.of})">${d8((MAIL_LOG.find(x=>x.id===m.of)||{at:''}).at)} 발송 →</span>`):''}
-        ${m.re?Rw('다시 보낸 메일',`<span class="lk" onclick="mvOpen(${m.re})">${d8((MAIL_LOG.find(x=>x.id===m.re)||{at:''}).at)} 발송 →</span>`):''}</div>
+        ${m.of?Rw('원래 메일',`<span class="golk" onclick="mvOpen(${m.of})">${d8((MAIL_LOG.find(x=>x.id===m.of)||{at:''}).at)} 발송</span>`):''}
+        ${m.re?Rw('다시 보낸 메일',`<span class="golk" onclick="mvOpen(${m.re})">${d8((MAIL_LOG.find(x=>x.id===m.re)||{at:''}).at)} 발송</span>`):''}</div>
       <div class="fg">
         <div style="border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px">
           <div style="font-weight:700;margin-bottom:8px">${m.subj}</div>
@@ -3611,8 +3611,8 @@ function repPanels(){
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn" style="width:800px">
     <div class="dh"><div><div class="t">월 마감 보고서</div><div class="s">${bd.name} · ${ymKo(ym)}</div></div><button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
-      ${!closed?`<div class="prev" style="margin:0 0 12px"><div class="pt">아직 마감 전입니다</div>숫자가 바뀔 수 있어 마감한 뒤에 보냅니다. 내용은 지금 볼 수 있습니다. <span class="lk" onclick="closeDrawer();f12='${ym}';go('pay-12')">청구 현황에서 마감 →</span></div>`
-        :sent?`<div class="prev" style="margin:0 0 12px"><div class="pt">${d8m('2026-'+sent)} 보냄</div>다시 보내면 발송 내역에 새 줄이 생깁니다. <span class="lk" onclick="closeDrawer();go('ntf-6')">발송 내역 →</span></div>`:''}
+      ${!closed?`<div class="prev" style="margin:0 0 12px"><div class="pt">아직 마감 전입니다</div>숫자가 바뀔 수 있어 마감한 뒤에 보냅니다. 내용은 지금 볼 수 있습니다. <span class="golk" onclick="closeDrawer();f12='${ym}';go('pay-12')">청구 현황</span></div>`
+        :sent?`<div class="prev" style="margin:0 0 12px"><div class="pt">${d8m('2026-'+sent)} 보냄</div>다시 보내면 발송 내역에 새 줄이 생깁니다. <span class="golk" onclick="closeDrawer();go('ntf-6')">발송 내역</span></div>`:''}
       <div class="fg" style="margin-bottom:12px">
         <div class="fr"><span class="fk">받는 사람</span><span class="fv">${to.length?to.map(x=>`${x.n} &lt;${x.mail}&gt;`).join(', '):'없음'}</span></div>
         ${miss.length?`<div class="fr"><span class="fk"></span><span class="c2" style="margin:0;white-space:normal;color:var(--warn)">이메일이 없어 받지 못하는 임대인: ${miss.map(x=>x.n).join(', ')}${to.length?'':' — 임대인 이메일을 넣어야 보낼 수 있습니다'}</span></div>`:''}
@@ -3872,7 +3872,7 @@ function TMPREP(){
 /* ═══ UI/UX 정보 (임시) — 발견사항_261201.md 공통(C) 기준을 한 화면에 모은 대표 검토용. 검토가 끝나면 지운다 ═══ */
 /* 임시 — 사용 매뉴얼 초안. 처음 시작할 때와 매달 할 일을 순서대로. 단계마다 어디서 · 무엇을 · 놓치기 쉬운 점 하나 */
 function TMPMAN(){
-  const L=(t,to)=>`<span class="c" style="color:var(--pri);cursor:pointer" onclick="go('${to}')">${t} →</span>`;
+  const L=(t,to)=>`<span class="golk" onclick="go('${to}')">${t}</span>`;
   const step=(n,t,where,body,tip)=>`<div style="display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)">
       <div style="flex:none;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">${n}</div>
       <div style="min-width:0;line-height:1.7"><div style="font-weight:700;font-size:15px">${t}</div>
@@ -4088,7 +4088,7 @@ function DASH1(){
       ${BUILDINGS.map(b=>`<option value="${b.id}" ${fdb===b.id?'selected':''}>${b.name}</option>`).join('')}</select></div>
   <div class="two" style="grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">${top}</div>
   <div class="dgrid">${cards.join('')}</div>
-  <div class="card"><div class="ct">최근 변경 이력<span class="sub">최근 10건</span><span class="ca"><span class="lk" style="font-weight:400;font-size:12px" onclick="go('rec-1')">전체보기 →</span></span></div>
+  <div class="card"><div class="ct">최근 변경 이력<span class="sub">최근 10건</span><span class="ca"><span class="golk" style="font-size:12px" onclick="go('rec-1')">변경 이력</span></span></div>
     <div class="tw">${recTable(H,'dash',0,'이력이 없습니다')}</div></div>
   <div class="hint">
     직원에게 가는 알림은 이 화면 하나입니다. 메일이나 팝업으로 따로 알리지 않습니다. 처리하면 그 줄이 사라지고, 건수가 0인 항목은 보이지 않습니다.<br>
@@ -4597,22 +4597,22 @@ function PAY1(){
   </div>
   ${!PAST_CTX&&rcOpenB(f1.b)?`<div class="fnd wa3"><span class="h">미매칭 입금 ${rcOpenB(f1.b)}건이 있습니다</span>
     확정하지 않은 입금은 이 청구서의 미납 · 연체료에 반영되지 않습니다. 발행은 막지 않습니다.
-    <b class="lk" onclick="RC.f.b='${f1.b}';RC.f.ym=rcOpenLast();RC.f.ten='';go('pay-13')">입금 매칭으로 이동 →</b></div>`:''}
+    <span class="golk" onclick="RC.f.b='${f1.b}';RC.f.ym=rcOpenLast();RC.f.ten='';go('pay-13')">입금 매칭</span></div>`:''}
   ${PAST_CTX?(lk?`<div class="fnd"><span class="h">${ic('lock',14)} 마감된 회차입니다</span>
     ${ymL}은 ${lk.at.replace('-','.')}에 마감했습니다(${lk.by}). 발행한 청구서를 볼 수만 있습니다.
-    고치려면 청구 현황에서 <b>마감 취소</b>를 먼저 하세요. <b class="lk" onclick="f12='${PAST_CTX}';go('pay-12')">청구 현황으로 이동 →</b></div>`
+    고치려면 청구 현황에서 <b>마감 취소</b>를 먼저 하세요. <span class="golk" onclick="f12='${PAST_CTX}';go('pay-12')">청구 현황</span></div>`
    :`<div class="fnd wa3"><span class="h">발행이 끝난 회차입니다</span>
     ${ymL} 청구서는 이미 발행했습니다. 입금이 없는 청구서는 더보기의 <b>청구서 취소</b>로 취소할 수 있습니다.</div>`):''}
   ${stop?`<div class="fnd wa3"><span class="h">비운영중인 건물입니다</span>
     ${BN(f1.b)}은 ${BOP[f1.b].at.replace(/-/g,'.')}부터 비운영중입니다(${BOP[f1.b].why}). 청구서를 발행할 수 없습니다.
-    <b class="lk" onclick="go('pro-3/${f1.b}')">건물 상세로 이동 →</b></div>`:''}
+    <span class="golk" onclick="go('pro-3/${f1.b}')">건물 상세</span></div>`:''}
   ${ok?'':`<div class="fnd"><span class="h">정산이 확정되지 않았습니다</span>
     ${BN(f1.b)}의 2026년 8월 정산 상태는 <b>${P.settle}</b>입니다.
     정산을 확정해야 정산 항목의 금액이 확정되고 청구서를 발행할 수 있습니다.
-    <b class="lk" onclick="go('pay-10')">관리비 정산으로 이동 →</b></div>`}
+    <span class="golk" onclick="go('pay-10')">관리비 정산</span></div>`}
   ${dues.length?`<div class="fnd wa3"><span class="h">미납이 있는 계약 ${dues.length}건 · ${won(dueSum)}</span>
     청구서에 <b>별도 안내</b>로 표기됩니다. <b>청구 합계에는 포함되지 않습니다.</b>
-    <b class="lk" onclick="go('pay-2')">미납 관리로 이동 →</b></div>`:''}
+    <span class="golk" onclick="go('pay-2')">미납 관리</span></div>`:''}
   ${overs.length?`<div class="fnd"><span class="h">과납이 있는 계약 ${overs.length}건 · ${won(overSum)}</span>
     청구서에 <b>별도 안내</b>로 표기됩니다. <b>청구 합계와 세금계산서에는 넣지 않습니다.</b>
     과납은 발행할 때 이 청구에 먼저 배분해, 임차인이 낼 돈만 줄어듭니다.</div>`:''}
@@ -5319,7 +5319,7 @@ function PAY13_0(){
       return left?`<div class="fnd wa3"><span class="h">${B[r.biz].n} 남은 미납액 ${won(left)}</span>
         이 입금으로 채우지 못한 청구가 있습니다. 수납 내역·미납 관리에서 확인하세요.</div>`:'';})()}
     <div class="hint">배분 후 미납·과납액은 지금 원장 기준입니다. 남은 돈은 −로 적습니다. 계약별 납부상태는 수납 내역에서 봅니다.
-      <b class="lk" onclick="go('pay-6')">수납 내역으로 이동 →</b></div>`;
+      <span class="golk" onclick="go('pay-6')">수납 내역</span></div>`;
   }else if(x.mis){
     const rf=x.mis.refund;
     panel=`<div class="card"><div class="cc" style="padding:18px 20px">
@@ -5391,9 +5391,9 @@ function PAY13_0(){
   return head+`
   ${lk?`<div class="fnd"><span class="h">${ic('lock',14)} 마감된 회차입니다</span>
     ${RC.f.ym.replace('-','년 ').replace(/년 0/,'년 ')}월은 ${lkc.at.replace('-','.')}에 마감했습니다(${lkc.by}). 입금을 확정·무시하거나 고칠 수 없고 볼 수만 있습니다.
-    고치려면 청구 현황에서 <b>마감 취소</b>를 먼저 하세요. <b class="lk" onclick="f12='${RC.f.ym}';go('pay-12')">청구 현황으로 이동 →</b></div>`
+    고치려면 청구 현황에서 <b>마감 취소</b>를 먼저 하세요. <span class="golk" onclick="f12='${RC.f.ym}';go('pay-12')">청구 현황</span></div>`
   :allDone?`<div class="fnd"><span class="h">모든 입금을 처리했습니다</span>
-    계약별로 다 받았는지는 수납 내역에서 확인하세요. <b class="lk" onclick="go('pay-6')">수납 내역으로 이동 →</b></div>`:''}
+    계약별로 다 받았는지는 수납 내역에서 확인하세요. <span class="golk" onclick="go('pay-6')">수납 내역</span></div>`:''}
   <div class="mw">
     <div class="mq"><div class="mqh">대기열 <span class="c2" style="margin:0">입금일시 순</span></div>${queue}${PG13.pager}
 </div>
@@ -5498,7 +5498,7 @@ function PAY6_0(){
   </div>
   ${waitN?`<div class="fnd wa3"><span class="h">확정 전 입금 ${waitN}건</span>
     아직 기록되지 않은 입금이 있어 이미 낸 계약도 <b>미납</b>으로 보일 수 있습니다.
-    <b class="lk" onclick="go('pay-13')">입금 매칭으로 이동 →</b></div>`:''}
+    <span class="golk" onclick="go('pay-13')">입금 매칭</span></div>`:''}
   ${!rows.length?`<div class="tbl"><div class="empty"><div class="t">${has?'조건에 맞는 계약이 없습니다':'이 달의 청구가 없습니다'}</div>
      ${has?'다른 납부상태를 선택해 보세요.':'청구서를 발행하면 계약별 수납 상태가 표시됩니다.'}</div></div>`
   :`<div class="tbl schl">
@@ -5977,7 +5977,7 @@ function PAY2(){
   </div>
   ${waitN?`<div class="fnd wa3"><span class="h">확정 전 입금 ${waitN}건</span>
     아직 기록되지 않은 입금이 있어 이미 낸 계약도 미납으로 보입니다.
-    <b class="lk" onclick="go('pay-13')">입금 매칭으로 이동 →</b></div>`:''}
+    <span class="golk" onclick="go('pay-13')">입금 매칭</span></div>`:''}
   ${!rows.length?`<div class="tbl"><div class="empty"><div class="t">${!has?'자료가 없습니다':f2.dd?`${f2.dd}일 이상 밀린 계약이 없습니다`:'미납이 없습니다'}</div>
      ${!has?'목업 자료는 카리나빌딩 · 뉴진스하우스뿐입니다.':f2.dd?'연체일수 필터를 바꿔 보세요.':'모든 계약이 완납 상태이고 연체료도 없습니다.'}</div></div>`
   :`<div class="tbl schl">
@@ -6658,7 +6658,7 @@ const F7ST=[['','전체 납부상태'],['미납·부분납','미납 · 부분납
 const billTo=c=>pplOf(c).filter((x,i)=>x.bill!=null?x.bill:i===0);
 /* 연체료 중지 안내 — 중지 중일 때만 청구·수납 탭 위에 한 줄 → 19 */
 function feeStopNote(k){const st=feeStop(k);
-  return st?`<div class="fnd"><span class="h">연체료 중지 중 · ${st.replace(/-/g,'.')}부터</span>재개할 때까지 이 계약의 연체료를 세지 않습니다. <b class="lk" onclick="tab3c='요약';render()">요약 › 임대정보에서 재개 →</b></div>`:'';}
+  return st?`<div class="fnd"><span class="h">연체료 중지 중 · ${st.replace(/-/g,'.')}부터</span>재개할 때까지 이 계약의 연체료를 세지 않습니다. <span class="golk" onclick="tab3c='요약';render()">요약 탭</span></div>`:'';}
 /* 연체료 중지 · 재개 — 요약 › 임대정보의 연체료 부과 토글. 누르면 바로 바뀌고 그날(오늘)이 중지일 · 재개일이다. 사유 · 패널 없음 → 19
    같은 날 다시 켜면 그 중지는 없던 일로 지운다 */
 function feeToggle(k){const S=csetOf(k), st=feeStop(k);
@@ -6698,7 +6698,7 @@ function CTR3monthT(c,k){
   <div class="hint">달마다 청구액·수납액·미납액을 봅니다. 줄을 누르면 항목별로 펼쳐집니다. 기간 필터는 청구년월 기준입니다(최근 3개월 = 이 달 포함 3개 달의 청구서). 월 마감일은 그 달을 마감한 날입니다(마감 전이면 「마감 전」). 마감한 달의 미납은 다음 달 이월 미납액으로 넘어갑니다. 미납이나 연체료가 있는 달은 더보기의 <b>상세</b>로 그 달의 내역을 봅니다.<br>
     다음 달 청구서를 발행하기 전이면 그 달 줄(청구서 발행 전)에 이월 미납액만 보이고, 마감 뒤에 받은 돈은 거기에 붙습니다.<br>
     돈을 기록하는 일(청구 · 수납, 보증금)은 원장 탭에서 합니다.<br>
-    연체료를 중지한 계약은 맨 위에 안내가 보입니다. 중지 · 재개는 요약 › 임대정보의 <b>연체료 부과</b> 줄에서, 청구서 메일 받는 사람은 요약 › 담당자에서 정합니다.</div>`;
+    연체료를 중지한 계약은 맨 위에 안내가 보입니다. 중지 · 재개는 요약 › 기본 정보의 <b>연체료 부과</b>에서, 청구서 메일 받는 사람은 요약 › 담당자에서 정합니다.</div>`;
 }
 /* CTR-3 요약 탭 — 계약·임대 정보. 잔액은 원장에서 */
 /* 계약의 주차 약정 · 냉난방기 구분 — 목업 예시값. 등록 차량은 건물 주차 탭과 같은 기록(VEH) → CTR-3 · PRO-3 */
@@ -7093,7 +7093,7 @@ function CTR3sum(c,k){
       <dt>임대료</dt><dd>${fx('임대료')}</dd>
       <dt>고정관리비</dt><dd>${fx('고정관리비')}</dd>
       <dt>보증금</dt><dd>${won(ctrDeposit(c))}</dd>
-      <dt>보증금 잔액</dt><dd>${won(L.bal.임대보증금)}${depNo?` <span style="color:var(--danger)">예치 기록 없음</span> <span class="lk" onclick="tab3c='원장';render()">원장에서 보증금 예치 →</span>`:''}</dd>
+      <dt>보증금 잔액</dt><dd>${won(L.bal.임대보증금)}${depNo?` <span style="color:var(--danger)">예치 기록 없음</span> <span class="golk" onclick="tab3c='원장';render()">원장</span>`:''}</dd>
       <dt>보증금 반환일</dt><dd>${d8(ctrDepRet(c))}</dd>
       <dt>청구일 · 마감일</dt><dd>${bn.billDay} · ${bn.dueDay}</dd></dl>`,rentEd);
   const rfx=c.rf&&c.from, rfIt=rfx?[c.rf.rent&&'임대료',c.rf.mgmt&&'고정관리비',c.rf.vars&&'정산 항목'].filter(Boolean).join(' · '):'';
@@ -7108,8 +7108,7 @@ function CTR3sum(c,k){
   const park=card('주차',`<dl class="dl">
       <dt>무료 주차</dt><dd>${CPARK[k]?`${CPARK[k].free}대`:dash}</dd>
       ${(V=>{const over=CPARK[k]?vehCnt(V).fr-CPARK[k].free:0;   /* 차량 목록은 주차 탭에서 — 여기는 대수와 경고만 */
-        return `<dt>등록 차량</dt><dd>${V.length?vehCntTx(V):dash}${over>0?` <span class="bd wa">무료 ${over}대 초과</span>`:''}${V.some(v=>!v.own||!v.tel)?' <span class="bd wa2">연락처 미확인</span>':''}
-          <span class="lock">${c.vehP?`${d8(c.base)} 시작일에 옮겨집니다 · `:''}<span class="plk" style="text-decoration:underline" onclick="tab3c='주차';render()">주차 탭에서 보기 →</span></span></dd>`;})(c.vehP||vehOf(k))}
+        return `<dt>등록 차량</dt><dd>${V.length?vehCntTx(V):dash}${over>0?` <span class="bd wa">무료 ${over}대 초과</span>`:''}${V.some(v=>!v.own||!v.tel)?' <span class="bd wa2">연락처 미확인</span>':''}</dd>`;})(c.vehP||vehOf(k))}
     </dl>`,moreCell([{t:'수정',go:`cpkOpen('${k}')`}]));
   const hv=card('냉난방기',`<dl class="dl">
       ${(H=>H.length?H.map(x=>`<dt>${x.n}</dt><dd>${x.q}대 · ${x.t}${x.m?`<span class="lock">${x.m}</span>`:''}</dd>`).join('')

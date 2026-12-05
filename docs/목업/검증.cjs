@@ -864,7 +864,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 { const PC = new Function(stub + bare + '; seedJuly(); return {CTR3,MORE,set tab3c(v){tab3c=v;}};')();
   PC.tab3c = '요약'; PC.MORE.length = 0; const h = PC.CTR3('b1본관801호'), card = h.slice(h.indexOf('<div class="ct">주차'), h.indexOf('<div class="ct">냉난방기'));
   r6.push(['요약 탭 주차정보 카드 — 무료 주차 대수 · 「총 4대 · 무료 3대 + 월정액 1대」 · 주차 탭에서 보기 · 차량번호 목록 없음 · 더보기에 차량 추가 없음',
-    /<dt>무료 주차<\/dt>/.test(card) && /총 4대 · 무료 3대 \+ 월정액 1대/.test(card) && /주차 탭에서 보기/.test(card) && !/10버3291/.test(card)
+    /<dt>무료 주차<\/dt>/.test(card) && /총 4대 · 무료 3대 \+ 월정액 1대/.test(card) && !/탭에서 보기/.test(card) && !/10버3291/.test(card)
     && !PC.MORE.some(m => m.some(i => i.t === '차량 추가'))]); }
 /* 전체 펼치기는 머리글 왼쪽 화살표 · 청구서 발행의 전체 선택은 머리글 체크박스 */
 { const TG = new Function(stub + bare + '; seedJuly(); return {PAY1,PAY2,PAY6,PRO3,CTR3,sel1,set tab3(v){tab3=v;},set tab3c(v){tab3c=v;},set f1b(v){f1.b=v;}};')();
