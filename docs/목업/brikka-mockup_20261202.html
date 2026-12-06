@@ -6066,7 +6066,7 @@ function ctrTbl(all,key,per,sig,emp){
   const BA=id=>(BUILDINGS.find(x=>x.id===id)||{}).alias||'';
   const d8=d=>d;
   return `<div class="tbl"><div class="tw"><table class="nowr">
-    <thead><tr><th>만료까지 <span class="so">⇅</span></th><th>계약고유이름</th><th>계약상태</th><th>계약 조건 <span class="c2" style="margin:0">(부가세 포함)</span></th><th class="c">더보기</th></tr></thead>
+    <thead><tr><th>만료까지 <span class="so">↑</span></th><th>계약고유이름</th><th>계약상태</th><th>계약 조건 <span class="c2" style="margin:0">(부가세 포함)</span></th><th class="c">더보기</th></tr></thead>
     <tbody>${rows.map(({c,end,dd})=>`<tr onclick="tab3c='요약';go('ctr-3/${ckey(c)}')">
       <td>${c.st==='진행중'?ddBadge(end):'<span style="color:var(--faint)">—</span>'}</td>
       <td>${cnameHTML(BA(c.b),c.no,c.ten)}</td>
