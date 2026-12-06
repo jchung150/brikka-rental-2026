@@ -2008,10 +2008,9 @@ let VEH=[
  {id:31,k:'b1별관201호',own:'',plate:'68보8329',tel:'010-3600-3593',model:'아우디 A5',loc:'기계식',fee:'무료'}];
 let vehSeq=32;
 const vehOf=k=>VEH.filter(v=>v.k===k);
-/* 건물의 주차 현황 — 「등록 대수 / 면수」를 전체 · 지상 · 지하 · 기계식 한 줄씩(구분이 늘어도 아래로만 길어진다). 진행중 · 준비중 계약, 주차구분 기타(건물 밖)는 뺀다. 주차 탭 「주차 현황 확인」 버튼의 패널 */
+/* 건물의 주차 현황 — 「등록 대수 / 면수」를 전체 · 지상 · 지하 · 기계식 한 줄씩(구분이 늘어도 아래로만 길어진다). 진행중 · 준비중 계약, 주차구분 기타(건물 밖)는 뺀다. 주차 탭 「주차 현황 확인」 패널 */
 const vehStat=b=>{const V=VEH.filter(v=>(c=>c&&c.b===b.id&&(c.st==='진행중'||c.st==='준비중'))(ctrOfK(v.k))), n=l=>V.filter(v=>v.loc===l).length;
   return [['전체',n('지상')+n('지하')+n('기계식'),b.park],['지상',n('지상'),b.pk.up],['지하',n('지하'),b.pk.down],['기계식',n('기계식'),b.pk.mech]];};
-const vehStatHTML=b=>`<div style="border:1px solid var(--line);border-radius:8px;margin:0 0 14px;overflow:hidden">${vehStat(b).map(([t,n,c],i)=>`<div style="display:flex;justify-content:space-between;padding:7px 12px;${i?'border-top:1px solid var(--line-2)':'font-weight:600;border-bottom:1px solid var(--line)'}"><span${i?' class="c2" style="margin:0"':''}>${t}</span><span style="white-space:nowrap;font-variant-numeric:tabular-nums${n>c?';color:var(--warn)':''}">${n}대 / ${c}면</span></div>`).join('')}</div>`;
 const ctrOfK=k=>CTRS.find(c=>ckey(c)===k);
 let vh=null;
 /* fixK — 계약 상세에서 열면 그 계약으로 정해져 있다 */
@@ -2061,7 +2060,7 @@ function vdHTML(){
         ${R('요금부과',v.fee==='월정액'?'<span class="bd wa2">월정액</span>':'<span class="bd mu">무료</span>')}</div>
       <div class="fg"><div class="fl">비상 연락</div>${R('차량 소유자',v.own||miss)}${R('연락처',v.tel||miss)}</div>
       <div class="fg"><div class="fl">계약</div>${R('계약고유이름',c?`<span class="plk" onclick="closeDrawer();tab3c='요약';go('ctr-3/${v.k}')">${cnameHTML(b.alias,c.no,c.ten)}</span>`:'—')}
-        ${R('무료 주차',cp.free!=null?`${cp.free}대`:'—')}${R('등록 차량',vehCntTx(vehOf(v.k)))}</div>
+        ${R('무료 주차',cp.free!=null?`${cp.free}대 제공`:'—')}${R('등록 차량',vehCntTx(vehOf(v.k)))}</div>
     </div>
     <div class="df">${vd.del?`<span style="margin-right:auto;font-size:13px;color:var(--danger)">${v.plate} 차량을 지웁니다. 되돌릴 수 없습니다</span>
       <button class="btn danger" onclick="vehDel(${v.id})">삭제</button><button class="btn" onclick="vd.del=false;render(true)">취소</button>`
@@ -2072,9 +2071,23 @@ function vdHTML(){
 let vsB='';
 function vsOpen(bid){vsB=bid;DRAWER='vstat';render(true);}
 function vsHTML(){const b=BUILDINGS.find(x=>x.id===vsB); if(DRAWER!=='vstat'||!b) return '';
+  const cs=CTRS.filter(c=>c.b===b.id&&(c.st==='진행중'||c.st==='준비중')), V=VEH.filter(v=>cs.some(c=>ckey(c)===v.k)), In=V.filter(v=>v.loc!=='기타');
+  const [all,...parts]=vehStat(b), left=all[2]-all[1], num='white-space:nowrap;font-variant-numeric:tabular-nums';
+  const bar=(n,c)=>`<div style="flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden"><div style="height:100%;width:${c?Math.min(100,Math.round(n/c*100)):0}%;background:var(--${n>c?'warn':'pri'})"></div></div>`;
+  const R=(k,val)=>`<div class="fr"><span class="fk">${k}</span><span class="fv">${val}</span></div>`;
+  const rows=cs.map(c=>{const k=ckey(c), x=vehCnt(vehOf(k)), free=(CPARK[k]||{}).free||0; return {c,k,x,free};}).filter(r=>r.x.n||r.free);
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
     <div class="dh"><div><div class="t">주차 현황</div><div class="s">${b.name}</div></div><button class="x" onclick="closeDrawer()">✕</button></div>
-    <div class="db">${vehStatHTML(b)}</div>
+    <div class="db">
+      <div class="fg"><div class="fl">주차면 사용</div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin:2px 0 12px"><span style="font-size:22px;font-weight:700;${num}${all[1]>all[2]?';color:var(--warn)':''}">${all[1]}대 / ${all[2]}면</span><span class="c2" style="margin:0">${left>=0?`잔여 ${left}면`:`${-left}대 초과`}</span></div>
+        ${parts.map(([t,n,c])=>`<div style="display:flex;align-items:center;gap:12px;padding:6px 0"><span style="width:52px;color:var(--muted)">${t}</span>${bar(n,c)}<span style="width:92px;text-align:right;${num}${n>c?';color:var(--warn)':''}">${n}대 / ${c}면</span></div>`).join('')}</div>
+      <div class="fg"><div class="fl">요금부과</div>${R('무료',`${In.filter(v=>v.fee==='무료').length}대`)}${R('월정액',`${In.filter(v=>v.fee==='월정액').length}대`)}</div>
+      <div class="fg"><div class="fl">그 밖</div>${R('건물 밖 주차',`${V.length-In.length}대`)}${R('연락처 미확인',`${V.filter(v=>!v.own||!v.tel).length}대`)}</div>
+      <div class="fg"><div class="fl">계약별 등록 차량</div>
+        ${rows.length?`<table style="width:100%;font-size:13px"><thead><tr><th>계약고유이름</th><th class="r">무료 / 제공</th><th class="r">월정액</th><th class="r">기타</th></tr></thead><tbody>
+        ${rows.map(({c,k,x,free})=>`<tr><td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="golk" onclick="closeDrawer();setFpk('k','${k}')">${c.no} · ${c.ten}</span></td><td class="r" style="${num}${x.fr>free?';color:var(--warn);font-weight:600':''}">${x.fr}대 / ${free}대</td><td class="r" style="${num}">${x.mo}대</td><td class="r" style="${num}">${x.et}대</td></tr>`).join('')}</tbody></table>`:'<div class="c2" style="margin:0">등록된 차량이 없습니다</div>'}</div>
+    </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button></div>
   </div></div>`;}
 function vehHTML(){
@@ -2090,7 +2103,6 @@ function vehHTML(){
     <div class="db">
       ${F('계약',fixed?`<span class="fv">${cname(b.alias,fixed.no,fixed.ten)}</span>`
         :`<select onchange="vehPick(this.value)"><option value="">계약을 고르세요</option>${cs.map(c=>`<option value="${ckey(c)}" ${vh.k===ckey(c)?'selected':''}>${cname(b.alias,c.no,c.ten)}${c.st==='준비중'?' (준비중)':''}</option>`).join('')}</select>`,'k',1)}
-      ${vh.k?`<div class="fr"><span class="fk">무료 주차</span><span class="fv">${(CPARK[vh.k]||{}).free!=null?(CPARK[vh.k].free+'대'):'—'}</span></div><div class="fr"><span class="fk">등록 차량</span><span class="fv">${vehCntTx(vehOf(vh.k))}</span></div>`:''}
       ${F('차량번호',T('plate','예: 12가3456','ws'),'plate',1)}
       ${F('차량 소유자',T('own','','ws'),'own',1)}
       ${F('연락처',`<input type="text" class="ws" value="${vh.tel}" placeholder="010-0000-0000" oninput="this.value=fmtTel(this.value);vh.tel=this.value">`,'tel',1)}
