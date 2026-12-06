@@ -1364,7 +1364,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   BE.beOpen('b1', 'mgmt'); BE.be.f.me = '2028-02-29'; BE.beSave();
   r6.push(['요약 카드 수정 — 별칭 중복 막힘 · 지번 저장 · 기계식 6 → 총 주차면 다시 계산 · 지분 100% 아니면 막힘 · 채권 10억 · 공용시설 추가·삭제 · 위탁운영계약 종료일',
     dup && b.addr2 === '지번 바꿈' && pk && sh && b.owners[0].share === 50 && b.bondNow === 1e9 && fac && !b.fac.includes('라운지') && b.mgmtEnd === '2028-02-29']); }
-/* 주차 탭 — 실제 명부 31대를 한 줄에 한 대씩(계약 · 차량번호 순 · 계약은 칸) · 계약을 고르면 대수 · 무료 초과는 표 위 안내(누르면 그 계약) · 기타(건물 밖 · 본관501호 호텔 1대)는 무료 대수에 안 셈 → 명세변경 22 · 연락처 미확인 · 새로 넣을 때는 무료 초과 막힘 · 차량번호 중복 막힘 · 필터 */
+/* 주차 탭 — 실제 명부 31대를 한 줄에 한 대씩(계약 · 차량번호 순 · 계약은 칸) · 계약을 고르면 대수 · 무료 초과는 표 위 안내(누르면 그 계약) · 주차구분은 지상 · 지하 · 기계식뿐(기타 없음) · 연락처 미확인 · 새로 넣을 때는 무료 초과 막힘 · 차량번호 중복 막힘 · 필터 */
 { const PT = new Function(stub + bare + '; return {PRO3,vsOpen,vsHTML,vehOpen,vehSave,vehErrs,vehWarn,vehHTML,vehPick,vehDel,vehOf,vdOpen,vdHTML,CPARK,get vh(){return vh;},set tab3(v){tab3=v;},get fpk(){return fpk;},get VEH(){return VEH;}};')();
   PT.tab3 = '요약'; const sum = PT.PRO3('b1'); PT.tab3 = '주차'; const h0 = PT.PRO3('b1');
   const order = h0.indexOf('>유닛<') < h0.indexOf('>주차<') && h0.indexOf('>주차<') < h0.indexOf('>청구항목<');
@@ -1372,21 +1372,18 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   const flat = rows === 10 && /class="pgr"/.test(h0) && />4<\/button>/.test(h0) && /<th>차량번호<\/th><th>차량 소유자<\/th><th>연락처<\/th><th>차종<\/th><th>계약고유이름<\/th><th>주차구분<\/th>/.test(h0)
     && !/class="grp"/.test(h0) && !/전체 (펼치기|접기)/.test(h0) && !/무료 \d+대 초과/.test(h0) && !/무료 주차를 넘은 계약/.test(h0)
     && h0.includes('10버3291') && /미확인/.test(h0) && !/주차면 32|등록 31대/.test(h0) && /\+ 차량 추가/.test(h0) && !/전체 요금부과/.test(h0);
-  PT.fpk.k = 'b1본관501호'; const h1 = PT.PRO3('b1'); const pick = !/무료 \d+대 · 월정액/.test(h1) && !/10버3291/.test(h1) && /기타 · 아난티 호텔/.test(h1);
+  PT.fpk.k = 'b1본관501호'; const h1 = PT.PRO3('b1'); const pick = !/무료 \d+대 · 월정액/.test(h1) && !/10버3291/.test(h1) && /202호8010/.test(h1) && !/기타|아난티/.test(h1) && !/<option[^>]*>기타/.test(h0);
   PT.fpk.k = '';
   PT.CPARK['b1본관801호'].free = 2; const h2 = PT.PRO3('b1'); PT.CPARK['b1본관801호'].free = 3;
   const over = !/무료 주차를 넘은 계약/.test(h2);
   PT.vdOpen('b1', 1); const hd = PT.vdHTML(); const det = /비상 연락/.test(hd) && /이한용/.test(hd) && /무료 주차<\/span><span class="fv">3대 제공/.test(hd) && /등록 차량<\/span>/.test(hd) && !/이 계약 차량/.test(hd);
   PT.vehOpen('b1'); Object.assign(PT.vh, {k:'b1본관801호', plate:'99거9999', own:'홍길동', tel:'010-0000-0001', loc:'지하'}); const fee0 = PT.vh.fee === '' && /요금부과를 고르세요/.test(PT.vehErrs().fee); PT.vh.fee = '무료'; PT.vehPick('b1본관801호'); const hv = PT.vehHTML();
   const overFree = fee0 && PT.vh.fee === '무료' && /무료 주차 3대를 모두 썼습니다\. 저장하면 무료 1대 초과로 등록됩니다/.test(hv) && !PT.vehErrs().fee
-    && !/\d+대 \/ \d+면/.test(hv) && /주차 현황<\/button><button class="btn pri"/.test(h0) && (PT.vsOpen('b1'), (v => />30대 \/ 32면<\/span>/.test(v) && /잔여 2면/.test(v) && /기계식<\/span>.*?>27대 \/ 27면/.test(v) && /계약별 등록 차량/.test(v) && /본관801호 · [^<]*<\/span><\/td><td[^>]*>3대 \/ 3대/.test(v) && !/그 밖/.test(v) && /무료<\/span>.*?>24대 \/ 31대/.test(v) && /기타<\/span>.*?>1대 \/ 31대/.test(v))(PT.vsHTML())) && /계약을 고르세요/.test(hv) && /주차구분을 고르세요/.test(hv) && !/무료 주차<\/span>/.test(hv) && !/등록 차량<\/span>/.test(hv);
+    && !/\d+대 \/ \d+면/.test(hv) && /주차 현황<\/button><button class="btn pri"/.test(h0) && (PT.vsOpen('b1'), (v => />31대 \/ 32면<\/span>/.test(v) && /잔여 1면/.test(v) && /기계식<\/span>.*?>27대 \/ 27면/.test(v) && /계약별 등록 차량/.test(v) && /본관801호 · [^<]*<\/span><\/td><td[^>]*>3대 \/ 3대/.test(v) && !/그 밖/.test(v) && /무료<\/span>.*?>24대 \/ 31대/.test(v) && /월정액<\/span>.*?>7대 \/ 31대/.test(v) && !/기타/.test(v))(PT.vsHTML())) && /계약을 고르세요/.test(hv) && /주차구분을 고르세요/.test(hv) && !/무료 주차<\/span>/.test(hv) && !/등록 차량<\/span>/.test(hv);
   PT.vh.plate = '10버3291'; const dupP = /이미 등록된/.test(PT.vehErrs().plate || '');
   PT.vh.plate = '99거9999'; PT.vehSave(); const nv = PT.vehOf('b1본관801호').slice(-1)[0]; PT.vehOpen('b1', nv.id); const ok = PT.vehOf('b1본관801호').length === 5 && !/무료 주차를 넘은 계약/.test(PT.PRO3('b1')) && /저장하면 무료 1대 초과로 등록됩니다/.test(PT.vehHTML()) && (PT.vh.fee = '월정액', !PT.vehWarn()) && (PT.vehOpen('b1', 4), /이 계약은 무료 주차 3대를 넘어 무료 4대가 등록되어 있습니다/.test(PT.vehWarn()));
-  PT.vehOpen('b1'); Object.assign(PT.vh, {k:'b1본관801호', plate:'88너8888', own:'김호텔', tel:'010-0000-0002', fee:'무료', loc:'기타', place:''}); PT.vehSave();
-  const etc1 = Object.keys(PT.vehErrs()).join() === 'place'; PT.vh.place = '아난티 호텔'; PT.vehSave(); PT.fpk.k = 'b1본관801호'; const h3 = PT.PRO3('b1'); PT.fpk.k = '';
-  const etc = etc1 && PT.vehOf('b1본관801호').length === 6 && /기타 · 아난티 호텔/.test(h3);
-  r6.push(['주차 탭 — 유닛·주차·청구항목 순 · 31대 한 단 명부(10대씩 쪽 나눔 · 차량번호 · 소유자 · 연락처 · 차종 · 계약고유이름 · 주차구분 · 요금부과) · 묶음 줄 · 펼치기 없음 · 계약을 고르면 「총 4대 · 무료 3대 + 월정액 0대 · 기타 1대」 · 무료 초과여도 표 위 안내 없음 · 초과 차량을 수정으로 열면 경고 · 기타는 장소 필수 · 무료 대수에 안 셈 · 차량 줄을 누르면 상세 · 주차 현황 패널(주차면 사용 · 요금부과 · 계약별) · 요금부과는 저절로 안 바뀜 · 무료 초과는 경고만(저장됨) · 차량번호 중복 막힘',
-    order && !/<dt>등록 차량<\/dt>/.test(sum) && flat && pick && over && det && overFree && dupP && ok && etc]); }
+  r6.push(['주차 탭 — 유닛·주차·청구항목 순 · 31대 한 단 명부(10대씩 쪽 나눔 · 차량번호 · 소유자 · 연락처 · 차종 · 계약고유이름 · 주차구분 · 요금부과) · 묶음 줄 · 펼치기 없음 · 무료 초과여도 표 위 안내 없음 · 초과 차량을 수정으로 열면 경고 · 주차구분에 기타 없음 · 차량 줄을 누르면 상세 · 주차 현황 패널(주차면 사용 · 요금부과 · 계약별) · 요금부과는 저절로 안 바뀜 · 무료 초과는 경고만(저장됨) · 차량번호 중복 막힘',
+    order && !/<dt>등록 차량<\/dt>/.test(sum) && flat && pick && over && det && overFree && dupP && ok]); }
 /* 주차 탭 검색 — 차량번호 · 소유자 · 연락처 · 계약고유이름 일부, 띄어쓰기 · 하이픈 무시 · 필터와 함께 · 계약 상세 주차 탭에는 검색 칸 없음 */
 { const PQ = new Function(stub + bare + '; return {PRO3,CTR3,get fpk(){return fpk;},set tab3(v){tab3=v;},set tab3c(v){tab3c=v;}};')();
   PQ.tab3 = '주차'; const n = h => (h.match(/onclick="vdOpen\('b1',\d+\)"><td class="c1"/g) || []).length;
