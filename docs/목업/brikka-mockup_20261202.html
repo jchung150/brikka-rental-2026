@@ -1966,7 +1966,7 @@ function PRO3(id){
 
 /* ═══ 등록 차량 — 주차는 자리 번호가 아니라 차량으로 관리한다. 비상시 차 주인에게 바로 연락해야 하기 때문이다 → PRO-3 주차 탭 · CTR-3
    차량마다 계약 · 차량 소유자 · 차량번호 · 연락처 · 차종 · 주차구분 · 요금부과(무료 / 월정액).
-   무료로 등록할 수 있는 대수는 그 계약의 무료 주차 대수까지다. 넘는 차량은 월정액 → 주차비 정산.
+   무료 주차 대수를 넘겨 무료로 등록하면 경고만 하고 저장한다(특별한 경우). 월정액 차량만 주차비 정산.
    카리나빌딩 실제 명부(대표 제공). 모르는 칸은 비워 두었다(소유자 · 연락처 미확인). 무료가 무료 주차 대수를 넘은 계약은 그대로 두고 화면에서 초과로 보인다 ═══ */
 const VEH_LOC=['지상','지하','기계식','기타'], VEH_FEE=['무료','월정액'];
 /* 기타 — 건물 밖 주차(예: 임대인이 지원하는 근처 호텔). 장소를 적고, 건물의 무료 주차 대수에는 세지 않는다 */
@@ -2022,11 +2022,12 @@ function vehErrs(){const e={}, b=BUILDINGS.find(x=>x.id===vh.bid), p=vh.plate.tr
   if(!vh.tel.trim()) e.tel='연락처를 입력하세요';
   if(!vh.loc) e.loc='주차구분을 선택하세요';
   if(vh.loc==='기타'&&!vh.place.trim()) e.place='장소를 입력하세요';
-  if(vh.k&&vh.fee==='무료'&&vh.loc!=='기타'){const free=(CPARK[vh.k]||{}).free||0, n=vehCnt(vehOf(vh.k).filter(v=>v.id!==vh.id)).fr;
-    if(n+1>free) e.fee=`무료 주차 ${free}대를 모두 썼습니다. 월정액으로 등록하세요`;}
   return e;}
-/* 계약을 고를 때 무료 대수가 이미 찼으면 요금부과를 월정액으로 바꿔 둔다(새 차량만) */
-function vehPick(k){vh.k=k; if(!vh.id&&k){const free=(CPARK[k]||{}).free||0; if(vehCnt(vehOf(k)).fr>=free) vh.fee='월정액';} render(true);}
+/* 무료 대수를 넘겨도 저장은 된다(특별한 경우 담당자가 무료로 준다). 요금부과 아래에 경고만. 요금부과는 저절로 바꾸지 않는다 */
+function vehWarn(){if(!(vh.k&&vh.fee==='무료'&&vh.loc!=='기타')) return '';
+  const free=(CPARK[vh.k]||{}).free||0, n=vehCnt(vehOf(vh.k).filter(v=>v.id!==vh.id)).fr;
+  return n+1>free?`무료 주차 ${free}대를 모두 썼습니다. 저장하면 무료 ${n+1-free}대 초과로 등록됩니다`:'';}
+function vehPick(k){vh.k=k; render(true);}
 function vehSave(){vh.tried=true; if(Object.keys(vehErrs()).length){render(true);return;}
   const b=BUILDINGS.find(x=>x.id===vh.bid), c=ctrOfK(vh.k), val={k:vh.k,own:vh.own.trim(),plate:vh.plate.trim(),tel:vh.tel.trim(),model:vh.model.trim(),loc:vh.loc,place:vh.loc==='기타'?vh.place.trim():'',fee:vh.fee};
   if(vh.id){const v=VEH.find(x=>x.id===vh.id), ch=[];
@@ -2072,13 +2073,14 @@ function vehHTML(){
     <div class="db">
       ${F('계약',fixed?`<span class="fv">${cname(b.alias,fixed.no,fixed.ten)}</span>`
         :`<select onchange="vehPick(this.value)"><option value="">선택</option>${cs.map(c=>`<option value="${ckey(c)}" ${vh.k===ckey(c)?'selected':''}>${cname(b.alias,c.no,c.ten)}${c.st==='준비중'?' (준비중)':''}</option>`).join('')}</select>`,'k',1)}
+      ${vh.k?`<div class="fr"><span class="fk">무료 주차</span><span class="fv">${(CPARK[vh.k]||{}).free!=null?(CPARK[vh.k].free+'대'):'—'}</span></div><div class="fr"><span class="fk">등록 차량</span><span class="fv">${vehCntTx(vehOf(vh.k))}</span></div>`:''}
       ${F('차량번호',T('plate','예: 12가3456','ws'),'plate',1)}
       ${F('차량 소유자',T('own','','ws'),'own',1)}
       ${F('연락처',`<input type="text" class="ws" value="${vh.tel}" placeholder="010-0000-0000" oninput="this.value=fmtTel(this.value);vh.tel=this.value">`,'tel',1)}
       ${F('차종',T('model','예: 그랜저 IG','wm'),'model')}
       ${F('주차구분',`<select class="ws" onchange="vh.loc=this.value;render(true)"><option value="">선택</option>${VEH_LOC.map(v=>`<option ${vh.loc===v?'selected':''}>${v}</option>`).join('')}</select>`,'loc',1)}
       ${vh.loc==='기타'?F('장소',T('place','예: 아난티 호텔','wm'),'place',1):''}
-      ${F('요금부과',`<select class="ws" onchange="vh.fee=this.value;render(true)">${VEH_FEE.map(v=>`<option ${vh.fee===v?'selected':''}>${v}</option>`).join('')}</select>`,'fee')}
+      ${F('요금부과',`<select class="ws" onchange="vh.fee=this.value;render(true)">${VEH_FEE.map(v=>`<option ${vh.fee===v?'selected':''}>${v}</option>`).join('')}</select>`,'fee')}${vehWarn()?`<div class="ferr" style="color:var(--warn)">${vehWarn()}</div>`:''}
     </div>
     <div class="df"><button class="btn pri" onclick="vehSave()">저장</button><button class="btn" onclick="closeDrawer()">취소</button></div>
   </div></div>`;
