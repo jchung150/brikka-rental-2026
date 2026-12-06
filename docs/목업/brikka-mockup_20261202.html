@@ -1456,6 +1456,7 @@ function drawerHTML(){
   if(DRAWER==='issue') return issueHTML();
   if(DRAWER==='veh') return vehHTML();
   if(DRAWER==='vdet') return vdHTML();
+  if(DRAWER==='vstat') return vsHTML();
   if(DRAWER==='prc') return prcHTML();
   if(DRAWER==='term') return termHTML();
   if(DRAWER==='unit') return unHTML();
@@ -2007,7 +2008,7 @@ let VEH=[
  {id:31,k:'b1별관201호',own:'',plate:'68보8329',tel:'010-3600-3593',model:'아우디 A5',loc:'기계식',fee:'무료'}];
 let vehSeq=32;
 const vehOf=k=>VEH.filter(v=>v.k===k);
-/* 건물의 주차 현황 — 「등록 대수 / 면수」를 전체 · 지상 · 지하 · 기계식 한 줄씩(구분이 늘어도 아래로만 길어진다). 진행중 · 준비중 계약, 주차구분 기타(건물 밖)는 뺀다. 차량 추가 · 수정 패널 맨 위 */
+/* 건물의 주차 현황 — 「등록 대수 / 면수」를 전체 · 지상 · 지하 · 기계식 한 줄씩(구분이 늘어도 아래로만 길어진다). 진행중 · 준비중 계약, 주차구분 기타(건물 밖)는 뺀다. 주차 탭 「주차 현황 확인」 버튼의 패널 */
 const vehStat=b=>{const V=VEH.filter(v=>(c=>c&&c.b===b.id&&(c.st==='진행중'||c.st==='준비중'))(ctrOfK(v.k))), n=l=>V.filter(v=>v.loc===l).length;
   return [['전체',n('지상')+n('지하')+n('기계식'),b.park],['지상',n('지상'),b.pk.up],['지하',n('지하'),b.pk.down],['기계식',n('기계식'),b.pk.mech]];};
 const vehStatHTML=b=>`<div style="border:1px solid var(--line);border-radius:8px;margin:0 0 14px;overflow:hidden">${vehStat(b).map(([t,n,c],i)=>`<div style="display:flex;justify-content:space-between;padding:7px 12px;${i?'border-top:1px solid var(--line-2)':'font-weight:600;border-bottom:1px solid var(--line)'}"><span${i?' class="c2" style="margin:0"':''}>${t}</span><span style="white-space:nowrap;font-variant-numeric:tabular-nums${n>c?';color:var(--warn)':''}">${n}대 / ${c}면</span></div>`).join('')}</div>`;
@@ -2067,6 +2068,15 @@ function vdHTML(){
       :`<button class="btn pri" onclick="vehOpen('${b.id}',${v.id})">수정</button><button class="btn danger" onclick="vd.del=true;render(true)">삭제</button><button class="btn" onclick="closeDrawer()">닫기</button>`}</div>
   </div></div>`;
 }
+/* 주차 현황 — 주차 탭 「주차 현황 확인」. 보기 전용 */
+let vsB='';
+function vsOpen(bid){vsB=bid;DRAWER='vstat';render(true);}
+function vsHTML(){const b=BUILDINGS.find(x=>x.id===vsB); if(DRAWER!=='vstat'||!b) return '';
+  return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
+    <div class="dh"><div><div class="t">주차 현황</div><div class="s">${b.name}</div></div><button class="x" onclick="closeDrawer()">✕</button></div>
+    <div class="db">${vehStatHTML(b)}</div>
+    <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button></div>
+  </div></div>`;}
 function vehHTML(){
   if(DRAWER!=='veh'||!vh) return '';
   const b=BUILDINGS.find(x=>x.id===vh.bid), e=vh.tried?vehErrs():{};
@@ -2078,7 +2088,6 @@ function vehHTML(){
     <div class="dh"><div><div class="t">${vh.id?'차량 수정':'차량 추가'}</div><div class="s">${b.name}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
-      ${vehStatHTML(b)}
       ${F('계약',fixed?`<span class="fv">${cname(b.alias,fixed.no,fixed.ten)}</span>`
         :`<select onchange="vehPick(this.value)"><option value="">계약을 고르세요</option>${cs.map(c=>`<option value="${ckey(c)}" ${vh.k===ckey(c)?'selected':''}>${cname(b.alias,c.no,c.ten)}${c.st==='준비중'?' (준비중)':''}</option>`).join('')}</select>`,'k',1)}
       ${vh.k?`<div class="fr"><span class="fk">무료 주차</span><span class="fv">${(CPARK[vh.k]||{}).free!=null?(CPARK[vh.k].free+'대'):'—'}</span></div><div class="fr"><span class="fk">등록 차량</span><span class="fv">${vehCntTx(vehOf(vh.k))}</span></div>`:''}
@@ -2410,7 +2419,7 @@ function t주차(b,fixK){
   return `
   ${tabBar((fixK?'':qBox('vq',fpk.q,'setFpk','차량번호 · 소유자 · 연락처')+S('k',cs.map(c=>[ckey(c),cname(b.alias,c.no,c.ten)]),'전체 계약'))+S('loc',VEH_LOC.map(v=>[v,v]),'전체 주차구분')
     +(one?`<span style="align-self:center">${sumOf(one)}</span>`:''),
-    `<button class="btn pri" onclick="vehOpen('${b.id}'${fixK?`,0,'${fixK}'`:''})">+ 차량 추가</button>`)}
+    `${fixK?'':`<button class="btn" onclick="vsOpen('${b.id}')">주차 현황 확인</button>`}<button class="btn pri" onclick="vehOpen('${b.id}'${fixK?`,0,'${fixK}'`:''})">+ 차량 추가</button>`)}
   ${pend?`<div class="fnd" style="margin:0 0 12px"><span class="h">계약 시작일에 옮겨집니다</span>이전 계약의 차량 ${pend.length}대가 <b>${fc.base}</b> 시작일에 이 계약으로 옮겨집니다. 그 전까지는 이전 계약의 주차 탭에서 고칩니다.</div>`:''}
   <div class="tbl">
     <div class="tw"><table>
