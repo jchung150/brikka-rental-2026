@@ -856,9 +856,9 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   PK.tab3c = '주차'; const k = 'b1본관801호', h = PK.CTR3(k), mine = PK.VEH.filter(v => v.k === k);
   const others = PK.VEH.filter(v => v.k !== k && v.plate && !mine.some(m => m.plate === v.plate));
   PK.tab3c = '원장'; const hl = PK.CTR3(k);
-  r6.push(['계약 상세 주차 탭 — 탭 6개(요약 · 청구·수납 · 원장 · 주차 · 자료 탭 · 이력) · 그 계약 차량만 한 단(묶음 줄 · 펼치기 · 계약고유이름 없음 · 대수는 필터 줄) · 계약 필터 없음 · 주차구분 필터 · 차량 추가는 그 계약 · 원장 탭에 원장 출력 버튼 없음(내려받기는 명세서 보내기 패널)',
+  r6.push(['계약 상세 주차 탭 — 탭 6개(요약 · 청구·수납 · 원장 · 주차 · 자료 탭 · 이력) · 그 계약 차량만 한 단(묶음 줄 · 펼치기 · 계약고유이름 없음 · 필터 줄에 대수 · 딱지 없음) · 계약 필터 없음 · 주차구분 필터 · 차량 추가는 그 계약 · 원장 탭에 원장 출력 버튼 없음(내려받기는 명세서 보내기 패널)',
     />주차<\/button>/.test(h) && mine.length > 0 && mine.every(v => h.includes(v.plate)) && others.every(v => !h.includes(v.plate))
-    && !/전체 계약/.test(h) && /전체 주차구분/.test(h) && /<th>차량 소유자<\/th>/.test(h) && !/계약고유이름/.test(h) && !/전체 펼치기|전체 접기/.test(h) && !/class="grp"/.test(h) && /\d+대 · 무료 \d+대 · 월정액/.test(h) && h.includes(`vehOpen('b1',0,'${k}')`)
+    && !/전체 계약/.test(h) && /전체 주차구분/.test(h) && /<th>차량 소유자<\/th>/.test(h) && !/계약고유이름/.test(h) && !/전체 펼치기|전체 접기/.test(h) && !/class="grp"/.test(h) && !/\d+대 · 무료 \d+대 · 월정액/.test(h) && !/무료 \d+대 초과|연락처 미확인/.test(h) && h.includes(`vehOpen('b1',0,'${k}')`)
     && !/원장 출력/.test(hl) && /명세서 보내기/.test(hl)]); }
 /* 요약 탭 주차정보 카드 — 무료 주차 대수 · 차량 대수 · 경고 · 주차 탭 링크만(차량 목록 · 차량 추가 없음) */
 { const PC = new Function(stub + bare + '; seedJuly(); return {CTR3,MORE,set tab3c(v){tab3c=v;}};')();
