@@ -2007,22 +2007,25 @@ let VEH=[
  {id:31,k:'b1별관201호',own:'',plate:'68보8329',tel:'010-3600-3593',model:'아우디 A5',loc:'기계식',fee:'무료'}];
 let vehSeq=32;
 const vehOf=k=>VEH.filter(v=>v.k===k);
-/* 건물의 등록 차량 수 — 진행중 · 준비중 계약, 주차구분 기타(건물 밖)는 뺀다. 요약 탭 · 차량 추가 패널이 같이 쓴다 */
-const vehUse=b=>(n=>`${n}대 · 잔여 ${Math.max(0,b.park-n)}면`)(VEH.filter(v=>v.loc!=='기타'&&(c=>c&&c.b===b.id&&(c.st==='진행중'||c.st==='준비중'))(ctrOfK(v.k))).length);
+/* 건물의 주차 현황 — 「등록 대수 / 면수」를 전체 · 지상 · 지하 · 기계식으로. 진행중 · 준비중 계약, 주차구분 기타(건물 밖)는 뺀다. 차량 추가 · 수정 패널 맨 위 */
+const vehStat=b=>{const V=VEH.filter(v=>(c=>c&&c.b===b.id&&(c.st==='진행중'||c.st==='준비중'))(ctrOfK(v.k))), n=l=>V.filter(v=>v.loc===l).length;
+  return [['전체',n('지상')+n('지하')+n('기계식'),b.park],['지상',n('지상'),b.pk.up],['지하',n('지하'),b.pk.down],['기계식',n('기계식'),b.pk.mech]];};
+const vehStatHTML=b=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:8px;margin:0 0 14px;overflow:hidden">${vehStat(b).map(([t,n,c],i)=>`<div style="padding:9px 10px;${i?'border-left:1px solid var(--line)':'background:var(--bg2)'}"><div class="c2" style="margin:0 0 3px">${t}</div><div style="font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums${n>c?';color:var(--warn)':''}">${n}대 / ${c}면</div></div>`).join('')}</div>`;
 const ctrOfK=k=>CTRS.find(c=>ckey(c)===k);
 let vh=null;
 /* fixK — 계약 상세에서 열면 그 계약으로 정해져 있다 */
 function vehOpen(bid,id,fixK){const v=id?VEH.find(x=>x.id===id):null;
-  vh={bid,id:id||0,fixK:fixK||'',k:v?v.k:(fixK||''),own:v?v.own:'',plate:v?v.plate:'',tel:v?v.tel:'',model:v?v.model:'',loc:v?v.loc:'',place:v&&v.place||'',fee:v?v.fee:'무료',tried:false};
+  vh={bid,id:id||0,fixK:fixK||'',k:v?v.k:(fixK||''),own:v?v.own:'',plate:v?v.plate:'',tel:v?v.tel:'',model:v?v.model:'',loc:v?v.loc:'',place:v&&v.place||'',fee:v?v.fee:'',tried:false};
   DRAWER='veh';render(true);}
 /* 칸마다 오류 한 줄(C-19) — 무료는 계약의 무료 주차 대수까지 · 기타(건물 밖)는 세지 않는다 */
 function vehErrs(){const e={}, b=BUILDINGS.find(x=>x.id===vh.bid), p=vh.plate.trim();
-  if(!vh.k) e.k='계약을 선택하세요';
+  if(!vh.k) e.k='계약을 고르세요';
   if(!p) e.plate='차량번호를 입력하세요';
   else if(VEH.some(v=>v.id!==vh.id&&v.plate===p&&ctrOfK(v.k)&&ctrOfK(v.k).b===b.id)) e.plate='이미 등록된 차량번호입니다';
   if(!vh.own.trim()) e.own='차량 소유자를 입력하세요';
   if(!vh.tel.trim()) e.tel='연락처를 입력하세요';
-  if(!vh.loc) e.loc='주차구분을 선택하세요';
+  if(!vh.loc) e.loc='주차구분을 고르세요';
+  if(!vh.fee) e.fee='요금부과를 고르세요';
   if(vh.loc==='기타'&&!vh.place.trim()) e.place='장소를 입력하세요';
   return e;}
 /* 무료 대수를 넘겨도 저장은 된다(특별한 경우 담당자가 무료로 준다). 요금부과 아래에 경고만. 요금부과는 저절로 바꾸지 않는다 */
@@ -2073,17 +2076,17 @@ function vehHTML(){
     <div class="dh"><div><div class="t">${vh.id?'차량 수정':'차량 추가'}</div><div class="s">${b.name}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
-      <div class="fr"><span class="fk">주차면수</span><span class="fv">${b.park.toLocaleString('ko-KR')}면 · 등록 ${vehUse(b)}</span></div>
+      ${vehStatHTML(b)}
       ${F('계약',fixed?`<span class="fv">${cname(b.alias,fixed.no,fixed.ten)}</span>`
-        :`<select onchange="vehPick(this.value)"><option value="">선택</option>${cs.map(c=>`<option value="${ckey(c)}" ${vh.k===ckey(c)?'selected':''}>${cname(b.alias,c.no,c.ten)}${c.st==='준비중'?' (준비중)':''}</option>`).join('')}</select>`,'k',1)}
+        :`<select onchange="vehPick(this.value)"><option value="">계약을 고르세요</option>${cs.map(c=>`<option value="${ckey(c)}" ${vh.k===ckey(c)?'selected':''}>${cname(b.alias,c.no,c.ten)}${c.st==='준비중'?' (준비중)':''}</option>`).join('')}</select>`,'k',1)}
       ${vh.k?`<div class="fr"><span class="fk">무료 주차</span><span class="fv">${(CPARK[vh.k]||{}).free!=null?(CPARK[vh.k].free+'대'):'—'}</span></div><div class="fr"><span class="fk">등록 차량</span><span class="fv">${vehCntTx(vehOf(vh.k))}</span></div>`:''}
       ${F('차량번호',T('plate','예: 12가3456','ws'),'plate',1)}
       ${F('차량 소유자',T('own','','ws'),'own',1)}
       ${F('연락처',`<input type="text" class="ws" value="${vh.tel}" placeholder="010-0000-0000" oninput="this.value=fmtTel(this.value);vh.tel=this.value">`,'tel',1)}
       ${F('차종',T('model','예: 그랜저 IG','wm'),'model')}
-      ${F('주차구분',`<select class="ws" onchange="vh.loc=this.value;render(true)"><option value="">선택</option>${VEH_LOC.map(v=>`<option ${vh.loc===v?'selected':''}>${v}</option>`).join('')}</select>`,'loc',1)}
+      ${F('주차구분',`<select class="wm" onchange="vh.loc=this.value;render(true)"><option value="">주차구분을 고르세요</option>${VEH_LOC.map(v=>`<option ${vh.loc===v?'selected':''}>${v}</option>`).join('')}</select>`,'loc',1)}
       ${vh.loc==='기타'?F('장소',T('place','예: 아난티 호텔','wm'),'place',1):''}
-      ${F('요금부과',`<select class="ws" onchange="vh.fee=this.value;render(true)">${VEH_FEE.map(v=>`<option ${vh.fee===v?'selected':''}>${v}</option>`).join('')}</select>`,'fee')}${vehWarn()?`<div class="ferr" style="color:var(--warn)">${vehWarn()}</div>`:''}
+      ${F('요금부과',`<select class="wm" onchange="vh.fee=this.value;render(true)"><option value="">요금부과를 고르세요</option>${VEH_FEE.map(v=>`<option ${vh.fee===v?'selected':''}>${v}</option>`).join('')}</select>`,'fee',1)}${vehWarn()?`<div class="ferr" style="color:var(--warn)">${vehWarn()}</div>`:''}
     </div>
     <div class="df"><button class="btn pri" onclick="vehSave()">저장</button><button class="btn" onclick="closeDrawer()">취소</button></div>
   </div></div>`;
@@ -2335,7 +2338,6 @@ function t요약(b){
       ${b.dong?b.dong.map((g,i)=>`<dt>${i?'':'층수'}</dt><dd>${g.n?`${g.n} `:''}지상 ${g.up}층 · 지하 ${g.down}층</dd>`).join('')
         :`<dt>층수</dt><dd>지상 ${b.up}층 · 지하 ${b.down}층</dd>`}
       <dt>주차면수</dt><dd>${[b.park,b.pk.up,b.pk.down,b.pk.mech].map(n=>n.toLocaleString('ko-KR')).reduce((a,n,i)=>a+(i?` · ${['','지상 자주식','지하 자주식','기계식'][i]} ${n}면`:`${n}면`),'')}</dd>
-      <dt>등록 차량</dt><dd>${vehUse(b)}</dd>
       <dt>냉난방방식</dt><dd>${b.hvac.length?b.hvac.join(' · '):'—'}</dd>
     </dl></div></div>
     <div class="card"><div class="ct">임대인 정보
