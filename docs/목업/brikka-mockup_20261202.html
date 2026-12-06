@@ -2086,8 +2086,8 @@ function vsHTML(){const b=BUILDINGS.find(x=>x.id===vsB); if(DRAWER!=='vstat'||!b
         <div style="display:flex;align-items:baseline;gap:10px;margin:2px 0 12px"><span style="font-size:22px;font-weight:700;${num}">${V.length}대</span><span class="c2" style="margin:0">등록 차량</span></div>
         ${[['무료',V.filter(v=>v.fee==='무료').length],['월정액',V.filter(v=>v.fee==='월정액').length]].map(([t,n])=>L(t,n,V.length,'대')).join('')}</div>
       <div class="fg"><div class="fl">계약별 등록 차량</div>
-        ${rows.length?`<table style="width:100%;font-size:13px"><thead><tr><th>임차인</th><th class="r">무료 / 제공</th><th class="r">월정액</th></tr></thead><tbody>
-        ${rows.map(({c,k,x,free})=>`<tr><td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="golk" onclick="closeDrawer();setFpk('k','${k}')">${c.ten}</span></td><td class="r" style="${num}${x.fr>free?';color:var(--warn);font-weight:600':''}">${x.fr}대 / ${free}대</td><td class="r" style="${num}">${x.mo}대</td></tr>`).join('')}</tbody></table>`:'<div class="c2" style="margin:0">등록된 차량이 없습니다</div>'}</div>
+        ${rows.length?`<table style="width:100%;font-size:13px"><thead><tr><th>유닛 · 임차인</th><th class="r">무료 / 제공</th><th class="r">월정액</th></tr></thead><tbody>
+        ${rows.map(({c,k,x,free})=>`<tr><td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="golk" onclick="closeDrawer();setFpk('k','${k}')">${c.no} · ${c.ten}</span></td><td class="r" style="${num}${x.fr>free?';color:var(--warn);font-weight:600':''}">${x.fr}대 / ${free}대</td><td class="r" style="${num}">${x.mo}대</td></tr>`).join('')}</tbody></table>`:'<div class="c2" style="margin:0">등록된 차량이 없습니다</div>'}</div>
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button></div>
   </div></div>`;}
