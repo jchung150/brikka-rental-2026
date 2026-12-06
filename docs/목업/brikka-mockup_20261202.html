@@ -2008,7 +2008,7 @@ let VEH=[
  {id:31,k:'b1별관201호',own:'',plate:'68보8329',tel:'010-3600-3593',model:'아우디 A5',loc:'기계식',fee:'무료'}];
 let vehSeq=32;
 const vehOf=k=>VEH.filter(v=>v.k===k);
-/* 건물의 주차 현황 — 「등록 대수 / 면수」를 전체 · 지상 · 지하 · 기계식 한 줄씩(구분이 늘어도 아래로만 길어진다). 진행중 · 준비중 계약, 주차구분 기타(건물 밖)는 뺀다. 주차 탭 「주차 현황 확인」 패널 */
+/* 건물의 주차 현황 — 「등록 대수 / 면수」를 전체 · 지상 · 지하 · 기계식 한 줄씩(구분이 늘어도 아래로만 길어진다). 진행중 · 준비중 계약, 주차구분 기타(건물 밖)는 뺀다. 주차 탭 「주차 현황」 패널 */
 const vehStat=b=>{const V=VEH.filter(v=>(c=>c&&c.b===b.id&&(c.st==='진행중'||c.st==='준비중'))(ctrOfK(v.k))), n=l=>V.filter(v=>v.loc===l).length;
   return [['전체',n('지상')+n('지하')+n('기계식'),b.park],['지상',n('지상'),b.pk.up],['지하',n('지하'),b.pk.down],['기계식',n('기계식'),b.pk.mech]];};
 const ctrOfK=k=>CTRS.find(c=>ckey(c)===k);
@@ -2067,22 +2067,24 @@ function vdHTML(){
       :`<button class="btn pri" onclick="vehOpen('${b.id}',${v.id})">수정</button><button class="btn danger" onclick="vd.del=true;render(true)">삭제</button><button class="btn" onclick="closeDrawer()">닫기</button>`}</div>
   </div></div>`;
 }
-/* 주차 현황 — 주차 탭 「주차 현황 확인」. 보기 전용 */
+/* 주차 현황 — 주차 탭 「주차 현황」. 보기 전용 */
 let vsB='';
 function vsOpen(bid){vsB=bid;DRAWER='vstat';render(true);}
 function vsHTML(){const b=BUILDINGS.find(x=>x.id===vsB); if(DRAWER!=='vstat'||!b) return '';
   const cs=CTRS.filter(c=>c.b===b.id&&(c.st==='진행중'||c.st==='준비중')), V=VEH.filter(v=>cs.some(c=>ckey(c)===v.k)), In=V.filter(v=>v.loc!=='기타');
   const [all,...parts]=vehStat(b), left=all[2]-all[1], num='white-space:nowrap;font-variant-numeric:tabular-nums';
   const bar=(n,c)=>`<div style="flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden"><div style="height:100%;width:${c?Math.min(100,Math.round(n/c*100)):0}%;background:var(--${n>c?'warn':'pri'})"></div></div>`;
-  const R=(k,val)=>`<div class="fr"><span class="fk">${k}</span><span class="fv">${val}</span></div>`;
+  const L=(t,n,c,u)=>`<div style="display:flex;align-items:center;gap:12px;padding:6px 0"><span style="width:52px;color:var(--muted)">${t}</span>${bar(n,c)}<span style="width:92px;text-align:right;${num}${n>c?';color:var(--warn)':''}">${n}대 / ${c}${u}</span></div>`;
   const rows=cs.map(c=>{const k=ckey(c), x=vehCnt(vehOf(k)), free=(CPARK[k]||{}).free||0; return {c,k,x,free};}).filter(r=>r.x.n||r.free);
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
     <div class="dh"><div><div class="t">주차 현황</div><div class="s">${b.name}</div></div><button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fg"><div class="fl">주차면 사용</div>
         <div style="display:flex;align-items:baseline;gap:10px;margin:2px 0 12px"><span style="font-size:22px;font-weight:700;${num}${all[1]>all[2]?';color:var(--warn)':''}">${all[1]}대 / ${all[2]}면</span><span class="c2" style="margin:0">${left>=0?`잔여 ${left}면`:`${-left}대 초과`}</span></div>
-        ${parts.map(([t,n,c])=>`<div style="display:flex;align-items:center;gap:12px;padding:6px 0"><span style="width:52px;color:var(--muted)">${t}</span>${bar(n,c)}<span style="width:92px;text-align:right;${num}${n>c?';color:var(--warn)':''}">${n}대 / ${c}면</span></div>`).join('')}</div>
-      <div class="fg"><div class="fl">요금부과</div>${R('무료',`${In.filter(v=>v.fee==='무료').length}대`)}${R('월정액',`${In.filter(v=>v.fee==='월정액').length}대`)}${R('기타',`${V.length-In.length}대`)}</div>
+        ${parts.map(([t,n,c])=>L(t,n,c,'면')).join('')}</div>
+      <div class="fg"><div class="fl">요금부과</div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin:2px 0 12px"><span style="font-size:22px;font-weight:700;${num}">${V.length}대</span><span class="c2" style="margin:0">등록 차량</span></div>
+        ${[['무료',In.filter(v=>v.fee==='무료').length],['월정액',In.filter(v=>v.fee==='월정액').length],['기타',V.length-In.length]].map(([t,n])=>L(t,n,V.length,'대')).join('')}</div>
       <div class="fg"><div class="fl">계약별 등록 차량</div>
         ${rows.length?`<table style="width:100%;font-size:13px"><thead><tr><th>계약고유이름</th><th class="r">무료 / 제공</th><th class="r">월정액</th><th class="r">기타</th></tr></thead><tbody>
         ${rows.map(({c,k,x,free})=>`<tr><td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="golk" onclick="closeDrawer();setFpk('k','${k}')">${c.no} · ${c.ten}</span></td><td class="r" style="${num}${x.fr>free?';color:var(--warn);font-weight:600':''}">${x.fr}대 / ${free}대</td><td class="r" style="${num}">${x.mo}대</td><td class="r" style="${num}">${x.et}대</td></tr>`).join('')}</tbody></table>`:'<div class="c2" style="margin:0">등록된 차량이 없습니다</div>'}</div>
@@ -2430,7 +2432,7 @@ function t주차(b,fixK){
   return `
   ${tabBar((fixK?'':qBox('vq',fpk.q,'setFpk','차량번호 · 소유자 · 연락처')+S('k',cs.map(c=>[ckey(c),cname(b.alias,c.no,c.ten)]),'전체 계약'))+S('loc',VEH_LOC.map(v=>[v,v]),'전체 주차구분')
     +(one?`<span style="align-self:center">${sumOf(one)}</span>`:''),
-    `${fixK?'':`<button class="btn" onclick="vsOpen('${b.id}')">주차 현황 확인</button>`}<button class="btn pri" onclick="vehOpen('${b.id}'${fixK?`,0,'${fixK}'`:''})">+ 차량 추가</button>`)}
+    `${fixK?'':`<button class="btn" onclick="vsOpen('${b.id}')">주차 현황</button>`}<button class="btn pri" onclick="vehOpen('${b.id}'${fixK?`,0,'${fixK}'`:''})">+ 차량 추가</button>`)}
   ${pend?`<div class="fnd" style="margin:0 0 12px"><span class="h">계약 시작일에 옮겨집니다</span>이전 계약의 차량 ${pend.length}대가 <b>${fc.base}</b> 시작일에 이 계약으로 옮겨집니다. 그 전까지는 이전 계약의 주차 탭에서 고칩니다.</div>`:''}
   <div class="tbl">
     <div class="tw"><table>
