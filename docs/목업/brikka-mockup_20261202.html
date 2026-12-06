@@ -2082,8 +2082,7 @@ function vsHTML(){const b=BUILDINGS.find(x=>x.id===vsB); if(DRAWER!=='vstat'||!b
       <div class="fg"><div class="fl">주차면 사용</div>
         <div style="display:flex;align-items:baseline;gap:10px;margin:2px 0 12px"><span style="font-size:22px;font-weight:700;${num}${all[1]>all[2]?';color:var(--warn)':''}">${all[1]}대 / ${all[2]}면</span><span class="c2" style="margin:0">${left>=0?`잔여 ${left}면`:`${-left}대 초과`}</span></div>
         ${parts.map(([t,n,c])=>`<div style="display:flex;align-items:center;gap:12px;padding:6px 0"><span style="width:52px;color:var(--muted)">${t}</span>${bar(n,c)}<span style="width:92px;text-align:right;${num}${n>c?';color:var(--warn)':''}">${n}대 / ${c}면</span></div>`).join('')}</div>
-      <div class="fg"><div class="fl">요금부과</div>${R('무료',`${In.filter(v=>v.fee==='무료').length}대`)}${R('월정액',`${In.filter(v=>v.fee==='월정액').length}대`)}</div>
-      <div class="fg"><div class="fl">그 밖</div>${R('건물 밖 주차',`${V.length-In.length}대`)}${R('연락처 미확인',`${V.filter(v=>!v.own||!v.tel).length}대`)}</div>
+      <div class="fg"><div class="fl">요금부과</div>${R('무료',`${In.filter(v=>v.fee==='무료').length}대`)}${R('월정액',`${In.filter(v=>v.fee==='월정액').length}대`)}${R('기타',`${V.length-In.length}대`)}</div>
       <div class="fg"><div class="fl">계약별 등록 차량</div>
         ${rows.length?`<table style="width:100%;font-size:13px"><thead><tr><th>계약고유이름</th><th class="r">무료 / 제공</th><th class="r">월정액</th><th class="r">기타</th></tr></thead><tbody>
         ${rows.map(({c,k,x,free})=>`<tr><td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="golk" onclick="closeDrawer();setFpk('k','${k}')">${c.no} · ${c.ten}</span></td><td class="r" style="${num}${x.fr>free?';color:var(--warn);font-weight:600':''}">${x.fr}대 / ${free}대</td><td class="r" style="${num}">${x.mo}대</td><td class="r" style="${num}">${x.et}대</td></tr>`).join('')}</tbody></table>`:'<div class="c2" style="margin:0">등록된 차량이 없습니다</div>'}</div>
