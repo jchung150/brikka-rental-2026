@@ -2007,6 +2007,8 @@ let VEH=[
  {id:31,k:'b1별관201호',own:'',plate:'68보8329',tel:'010-3600-3593',model:'아우디 A5',loc:'기계식',fee:'무료'}];
 let vehSeq=32;
 const vehOf=k=>VEH.filter(v=>v.k===k);
+/* 건물의 등록 차량 수 — 진행중 · 준비중 계약, 주차구분 기타(건물 밖)는 뺀다. 요약 탭 · 차량 추가 패널이 같이 쓴다 */
+const vehUse=b=>(n=>`${n}대 · 잔여 ${Math.max(0,b.park-n)}면`)(VEH.filter(v=>v.loc!=='기타'&&(c=>c&&c.b===b.id&&(c.st==='진행중'||c.st==='준비중'))(ctrOfK(v.k))).length);
 const ctrOfK=k=>CTRS.find(c=>ckey(c)===k);
 let vh=null;
 /* fixK — 계약 상세에서 열면 그 계약으로 정해져 있다 */
@@ -2071,6 +2073,7 @@ function vehHTML(){
     <div class="dh"><div><div class="t">${vh.id?'차량 수정':'차량 추가'}</div><div class="s">${b.name}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
+      <div class="fr"><span class="fk">주차면수</span><span class="fv">${b.park.toLocaleString('ko-KR')}면 · 등록 ${vehUse(b)}</span></div>
       ${F('계약',fixed?`<span class="fv">${cname(b.alias,fixed.no,fixed.ten)}</span>`
         :`<select onchange="vehPick(this.value)"><option value="">선택</option>${cs.map(c=>`<option value="${ckey(c)}" ${vh.k===ckey(c)?'selected':''}>${cname(b.alias,c.no,c.ten)}${c.st==='준비중'?' (준비중)':''}</option>`).join('')}</select>`,'k',1)}
       ${vh.k?`<div class="fr"><span class="fk">무료 주차</span><span class="fv">${(CPARK[vh.k]||{}).free!=null?(CPARK[vh.k].free+'대'):'—'}</span></div><div class="fr"><span class="fk">등록 차량</span><span class="fv">${vehCntTx(vehOf(vh.k))}</span></div>`:''}
@@ -2332,7 +2335,7 @@ function t요약(b){
       ${b.dong?b.dong.map((g,i)=>`<dt>${i?'':'층수'}</dt><dd>${g.n?`${g.n} `:''}지상 ${g.up}층 · 지하 ${g.down}층</dd>`).join('')
         :`<dt>층수</dt><dd>지상 ${b.up}층 · 지하 ${b.down}층</dd>`}
       <dt>주차면수</dt><dd>${[b.park,b.pk.up,b.pk.down,b.pk.mech].map(n=>n.toLocaleString('ko-KR')).reduce((a,n,i)=>a+(i?` · ${['','지상 자주식','지하 자주식','기계식'][i]} ${n}면`:`${n}면`),'')}</dd>
-      <dt>등록 차량</dt><dd>${(n=>`${n}대 · 잔여 ${Math.max(0,b.park-n)}면`)(VEH.filter(v=>v.loc!=='기타'&&(c=>c&&c.b===b.id&&(c.st==='진행중'||c.st==='준비중'))(ctrOfK(v.k))).length)}</dd>
+      <dt>등록 차량</dt><dd>${vehUse(b)}</dd>
       <dt>냉난방방식</dt><dd>${b.hvac.length?b.hvac.join(' · '):'—'}</dd>
     </dl></div></div>
     <div class="card"><div class="ct">임대인 정보

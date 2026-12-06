@@ -1379,7 +1379,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   PT.vdOpen('b1', 1); const hd = PT.vdHTML(); const det = /비상 연락/.test(hd) && /이한용/.test(hd) && /무료 주차<\/span><span class="fv">3대/.test(hd) && /등록 차량<\/span>/.test(hd) && !/이 계약 차량/.test(hd);
   PT.vehOpen('b1'); Object.assign(PT.vh, {k:'b1본관801호', plate:'99거9999', own:'홍길동', tel:'010-0000-0001', loc:'지하'}); PT.vehPick('b1본관801호'); const hv = PT.vehHTML();
   const overFree = PT.vh.fee === '무료' && /무료 주차 3대를 모두 썼습니다\. 저장하면 무료 1대 초과로 등록됩니다/.test(hv) && !PT.vehErrs().fee
-    && /무료 주차<\/span><span class="fv">3대/.test(hv) && /등록 차량<\/span><span class="fv">4대 · 무료 3대/.test(hv);
+    && /주차면수<\/span><span class="fv">\d+면 · 등록 \d+대 · 잔여 \d+면/.test(hv) && /무료 주차<\/span><span class="fv">3대/.test(hv) && /등록 차량<\/span><span class="fv">4대 · 무료 3대/.test(hv);
   PT.vh.plate = '10버3291'; const dupP = /이미 등록된/.test(PT.vehErrs().plate || '');
   PT.vh.plate = '99거9999'; PT.vehSave(); const ok = PT.vehOf('b1본관801호').length === 5 && /무료 1대 초과/.test(PT.PRO3('b1'));
   PT.vehOpen('b1'); Object.assign(PT.vh, {k:'b1본관801호', plate:'88너8888', own:'김호텔', tel:'010-0000-0002', fee:'무료', loc:'기타', place:''}); PT.vehSave();
