@@ -92,7 +92,8 @@ svg{flex:none}
 .fbar .fqw{position:relative;display:inline-flex;align-items:center}
 .fbar .fqw svg{position:absolute;left:10px;color:var(--faint);pointer-events:none}
 .fbar .fqw input.fq{padding-left:32px}
-.fbar input.fq,.fbar select,.fbar .btn{height:36px;box-sizing:border-box}   /* C-45 맨 위 줄 높이 같게 */
+.fbar input.fq,.fbar select,.fbar .btn{height:36px;box-sizing:border-box}
+.fbar input.fq,.fbar select{font-size:13px}   /* C-08 */   /* C-45 맨 위 줄 높이 같게 */
 .stepv{display:flex;gap:0;margin-bottom:18px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .stepv .sp2{flex:1;padding:11px 14px;border-right:1px solid var(--line);cursor:pointer;background:var(--bg)}
 .stepv .sp2:last-child{border-right:0}
@@ -330,7 +331,7 @@ td.c,th.c{text-align:center}
 .more.mtg{font-size:16px;line-height:1;padding:0 6px;letter-spacing:0}
 .mmenu{position:fixed;min-width:130px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);
   box-shadow:0 10px 30px rgba(0,0,0,.13);z-index:120;padding:5px}
-.mmenu .mi{padding:7px 10px;border-radius:var(--r-sm);cursor:pointer;font-size:12.5px;white-space:nowrap}
+.mmenu .mi{padding:7px 10px;border-radius:var(--r-sm);cursor:pointer;font-size:13px;white-space:nowrap}
 .mmenu .mi:hover{background:var(--side-hov);color:var(--pri)}
 .mmenu .mi.off{color:var(--faint);cursor:default}
 .mmenu .mi.off:hover{background:none;color:var(--faint)}
@@ -354,7 +355,7 @@ td.c,th.c{text-align:center}
   border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;align-items:center;gap:7px}
 .tabs button:hover{color:var(--ink-2)}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
-.tabs button:disabled{color:var(--faint);cursor:default}
+.tabs button:disabled{color:var(--faint);cursor:not-allowed}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .tgl{width:36px;height:20px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;border:0;padding:0;vertical-align:middle;transition:background .15s}
 .tgl::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
@@ -714,9 +715,9 @@ const BUILDINGS=[
   owner:'카리나',ownerBiz:'105-81-42117',owners:[{n:'카리나',biz:'105-81-42117',share:60},{n:'윈터',biz:'214-07-63390',share:40}],built:'2009-04-10',approved:'2009-11-20',mgrs:['김관리','박현장'],
   area:3515.0,gross:6240.8,up:8,down:2,dong:[{n:'본관',up:8,down:2},{n:'별관',up:4,down:0}],park:32,pk:{up:5,down:0,mech:27},hvac:['EHP(시스템에어컨)'],
   unitCnt:14,vacCnt:0,opCnt:0,vac:0,
-  acct:'국민은행 812-01-0455-118',acctName:'카리나',feeAcct:'국민은행 812-01-0455-118',feeAcctName:'카리나',
+  acct:'KB국민은행 812-01-0455-118',acctName:'카리나',feeAcct:'KB국민은행 812-01-0455-118',feeAcctName:'카리나',
   mgmtStart:'2025-03-01',mgmtEnd:'2027-02-28',fee:'임대료의 5%',mode:'임대인 직수취',
-  bondBank:'국민은행 서교동지점',bondTel:'02-334-8820',bondMax:1800000000,bondNow:1240000000,
+  bondBank:'KB국민은행 서교동지점',bondTel:'02-334-8820',bondMax:1800000000,bondNow:1240000000,
   fac:['회의실','옥상정원','샤워실','무인택배함'],
   units:[],   /* 카리나빌딩 유닛은 정산 자료(UNITS)에서 만든다 — 계약·검침과 같은 번호 */
   docs:[
@@ -1361,7 +1362,7 @@ function csHTML(){
   const byUse=cs.basis==='사용량', needM=needMeter(cs.basis);
   const used=BLD.charge.filter(c=>c.use).map(c=>c.it);
   let warn='';
-  if(needM&&nM===0&&!cs.ref) warn='이 배분 기준은 계량기가 필요합니다. 보유 유닛을 선택하거나 참조 항목을 지정하세요.';
+  if(needM&&nM===0&&!cs.ref) warn='이 배분 기준은 계량기가 필요합니다. 계량기 보유 유닛을 고르거나 「다른 항목 검침값 쓰기」를 고르세요.';
   /* 사용량 기준인데 일부 유닛만 계량기를 보유하면, 계량기 없는 유닛의 배분 몫이 0이 되어
      공용분을 한 푼도 부담하지 않는다. 그 몫을 계량기 보유 유닛이 대신 낸다 → 4.1.3-1
      다른 유닛 계량기를 같이 쓰는 유닛도 같은 경고가 뜬다. 따로 지정하는 칸은 두지 않고 안내 문구로 알린다 */
@@ -1667,7 +1668,7 @@ const BTAX={
 const txAny=t=>!!t&&Object.values(t).some(v=>String(v||'').trim());
 const txSubBad=v=>!!String(v||'').trim()&&!/^\d{4}$/.test(String(v).trim());
 /* 기본값 — 임대인이 한 명이면 그 임대인의 사업자등록번호 · 상호(개인이면 대표자명도)와 건물주소. 공동소유면 비워 둔다 */
-const txSame=(o,addr,addr2)=>({biz:fmtBiz(o.biz.trim()),n:o.n.trim(),ceo:o.kind==='개인사업자'||(typeof oInfo==='function'&&(oInfo(o)||{}).kind==='개인')?o.n.trim():'',addr:(addr||'').trim(),addr2:(addr2||'').trim()});
+const txSame=(o,addr,addr2)=>({biz:fmtBiz(o.biz.trim()),n:o.n.trim(),ceo:o.kind==='개인사업자'||(!o.kind&&(ownList().find(v=>v.biz===o.biz)||{}).kind==='개인')?o.n.trim():'',addr:(addr||'').trim(),addr2:(addr2||'').trim()});
 const txDef=(owners,addr,addr2)=>{const o=owners.length===1?owners[0]:null;
   return {biz:o?o.biz.trim():'',sub:'',n:o?o.n.trim():'',ceo:o&&o.kind==='개인사업자'?o.n.trim():'',addr:o?(addr||'').trim():'',addr2:o?(addr2||'').trim():'',up:'',jong:'',mail:''};};
 /* 사업장주소도 주소 찾기로 넣는다(목업은 예시 주소). 상세주소는 직접 */
@@ -1836,7 +1837,7 @@ function PRO2(){
       nb.owners.length===1?BTIP.tax1:BTIP.taxN,
       nb.owners.map((o,i)=>`<button class="btn sm" ${o.biz.trim()?'':'disabled title="임대인의 사업자등록번호를 먼저 넣으세요"'} onclick="nbTxFrom(${i})">임대인 ${i+1}${josaGwa(i+1)} 같음</button>`).join(' '));
   const bond=card('채권 정보',
-      R('은행',bankSel(nb.bb,"nbSet('bb',$v)"))+R('지점',T('bbr','예: 서교동지점','wm'))+R('연락처',T('bt','02-0000-0000','wm',"nbSet('bt',fmtTel(this.value))"),0,'bt')
+      R('은행',bankSel(nb.bb,"nbSet('bb',$v)"))+R('지점',T('bbr','예: 서교동지점','wm'))+R('연락처',`<input type="text" class="wm" value="${nb.bt}" placeholder="02-0000-0000" oninput="this.value=fmtTel(this.value)" onchange="nbSet('bt',this.value)">`,0,'bt')
       +R('채권최고금액',N('bmax'),0,'',BTIP.bmax)+R('실제채권금액',N('bnow'),0,'bnow',BTIP.bnow), BTIP.bond);
   /* 건물 상세(PRO-3)와 같은 카드 — 청구 정보 · 건물관리자 · 위탁운영계약 */
   const rules=card('청구 정보',`
@@ -2023,7 +2024,7 @@ function vehErrs(){const e={}, b=BUILDINGS.find(x=>x.id===vh.bid), p=vh.plate.tr
   if(!p) e.plate='차량번호를 입력하세요';
   else if(VEH.some(v=>v.id!==vh.id&&v.plate===p&&ctrOfK(v.k)&&ctrOfK(v.k).b===b.id)) e.plate='이미 등록된 차량번호입니다';
   if(!vh.own.trim()) e.own='차량 소유자를 입력하세요';
-  if(!vh.tel.trim()) e.tel='연락처를 입력하세요';
+  if(!vh.tel.trim()) e.tel='연락처를 입력하세요'; else if(!telOk(vh.tel)) e.tel=ERR_TEL;
   if(!vh.loc) e.loc='주차구분을 고르세요';
   if(!vh.fee) e.fee='요금부과를 고르세요';
   return e;}
@@ -2045,7 +2046,7 @@ function vehSave(){vh.tried=true; if(Object.keys(vehErrs()).length){render(true)
 function vehDel(id){const v=VEH.find(x=>x.id===id); if(!v) return; VEH=VEH.filter(x=>x.id!==id); DRAWER=null;vd=null;render(true);say('차량을 삭제했습니다');}
 /* 차량 상세 — 차량 줄을 누르거나 더보기 「상세」. 보기 전용, 아래에 수정 · 삭제 */
 let vd=null;
-function vdOpen(bid,id,del){vd={bid,id,del:!!del};DRAWER='vdet';render(true);}
+function vdOpen(bid,id,del,fixK){vd={bid,id,del:!!del,fixK:fixK||''};DRAWER='vdet';render(true);}
 function vdHTML(){
   if(DRAWER!=='vdet'||!vd) return '';
   const b=BUILDINGS.find(x=>x.id===vd.bid), v=VEH.find(x=>x.id===vd.id); if(!v) return '';
@@ -2063,7 +2064,7 @@ function vdHTML(){
     </div>
     <div class="df">${vd.del?`<span style="margin-right:auto;font-size:13px;color:var(--danger)">${v.plate} 차량을 지웁니다. 되돌릴 수 없습니다</span>
       <button class="btn danger" onclick="vehDel(${v.id})">삭제</button><button class="btn" onclick="vd.del=false;render(true)">취소</button>`
-      :`<button class="btn pri" onclick="vehOpen('${b.id}',${v.id})">수정</button><button class="btn danger" onclick="vd.del=true;render(true)">삭제</button><button class="btn" onclick="closeDrawer()">닫기</button>`}</div>
+      :`<button class="btn pri" onclick="vehOpen('${b.id}',${v.id},'${vd.fixK}')">수정</button><button class="btn danger" onclick="vd.del=true;render(true)">삭제</button><button class="btn" onclick="closeDrawer()">닫기</button>`}</div>
   </div></div>`;
 }
 /* 주차 현황 — 주차 탭 「주차 현황」. 보기 전용 */
@@ -2085,8 +2086,8 @@ function vsHTML(){const b=BUILDINGS.find(x=>x.id===vsB); if(DRAWER!=='vstat'||!b
         <div style="display:flex;align-items:baseline;gap:10px;margin:2px 0 12px"><span style="font-size:22px;font-weight:700;${num}">${V.length}대</span><span class="c2" style="margin:0">등록 차량</span></div>
         ${[['무료',V.filter(v=>v.fee==='무료').length],['월정액',V.filter(v=>v.fee==='월정액').length]].map(([t,n])=>L(t,n,V.length,'대')).join('')}</div>
       <div class="fg"><div class="fl">계약별 등록 차량</div>
-        ${rows.length?`<table style="width:100%;font-size:13px"><thead><tr><th>계약고유이름</th><th class="r">무료 / 제공</th><th class="r">월정액</th></tr></thead><tbody>
-        ${rows.map(({c,k,x,free})=>`<tr><td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="golk" onclick="closeDrawer();setFpk('k','${k}')">${c.no} · ${c.ten}</span></td><td class="r" style="${num}${x.fr>free?';color:var(--warn);font-weight:600':''}">${x.fr}대 / ${free}대</td><td class="r" style="${num}">${x.mo}대</td></tr>`).join('')}</tbody></table>`:'<div class="c2" style="margin:0">등록된 차량이 없습니다</div>'}</div>
+        ${rows.length?`<table style="width:100%;font-size:13px"><thead><tr><th>임차인</th><th class="r">무료 / 제공</th><th class="r">월정액</th></tr></thead><tbody>
+        ${rows.map(({c,k,x,free})=>`<tr><td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="golk" onclick="closeDrawer();setFpk('k','${k}')">${c.ten}</span></td><td class="r" style="${num}${x.fr>free?';color:var(--warn);font-weight:600':''}">${x.fr}대 / ${free}대</td><td class="r" style="${num}">${x.mo}대</td></tr>`).join('')}</tbody></table>`:'<div class="c2" style="margin:0">등록된 차량이 없습니다</div>'}</div>
     </div>
     <div class="df"><button class="btn" onclick="closeDrawer()">닫기</button></div>
   </div></div>`;}
@@ -2104,8 +2105,8 @@ function vehHTML(){
       ${F('계약',fixed?`<span class="fv">${cname(b.alias,fixed.no,fixed.ten)}</span>`
         :`<select onchange="vehPick(this.value)"><option value="">계약을 고르세요</option>${cs.map(c=>`<option value="${ckey(c)}" ${vh.k===ckey(c)?'selected':''}>${cname(b.alias,c.no,c.ten)}${c.st==='준비중'?' (준비중)':''}</option>`).join('')}</select>`,'k',1)}
       ${F('차량번호',T('plate','예: 12가3456','ws'),'plate',1)}
-      ${F('차량 소유자',T('own','','ws'),'own',1)}
-      ${F('연락처',`<input type="text" class="ws" value="${vh.tel}" placeholder="010-0000-0000" oninput="this.value=fmtTel(this.value);vh.tel=this.value">`,'tel',1)}
+      ${F('차량 소유자',T('own','','wm'),'own',1)}
+      ${F('연락처',`<input type="text" class="wm" value="${vh.tel}" placeholder="010-0000-0000" oninput="this.value=fmtTel(this.value);vh.tel=this.value">`,'tel',1)}
       ${F('차종',T('model','예: 그랜저 IG','wm'),'model')}
       ${F('주차구분',`<select class="wm" onchange="vh.loc=this.value;render(true)"><option value="">주차구분을 고르세요</option>${VEH_LOC.map(v=>`<option ${vh.loc===v?'selected':''}>${v}</option>`).join('')}</select>`,'loc',1)}
       ${F('요금부과',`<select class="wm" onchange="vh.fee=this.value;render(true)"><option value="">요금부과를 고르세요</option>${VEH_FEE.map(v=>`<option ${vh.fee===v?'selected':''}>${v}</option>`).join('')}</select>`,'fee',1)}${vehWarn()?`<div class="ferr" style="color:var(--warn)">${vehWarn()}</div>`:''}
@@ -2183,7 +2184,7 @@ function bOpsCards(b){
   const mgL=b.mgrs.map(n=>{const m=mgrOf(n);return [m.n,m.tel,m.mail].filter(Boolean).join(' · ');}).join('<br>')||'—';
   const mgmt=!b.mgmtEnd?card('위탁운영','<div style="padding:6px 0;color:var(--muted)">등록된 위탁운영계약이 없습니다</div>',moreCell([{t:'수정',go:`beOpen('${b.id}','mgmt')`}]))
     :card('위탁운영',`<dl class="dl"><dt>계약기간</dt><dd>${b.mgmtStart} ~ ${b.mgmtEnd} · ${dday(b.mgmtEnd)>=0?`${num(dday(b.mgmtEnd))}일 남음`:'만료됨'}</dd><dt>건물관리자</dt><dd>${mgL}</dd></dl>
-      ${d<=90?`<div class="hint" style="color:var(--warn)">만료 90일 이내입니다. 갱신하지 않으면 이 건물의 관리 권한이 소멸합니다.</div>`:''}`,
+      ${d<=90?`<div class="hint" style="color:var(--warn)">만료 90일 이내입니다. 계약기간이 끝나도 건물관리자는 그대로 남습니다.</div>`:''}`,
       moreCell([{t:'수정',go:`beOpen('${b.id}','mgmt')`}]),d<=90?'border-color:var(--warn)':'');
   /* 운영 상태 — 항목마다 설명 한 줄과 위험 버튼(B-23 · B-24). 누르면 패널이 열리고 거기서 확정한다(사유 · 확인) */
   const nC=CTRS.filter(c=>c.b===b.id&&(c.st==='진행중'||c.st==='준비중')).length;
@@ -2251,7 +2252,7 @@ function beLookup(i){const o=be.f.owners[i], biz=o.biz.trim(), f=BUILDINGS.flatM
   clearTimeout(o.msgT); o.msgT=setTimeout(()=>{o.msg=false; const e=document.getElementById('befound'+i); if(e) e.remove();},3000);}
 function beSave(){be.tried=true; if(beMissing().length){render(true);return;}
   /* 지분 합계는 여러 칸에 걸친 값이라 칸 아래가 아니라 알림으로(B-06) */
-  if(be.card==='owner'){const sh=be.f.owners.reduce((a,o)=>a+(parseFloat(o.share)||0),0); if(sh!==100){say(`지분 합계가 100%가 아닙니다(지금 ${sh}%)`);return;}}
+  if(be.card==='owner'){const sh=be.f.owners.reduce((a,o)=>a+(parseFloat(o.share)||0),0); if(sh!==100){say(`지분 합계가 100%가 아닙니다. 지금 ${sh}%입니다.`);return;}}
   const b=BUILDINGS.find(x=>x.id===be.id), f=be.f;
   if(be.card==='basic') Object.assign(b,{name:f.name.trim(),alias:f.alias.trim(),kind:f.kind,addr:f.addr.trim(),addr2:f.addr2.trim(),built:f.built,approved:f.approved});
   if(be.card==='spec'){const dong=f.dong.map(g=>({n:g.n.trim(),up:numOf(g.up),down:numOf(g.down)}));
@@ -2417,10 +2418,10 @@ function t주차(b,fixK){
   const miss='<span style="color:var(--warn)">미확인</span>';
   /* 필터 줄에 대수 · 초과 딱지를 두지 않는다(건물 탭 · 계약 탭 모두). 계약의 대수와 초과는 계약 상세 요약 탭 주차 카드에 */
   const vrow=v=>{const c=ctrOfK(v.k);
-    return `<tr style="cursor:${pend?'default':'pointer'}" onclick="${pend?'':`vdOpen('${b.id}',${v.id})`}"><td class="c1" style="font-weight:500">${v.plate}</td><td>${v.own||miss}</td><td style="white-space:nowrap">${v.tel||miss}</td><td>${v.model||'—'}</td>
+    return `<tr style="cursor:${pend?'default':'pointer'}" onclick="${pend?'':`vdOpen('${b.id}',${v.id},0,'${fixK||''}')`}"><td class="c1" style="font-weight:500">${v.plate}</td><td>${v.own||miss}</td><td style="white-space:nowrap">${v.tel||miss}</td><td>${v.model||'—'}</td>
       ${fixK?'':`<td>${c?cnameHTML(b.alias,c.no,c.ten):'—'}</td>`}<td>${locTx(v)}</td><td>${v.fee==='월정액'?'<span class="bd wa2">월정액</span>':'<span class="bd mu">무료</span>'}</td>
       <td class="c">${moreCell(pend?[{t:'상세',off:'시작일에 옮겨질 차량입니다'},{t:'수정',off:'이전 계약의 주차 탭에서 고칩니다'},{t:'삭제',off:'이전 계약의 주차 탭에서 고칩니다'}]
-        :[{t:'상세',go:`vdOpen('${b.id}',${v.id})`},{t:'수정',go:`vehOpen('${b.id}',${v.id})`},{t:'삭제',go:`vdOpen('${b.id}',${v.id},1)`}])}</td></tr>`;};
+        :[{t:'상세',go:`vdOpen('${b.id}',${v.id},0,'${fixK||''}')`},{t:'수정',go:`vehOpen('${b.id}',${v.id},'${fixK||''}')`},{t:'삭제',go:`vdOpen('${b.id}',${v.id},1,'${fixK||''}')`}])}</td></tr>`;};
   return `
   ${tabBar((fixK?'':qBox('vq',fpk.q,'setFpk','차량번호 · 소유자 · 연락처')+S('k',cs.map(c=>[ckey(c),cname(b.alias,c.no,c.ten)]),'전체 계약'))+S('loc',VEH_LOC.map(v=>[v,v]),'전체 주차구분'),
     `${fixK?'':`<button class="btn" onclick="vsOpen('${b.id}')">주차 현황</button>`}<button class="btn pri" onclick="vehOpen('${b.id}'${fixK?`,0,'${fixK}'`:''})">+ 차량 추가</button>`)}
@@ -2523,7 +2524,7 @@ function unHTML(){
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fsub" style="margin-top:0">위치</div>
-        ${R('동',dongOne(b)?dongLock(b):S('dong',b.dong.map(g=>g.n),'','ws'),1)}
+        ${R('동',dongOne(b)?dongLock(b):S('dong',b.dong.map(g=>g.n),'','ws'),dongOne(b)?0:1)}
         ${R('층',flSel(b,un.dong,un.fl?un.fk:'',un.fl,"const [k,n]=this.value.split('|');un.fk=k;unSet('fl',k==='옥상'?String(roofNo(BUILDINGS.find(x=>x.id===un.bid),un.dong)):n)"),1)}
         ${R('호수',`<input type="text" class="wxs" inputmode="numeric" value="${un.ho}" placeholder="1" onchange="unSet('ho',this.value)" style="text-align:right"><span class="c2">호</span>`,1)}
         ${R('유닛고유번호',`<span class="fv">${un.no||'—'}</span>`,0,UTIP.no)}
@@ -2640,7 +2641,7 @@ function t유닛(b){
       <td class="n">${m2(u.area)}</td><td class="n">${u.net?m2(u.net):'—'}</td>
       <td>${uMeterTx(b,u)||dash}</td><td>${u.ten||dash}</td>
       <td class="c">${moreCell([{t:'상세',go:`udOpen('${b.id}','${u.no}')`},{t:'수정',go:`udOpen('${b.id}','${u.no}');udEdit()`},{t:'삭제',go:`udOpen('${b.id}','${u.no}');ud.del=true;render(true)`,off:unitCtrs(b.id,u.no).length?'계약이 있었던 유닛은 삭제할 수 없습니다':''}])}</td></tr>`).join('')
-      :`<tr><td colspan="8" style="text-align:center;padding:28px 0;color:var(--muted)">${U.length?'조건에 맞는 유닛이 없습니다':'등록된 유닛이 없습니다'}</td></tr>`}</tbody></table></div>
+      :`<tr><td colspan="8" style="text-align:center;padding:28px 0;color:var(--muted)">${!U.length?'등록된 유닛이 없습니다':fu.q.trim()?`「${fu.q.trim()}」 검색 결과가 없습니다`:fu.st?`${fu.st}인 유닛이 없습니다`:'조건에 맞는 유닛이 없습니다'}</td></tr>`}</tbody></table></div>
     ${pagerHTML(L.length,cur,`(p=>{hp['un${b.id}']=p;render(true);})`)}</div>
   <div class="hint">목업의 용도 · 전용면적은 예시값입니다.</div>`;
 }
@@ -2727,7 +2728,7 @@ function upHTML(){
         ${R('파일',`<button class="btn sm" onclick="upPick(${i})">파일 찾기</button>${f.t?`<span class="fv">${f.t} <span class="c2">${f.sz}</span></span>`:'<span class="c2" style="margin:0">선택된 파일 없음</span>'}`,1)}
         ${upBad(f)?`<div class="c2" style="margin:-4px 0 9px;color:var(--danger);white-space:normal">${upBad(f)}</div>`:''}
         ${R('제목',`<input type="text" value="${f.ttl}" placeholder="파일을 고르면 파일 이름으로 채워집니다" oninput="up.files[${i}].ttl=this.value" style="${inp};width:100%">`,1)}
-        ${R('카테고리',`<select onchange="up.files[${i}].c=this.value;render(true)" style="${inp}"><option value="">선택</option>${DOC_CAT_OF[up.nc||f.k?'계약':'건물'].map(c=>`<option ${f.c===c?'selected':''}>${c}</option>`).join('')}</select>`,1)}
+        ${R('카테고리',`<select onchange="up.files[${i}].c=this.value;render(true)" style="${inp}"><option value="">카테고리를 고르세요</option>${DOC_CAT_OF[up.nc||f.k?'계약':'건물'].map(c=>`<option ${f.c===c?'selected':''}>${c}</option>`).join('')}</select>`,1)}
         ${R('메모',`<input type="text" value="${f.m}" oninput="up.files[${i}].m=this.value" style="${inp};width:100%">`)}`;
   return `<div class="dro"><div class="ov" onclick="closeDrawer()"></div><div class="pn">
     <div class="dh"><div><div class="t">파일 업로드</div><div class="s">${b.name}</div></div>
@@ -6046,7 +6047,7 @@ const pplOf=c=>{const k=ckey(c);if(!CPPL[k]){const i=CTRS.indexOf(c), n=PPL_N[(i
   return CPPL[k];};
 const CPARTY={'b1본관301호':{n:'(유)유니버셜대부',biz:'211-88-30217',ceo:'한도윤',tel:'02-6402-1180',mail:'contract@universal-sample.kr',addr:'서울특별시 마포구 독막로 12'}};
 /* 환불계좌 — 계약마다 하나. 보증금 반환 · 과납 환불에 쓴다. 계약자가 따로 있으면 보통 그 계좌. 목업 예시값(가짜), 일부는 미입력 → CTR-3 */
-const CREF={'b1본관801호':{rb:'국민은행',ra:'004-21-0583-117',rn:'(주)아이씨비'},'b1본관301호':{rb:'신한은행',ra:'110-482-339201',rn:'(유)유니버셜대부'},
+const CREF={'b1본관801호':{rb:'KB국민은행',ra:'004-21-0583-117',rn:'(주)아이씨비'},'b1본관301호':{rb:'신한은행',ra:'110-482-339201',rn:'(유)유니버셜대부'},
   'b1본관101호':{rb:'우리은행',ra:'1005-803-447120',rn:'(주)에스씨케이컴퍼니'},'b1별관301호':{rb:'하나은행',ra:'357-910288-11407',rn:'(주)비씨에이전시'}};
 const refTx=k=>{const r=CREF[k];return r?`${r.rb} ${r.ra} (${r.rn})`:'';};
 const CPROXY={'b1본관601호':{n:'윤서아',tel:'010-7714-2208',mail:'proxy@sample.kr',addr:'서울특별시 용산구 한강대로 100'}};
@@ -6094,7 +6095,7 @@ function ctrTbl(all,key,per,sig,emp){
   return `<div class="tbl"><div class="tw"><table class="nowr">
     <thead><tr><th>만료까지 <span class="so">↑</span></th><th>계약고유이름</th><th>계약상태</th><th>계약 조건 <span class="c2" style="margin:0">(부가세 포함)</span></th><th class="c">더보기</th></tr></thead>
     <tbody>${rows.map(({c,end,dd})=>`<tr onclick="tab3c='요약';go('ctr-3/${ckey(c)}')">
-      <td>${c.st==='진행중'?ddBadge(end):'<span style="color:var(--faint)">—</span>'}</td>
+      <td>${c.st==='진행중'||c.st==='준비중'?ddBadge(end):'<span style="color:var(--faint)">—</span>'}</td>
       <td>${cnameHTML(BA(c.b),c.no,c.ten)}</td>
       <td><span class="bd ${c.st==='진행중'?'ok':'mu'}">${c.st}</span>${leftTag(c)}</td>
       <td>${d8(c.base)} ~ ${d8(end)} <span class="c2" style="margin:0 0 0 6px">보증금 ${man(ctrDeposit(c))} · 임대료 ${man(Math.round(ctrAmt(c,'임대료')*1.1))} · 관리비 ${man(Math.round(ctrAmt(c,'고정관리비')*1.1))}</span></td>
@@ -6246,7 +6247,7 @@ function ncSave(welcome){
   if(welcome){mailRows(); welcomeMail(k,`${TODAY_S} ${new Date().toTimeString().slice(0,5)}`,'슈퍼관리자');}
   const rn=!!nc.rnw; nc=null; tab3c='요약'; go('ctr-3/'+k); say(rn?'재계약을 등록했습니다':'계약을 등록했습니다');
 }
-/* 렌트프리 기간은 일수로 받는다 — 계약시작일 포함 N일. 11/1부터 30일 → 11/30까지. 끝나는 날을 직접 고치면 일수가 따라 바뀐다 */
+/* 렌트프리 기간은 일수로 받는다 — 계약시작일 포함 N일. 11/1부터 30일 → 11/30까지. 끝나는 날은 계산해서 보여 주기만 한다 */
 function rfEndOf(start,n){
   const v=parseInt(String(n).replace(/[^0-9]/g,''),10); if(!start||!(v>0)) return '';
   return new Date((dnum(start)+v-1)*864e5).toISOString().slice(0,10);
@@ -6336,7 +6337,7 @@ function CTR2(rk){
       +R('사업장주소',RW?LK(nc.addr):T('addr','',480)+`<button class="btn sm" onclick="ncSet('addr','서울특별시 강남구 테헤란로 152');say('카카오 우편번호 창에서 고른 주소가 채워집니다(목업은 예시 주소)')">주소 찾기</button>`,1)
       +(RW?'':R('상세주소',T('addr2','예: 3층',320)))
       +R('업태',RW?LK(nc.up):T('up','예: 서비스',240))+R('종목',RW?LK(nc.jong):T('jong','예: 광고대행',240))
-      +R('종사업장번호',RW?LK(nc.sub):T('sub','0000',80),0))
+      +R('종사업장번호',RW?LK(nc.sub):T('sub','0000',160),0))
     +card('청구 · 입금',R('담당자명',T('pn','',240),1)+R('직위',T('pt','',240))+R('연락처',T('ptel','010-0000-0000',240,'fmtTel'),0,'','ptel')
       +R('청구 이메일',T('pmail','name@company.co.kr',320),1,'','pmail')
       +R('세금계산서 이메일',RW?LK(nc.tm1):T('tm1','name@company.co.kr',320),1,'','tm1')
@@ -6395,7 +6396,7 @@ function CTR2(rk){
         <thead><tr><th>제목</th><th>카테고리</th><th class="c">삭제</th></tr></thead>
         <tbody>${nc.files.map((f,i)=>`<tr><td style="vertical-align:top"><input type="text" value="${f.t}" onchange="ncRow('files',${i},'t',this.value)" style="width:100%;max-width:320px;padding:6px 9px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:var(--r-sm);font:inherit">
             <div class="c2" style="margin:4px 0 0">${f.file} · ${f.sz||''}</div></td>
-          <td style="vertical-align:top"><select onchange="ncRow('files',${i},'c',this.value)" style="width:160px;padding:6px 9px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:var(--r-sm);font:inherit"><option value="">카테고리를 고르세요</option>${DOC_CAT_OF['계약'].map(c=>`<option ${f.c===c?'selected':''}>${c}</option>`).join('')}</select></td>
+          <td style="vertical-align:top"><select onchange="ncRow('files',${i},'c',this.value)" style="width:160px;padding:6px 9px;border:1px solid var(--${nc.tried&&!f.c?'danger':'line'});background:var(--bg);color:inherit;border-radius:var(--r-sm);font:inherit"><option value="">카테고리를 고르세요</option>${DOC_CAT_OF['계약'].map(c=>`<option ${f.c===c?'selected':''}>${c}</option>`).join('')}</select>${nc.tried&&!f.c?'<div style="color:var(--danger);font-size:13px;margin-top:4px">카테고리를 고르세요</div>':''}</td>
           <td class="c" style="vertical-align:top"><button class="btn sm" onclick="nc.files.splice(${i},1);render(true)">삭제</button></td></tr>`).join('')}</tbody></table></div>`
         :'')
       +`<button class="btn sm" onclick="ncPick()">+ 파일 업로드</button>${nc.fileErr?`<div class="ferr" style="margin:6px 0 0;padding:0">${nc.fileErr}</div>`:''}`)

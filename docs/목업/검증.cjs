@@ -858,7 +858,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   PK.tab3c = '원장'; const hl = PK.CTR3(k);
   r6.push(['계약 상세 주차 탭 — 탭 6개(요약 · 청구·수납 · 원장 · 주차 · 자료 탭 · 이력) · 그 계약 차량만 한 단(묶음 줄 · 펼치기 · 계약고유이름 없음 · 필터 줄에 대수 · 딱지 없음) · 계약 필터 없음 · 주차구분 필터 · 차량 추가는 그 계약 · 원장 탭에 원장 출력 버튼 없음(내려받기는 명세서 보내기 패널)',
     />주차<\/button>/.test(h) && mine.length > 0 && mine.every(v => h.includes(v.plate)) && others.every(v => !h.includes(v.plate))
-    && !/전체 계약/.test(h) && /전체 주차구분/.test(h) && /<th>차량 소유자<\/th>/.test(h) && !/계약고유이름/.test(h) && !/전체 펼치기|전체 접기/.test(h) && !/class="grp"/.test(h) && !/\d+대 · 무료 \d+대 · 월정액/.test(h) && !/무료 \d+대 초과|연락처 미확인/.test(h) && h.includes(`vehOpen('b1',0,'${k}')`)
+    && !/전체 계약/.test(h) && /전체 주차구분/.test(h) && /<th>차량 소유자<\/th>/.test(h) && !/계약고유이름/.test(h) && !/전체 펼치기|전체 접기/.test(h) && !/class="grp"/.test(h) && !/\d+대 · 무료 \d+대 · 월정액/.test(h) && !/무료 \d+대 초과|연락처 미확인/.test(h) && h.includes(`vehOpen('b1',0,'${k}')`) && mine.every(v => h.includes(`vdOpen('b1',${v.id},0,'${k}')`))
     && !/원장 출력/.test(hl) && /명세서 보내기/.test(hl)]); }
 /* 요약 탭 주차정보 카드 — 무료 주차 대수 · 차량 대수 · 경고 · 주차 탭 링크만(차량 목록 · 차량 추가 없음) */
 { const PC = new Function(stub + bare + '; seedJuly(); return {CTR3,MORE,set tab3c(v){tab3c=v;}};')();
@@ -1368,7 +1368,7 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
 { const PT = new Function(stub + bare + '; return {PRO3,vsOpen,vsHTML,vehOpen,vehSave,vehErrs,vehWarn,vehHTML,vehPick,vehDel,vehOf,vdOpen,vdHTML,CPARK,get vh(){return vh;},set tab3(v){tab3=v;},get fpk(){return fpk;},get VEH(){return VEH;}};')();
   PT.tab3 = '요약'; const sum = PT.PRO3('b1'); PT.tab3 = '주차'; const h0 = PT.PRO3('b1');
   const order = h0.indexOf('>유닛<') < h0.indexOf('>주차<') && h0.indexOf('>주차<') < h0.indexOf('>청구항목<');
-  const rows = (h0.match(/onclick="vdOpen\('b1',\d+\)"><td class="c1"/g) || []).length;
+  const rows = (h0.match(/onclick="vdOpen\('b1',\d+,0,''\)"><td class="c1"/g) || []).length;
   const flat = rows === 10 && /class="pgr"/.test(h0) && />4<\/button>/.test(h0) && /<th>차량번호<\/th><th>차량 소유자<\/th><th>연락처<\/th><th>차종<\/th><th>계약고유이름<\/th><th>주차구분<\/th>/.test(h0)
     && !/class="grp"/.test(h0) && !/전체 (펼치기|접기)/.test(h0) && !/무료 \d+대 초과/.test(h0) && !/무료 주차를 넘은 계약/.test(h0)
     && h0.includes('10버3291') && /미확인/.test(h0) && !/주차면 32|등록 31대/.test(h0) && /\+ 차량 추가/.test(h0) && !/전체 요금부과/.test(h0);
@@ -1379,14 +1379,14 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
   PT.vdOpen('b1', 1); const hd = PT.vdHTML(); const det = /비상 연락/.test(hd) && /이한용/.test(hd) && /무료 주차<\/span><span class="fv">3대 제공/.test(hd) && /등록 차량<\/span>/.test(hd) && !/이 계약 차량/.test(hd);
   PT.vehOpen('b1'); Object.assign(PT.vh, {k:'b1본관801호', plate:'99거9999', own:'홍길동', tel:'010-0000-0001', loc:'지하'}); const fee0 = PT.vh.fee === '' && /요금부과를 고르세요/.test(PT.vehErrs().fee); PT.vh.fee = '무료'; PT.vehPick('b1본관801호'); const hv = PT.vehHTML();
   const overFree = fee0 && PT.vh.fee === '무료' && /무료 주차 3대를 모두 썼습니다\. 저장하면 무료 1대 초과로 등록됩니다/.test(hv) && !PT.vehErrs().fee
-    && !/\d+대 \/ \d+면/.test(hv) && /주차 현황<\/button><button class="btn pri"/.test(h0) && (PT.vsOpen('b1'), (v => />31대 \/ 32면<\/span>/.test(v) && /잔여 1면/.test(v) && /기계식<\/span>.*?>27대 \/ 27면/.test(v) && /계약별 등록 차량/.test(v) && /본관801호 · [^<]*<\/span><\/td><td[^>]*>3대 \/ 3대/.test(v) && !/그 밖/.test(v) && /무료<\/span>.*?>24대 \/ 31대/.test(v) && /월정액<\/span>.*?>7대 \/ 31대/.test(v) && !/기타/.test(v))(PT.vsHTML())) && /계약을 고르세요/.test(hv) && /주차구분을 고르세요/.test(hv) && !/무료 주차<\/span>/.test(hv) && !/등록 차량<\/span>/.test(hv);
+    && !/\d+대 \/ \d+면/.test(hv) && /주차 현황<\/button><button class="btn pri"/.test(h0) && (PT.vsOpen('b1'), (v => />31대 \/ 32면<\/span>/.test(v) && /잔여 1면/.test(v) && /기계식<\/span>.*?>27대 \/ 27면/.test(v) && /계약별 등록 차량/.test(v) && /<th>임차인<\/th>/.test(v) && /\(주\)아이씨비<\/span><\/td><td[^>]*>3대 \/ 3대/.test(v) && !/그 밖/.test(v) && /무료<\/span>.*?>24대 \/ 31대/.test(v) && /월정액<\/span>.*?>7대 \/ 31대/.test(v) && !/기타/.test(v))(PT.vsHTML())) && /계약을 고르세요/.test(hv) && /주차구분을 고르세요/.test(hv) && !/무료 주차<\/span>/.test(hv) && !/등록 차량<\/span>/.test(hv);
   PT.vh.plate = '10버3291'; const dupP = /이미 등록된/.test(PT.vehErrs().plate || '');
   PT.vh.plate = '99거9999'; PT.vehSave(); const nv = PT.vehOf('b1본관801호').slice(-1)[0]; PT.vehOpen('b1', nv.id); const ok = PT.vehOf('b1본관801호').length === 5 && !/무료 주차를 넘은 계약/.test(PT.PRO3('b1')) && /저장하면 무료 1대 초과로 등록됩니다/.test(PT.vehHTML()) && (PT.vh.fee = '월정액', !PT.vehWarn()) && (PT.vehOpen('b1', 4), /이 계약은 무료 주차 3대를 넘어 무료 4대가 등록되어 있습니다/.test(PT.vehWarn()));
   r6.push(['주차 탭 — 유닛·주차·청구항목 순 · 31대 한 단 명부(10대씩 쪽 나눔 · 차량번호 · 소유자 · 연락처 · 차종 · 계약고유이름 · 주차구분 · 요금부과) · 묶음 줄 · 펼치기 없음 · 무료 초과여도 표 위 안내 없음 · 초과 차량을 수정으로 열면 경고 · 주차구분에 기타 없음 · 차량 줄을 누르면 상세 · 주차 현황 패널(주차면 사용 · 요금부과 · 계약별) · 요금부과는 저절로 안 바뀜 · 무료 초과는 경고만(저장됨) · 차량번호 중복 막힘',
     order && !/<dt>등록 차량<\/dt>/.test(sum) && flat && pick && over && det && overFree && dupP && ok]); }
 /* 주차 탭 검색 — 차량번호 · 소유자 · 연락처 · 계약고유이름 일부, 띄어쓰기 · 하이픈 무시 · 필터와 함께 · 계약 상세 주차 탭에는 검색 칸 없음 */
 { const PQ = new Function(stub + bare + '; return {PRO3,CTR3,get fpk(){return fpk;},set tab3(v){tab3=v;},set tab3c(v){tab3c=v;}};')();
-  PQ.tab3 = '주차'; const n = h => (h.match(/onclick="vdOpen\('b1',\d+\)"><td class="c1"/g) || []).length;
+  PQ.tab3 = '주차'; const n = h => (h.match(/onclick="vdOpen\('b1',\d+,0,''\)"><td class="c1"/g) || []).length;
   const Q = q => { PQ.fpk.q = q; const h = PQ.PRO3('b1'); return h; };
   const box = /id="vq" class="fq"/.test(Q('')) && /id="vq"[^>]*placeholder="차량번호 · 소유자 · 연락처"/.test(Q(''));
   const h1 = Q('3291'), h2 = Q('10버 3291'), h3 = Q('4745-7585'), h4 = Q('47457585'), h5 = Q('이한용'), h6 = Q('본관801'), h7 = Q('없는차량');
@@ -1451,8 +1451,8 @@ run('CTR-3 원장 미납 이월', "seedJuly();tab3c='원장';g3All=true;CTR3('b1
     calc && opened && made && links && undone && rf2 && late3 && !/계약유형/.test(l0) && />더보기</.test(l0) && /⋮/.test(h0)]); }
 /* 은행 거래내역 업로드 — 계좌 선택 · 계좌가 하나면 잠김 · 같은 계좌 같은 파일은 막고, 다른 계좌면 올라간다 → PAY-13 */
 { const BK = new Function(stub + bare + '; seedJuly(); return {PAY13,bkOpen,bkSave,bkHTML,bkMissing,BKUP,RC,setRC,get bk(){return bk;},set DRAWER(v){DRAWER=v;}};')();
-  BK.setRC('ym', '2026-06'); const p0 = BK.PAY13(); BK.bkOpen(); const one = BK.bk.a === '국민은행 812-01-0455-118' && /<select disabled/.test(BK.bkHTML());
-  const shown = !/올린 거래내역/.test(p0) && /입금 계좌 국민은행 812-01-0455-118/.test(p0) && /자동 수집/.test(p0) && !/alert\('은행 거래내역/.test(p0);
+  BK.setRC('ym', '2026-06'); const p0 = BK.PAY13(); BK.bkOpen(); const one = BK.bk.a === 'KB국민은행 812-01-0455-118' && /<select disabled/.test(BK.bkHTML());
+  const shown = !/올린 거래내역/.test(p0) && /입금 계좌 KB국민은행 812-01-0455-118/.test(p0) && /자동 수집/.test(p0) && !/alert\('은행 거래내역/.test(p0);
   BK.setRC('b', 'b2'); BK.bkOpen(); const two = BK.bk.a === '' && /임대료 계좌 · 신한은행 140-012-772301/.test(BK.bkHTML()) && /관리비 계좌 · 신한은행 140-012-772415/.test(BK.bkHTML());
   BK.bkSave(); const need = BK.bkMissing().join() === '입금 계좌,파일';
   Object.assign(BK.bk, {a:'신한은행 140-012-772301', file:'뉴진스_7월.xlsx'}); BK.bkSave(); const n1 = BK.BKUP.length;
