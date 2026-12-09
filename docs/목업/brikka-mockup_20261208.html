@@ -1180,7 +1180,13 @@ function d1Apply(){const nm=d1.name.trim(); d1.tried=true;
   BILL[code]={on:true,date:'',use:null,supply:0,vat:0,read:null,adj:{}};
   d1={name:'',basis:'임대면적',bill:'세금계산서',tried:false}; DRAWER=null; dPick=[]; render(); say(`${nm}${josaEul(nm)} 이번 달 정산에 넣었습니다`);}
 function dApply(){dPick.forEach(c=>{BILL[c].on=true;});DRAWER=null;dPick=[];render();}
-function delItem(code){BILL[code].on=false;render();}
+/* 저장 전 항목은 바로 뺀다. 저장한 항목은 한 번 더 묻는다(실제 화면은 확인 창, 목업은 버튼 자리에서) */
+let askDel=null;
+function delItem(code){ if(SAVED[code]&&askDel!==code){askDel=code;render(true);return;}
+  askDel=null;SAVED[code]=null;BILL[code].on=false;render();}
+const exBtn=m=>askDel===m.code
+  ?`<span class="c2" style="margin:0 8px 0 0">저장한 ${m.name} 입력이 이번 회차에서 빠집니다. 제외할까요?</span><button class="btn ex sm" onclick="delItem('${m.code}')">이번 회차 제외</button> <button class="btn sm" onclick="askDel=null;render(true)">취소</button>`
+  :`<button class="btn ex sm" onclick="delItem('${m.code}')">이번 회차 제외</button>`;
 /* 새 회차를 열면 올라와 있는 항목 — 건물 청구항목 탭에서 반복주기가 매월인 정산 항목 → PAY-10 */
 function monthlyItems(bid){
   const b=BUILDINGS.find(x=>x.id===bid)||BUILDINGS[0];
@@ -1282,11 +1288,13 @@ function ratios(m,raw){
     const r=reading(m.code,u.no);
     /* 당월 검침값이 없으면 사용량은 0이다. null − 전월값이 음수가 되는 것을 막는다 */
     const typed=!!r&&r[1]!=null;
-    /* 직전 검침값이 없거나(그 유닛의 첫 검침) 당월이 직전보다 작으면(계량기 교체) 사용량을 직접 받는다. 유닛마다 따로 본다 */
-    const needU=typed&&(r[0]==null||r[1]<r[0]), ud=(b.useD||{})[u.no];
-    const diff=!typed?0:needU?(ud!=null?ud:0):r[1]-r[0];         /* 지침 차이 */
+    /* 개별 사용량은 「당월 − 직전」으로 자동 계산하되 담당자가 늘 고칠 수 있다(직접 입력). 비우면 자동 계산으로 돌아간다.
+       첫 검침(직전 값 없음) · 계량기 교체 · 새 계량기를 같은 방법으로 처리한다. 새 계량기 숫자가 옛 직전 값보다 크면 화면이 교체를 알아챌 수 없어서 늘 열어 둔다.
+       직전 값이 없거나 당월이 직전보다 작으면 자동 계산을 못 하므로 사용량을 넣어야 저장된다. 직접 넣은 사용량에는 계량기 배율을 곱하지 않는다 */
+    const needU=typed&&(r[0]==null||r[1]<r[0]), ud=typed?(b.useD||{})[u.no]:null;
+    const diff=!typed?0:ud!=null?ud:needU?0:r[1]-r[0];         /* 지침 차이 */
     const ct=ctOf(m.code,u.no);           /* 계기배율 */
-    const use=diff*ct;                    /* 실사용량 */
+    const use=ud!=null?ud:diff*ct;        /* 실사용량 */
     const aj=b.adj[u.no];
     /* raw는 「전 유닛 배율 1.0」 기준선 모드다. 지역 변수로 가리지 않도록 주의한다 */
     const mul=raw?1:((aj&&Number.isFinite(aj.mul))?aj.mul:1);  /* 0을 1로 되돌리지 않는다 */
@@ -2964,7 +2972,7 @@ function PAY10_0(){
     <button class="btn pri" onclick="openDrawer('additem')">+ 청구항목 추가</button></div></div>`;
   const m=sel.find(x=>x.code===pCode)||sel[0];
   const body=itemSecs(m).map(([t,h],i)=>`
-      <div class="isec"><div class="ish"><span class="isn">${i+1}</span>${t}</div>${h}</div>`).join('');
+      <div class="isec">${h}</div>`).join('');   /* 번호 제목(1 고지서 · 2 검침 입력 …)은 두지 않는다. 카드 제목과 겹친다 */
   const f=itemFlag(m), sv=SAVED[m.code];
   if(PAST_CTX){const c=(MC.b1||{})[PAST_CTX], ymL=PAST_CTX.replace('-','년 ').replace(/년 0/,'년 ')+'월';
     return `${pay10Head(sel)}
@@ -3015,7 +3023,7 @@ function stBillOne(m){
   return `
   <div class="card"><div class="ct">고지서 입력
     <span class="sub">${m.src} ${m.doc} · ${m.cycle} · ${m.bill}</span>
-    <span class="ca"><button class="btn ex sm" onclick="delItem('${m.code}')">이번 회차 제외</button></span></div>
+    <span class="ca">${exBtn(m)}</span></div>
     <div class="cc"><div class="frow">
       <label><span>부과 기간</span>
         <div class="iw"><input class="inp d" type="date" value="${b.from||''}" onchange="setBill('${m.code}','from',this.value)">
@@ -3079,14 +3087,13 @@ function stRead(m,R){
         <td class="n" style="color:var(--muted)">${r.pm!=null?fx(r.pm,r.pm%1?2:0):dash}</td>
         <td class="n"><input class="inp" type="number" value="${r.cm!=null?r.cm:''}" placeholder="미입력"
             onchange="setRead('${m.code}','${r.no}',this.value)"></td>
-        <td class="n">${!r.typed?dash:r.needU
-          ?`<input class="inp" type="number" min="0" value="${r.ud!=null?r.ud:''}" placeholder="사용량 직접 입력" aria-label="${r.no} 사용량 직접 입력"
+        <td class="n">${!r.typed?dash
+          :`${r.ud!=null?'<span class="bd ac" style="margin-right:6px">직접 입력</span>':''}<input class="inp" type="number" min="0" value="${r.ud!=null?r.ud:r.needU?'':Math.round(r.use*100)/100}" placeholder="사용량" aria-label="${r.no} 개별 사용량"
               onchange="setUseD('${m.code}','${r.no}',this.value)"> <span class="u">${U}</span>${
-             r.ud==null?`<div class="ferr" style="margin:4px 0 0">${r.rev?'당월이 직전보다 작습니다. ':''}사용량을 넣으세요.</div>`:''}`
-          :`<b>${fx(r.use,r.use%1?2:0)}</b> <span class="u">${U}</span>`}</td>
+             r.needU&&r.ud==null?`<div class="ferr" style="margin:4px 0 0">${r.rev?'당월이 직전보다 작습니다. ':'직전 검침값이 없습니다. '}사용량을 넣으세요.</div>`:''}`}</td>
         <td class="c"><input class="inp w" type="number" step="0.1" min="0" value="${r.ct}"
             onchange="setCT('${m.code}','${r.no}',this.value)"></td>
-        <td class="n">${r.typed&&r.ct!==1
+        <td class="n">${r.typed&&r.ct!==1&&r.ud==null
           ?`<span class="dlt up">+${fx(r.use-r.raw,(r.use-r.raw)%1?2:0)}</span>`
           :'<span style="color:var(--faint)">—</span>'}</td></tr>`
       :`<tr class="nomr">
@@ -3104,9 +3111,10 @@ function stRead(m,R){
   ${useOver(m,R)?`<div class="fnd"><span class="h">개별 사용량 합계가 고지서 총사용량보다 큽니다</span>
     개별 사용량 합계 ${fx(R.sumUse,2)} ${U} · 고지서 총사용량 ${fx(b.use||0)} ${U}. 검침값이나 고지서 총사용량을 고치세요. 고치기 전에는 저장할 수 없습니다.</div>`:''}
   <div class="hint">
-    각 유닛의 <b>당월 검침값</b>만 넣으세요. 개별 사용량은 자동으로 계산됩니다.<br>
+    각 유닛의 <b>당월 검침값</b>만 넣으세요. 개별 사용량은 자동으로 계산됩니다.
+    자동 계산과 다르면 <b>개별 사용량</b>을 고치세요(계량기 교체 · 새 계량기). 고친 칸에는 <b>직접 입력</b> 딱지가 붙고, 칸을 비우면 자동 계산으로 돌아갑니다.<br>
     아직 검침하지 못한 유닛은 비워 두세요. 그 유닛은 공용분만 부담합니다.
-    직전 검침값이 없거나(첫 검침) 당월이 직전보다 작으면(계량기 교체) 그 유닛에만 <b>사용량 직접 입력</b> 칸이 나옵니다. 사용량을 넣어야 저장됩니다.<br>
+    직전 검침값이 없거나(첫 검침) 당월이 직전보다 작으면 자동으로 계산할 수 없어 사용량을 넣어야 저장됩니다.<br>
     <b>계량기 배율</b>은 계량기가 실제 사용량보다 작게 표시될 때 씁니다.
     표시가 실제의 1/30이면 <b>30</b>을 넣습니다. 보통은 <b>1</b>입니다.</div>`;
 }
@@ -3130,7 +3138,7 @@ function stDirect(m,R){
   <div class="card"><div class="ct">금액 입력
     <span class="sub">${m.name} · 안분하지 않는다 · 공급가액 합계 <b>${won(tot)}</b>${
       m.tax?` · 부가세 ${won(BILL[m.code].vat||0)}`:''}</span>
-    <span class="ca"><button class="btn ex sm" onclick="delItem('${m.code}')">이번 회차 제외</button></span></div>
+    <span class="ca">${exBtn(m)}</span></div>
     <div class="tw"><table>
       <thead><tr><th>계약고유이름</th><th class="n">청구 금액</th><th>비고</th></tr></thead>
       <tbody>${rows.map(r=>`<tr>
