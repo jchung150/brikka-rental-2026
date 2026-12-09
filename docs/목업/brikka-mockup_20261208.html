@@ -200,6 +200,8 @@ tr.vacr td{background:var(--warn-bg)}
   padding-bottom:7px;margin-bottom:10px;border-bottom:1px solid var(--line)}
 .fr{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12.5px}
 .fr .fk{width:104px;color:var(--muted);flex:none}
+/* 내용이 여러 줄이면 칸 이름은 첫 줄에 맞춘다(가운데로 내려가지 않게) */
+.dro .fr{align-items:baseline}
 .fr select,.fr input[type=text],.fr input[type=date],.fr input[type=email]{flex:1;color:inherit;border:1px solid var(--line);
   background:var(--bg);padding:6px 9px;border-radius:var(--r-sm);font-size:12.5px;font-family:inherit}
 .fr .fv{flex:1}
@@ -1229,7 +1231,7 @@ function setBill(code,key,v){
   render(true);
 }
 const isDirect=code=>resolve(code).basis==='직접 입력';
-/* 주차비 자동 계산 — 그 계약의 월정액 차량 수 × 건물의 주차 월정액 단가(건물 제원, 부가세 별도)가 미리 채워진다.
+/* 주차비 자동 계산 — 그 계약의 월정액 차량 수 × 건물의 주차 월정액(건물 제원, 부가세 별도)가 미리 채워진다.
    담당자가 고치면 그 값(직접 입력)을 쓰고, 칸을 비우면 자동 계산으로 돌아간다. 차량마다 금액을 두지 않는다. 다른 직접 입력 항목은 자동 값이 없다(0) */
 const pkAuto=no=>{const c=CTRS.find(x=>x.b===SB&&x.no===no&&x.st==='진행중'); return c?vehOf(ckey(c)).filter(v=>v.fee==='월정액').length*(BLD.pkFee||0):0;};
 const autoDirect=(code,no)=>code==='parking'?pkAuto(no):0;
@@ -1732,7 +1734,7 @@ function nbErrs(){const e={};
   else if(aN(nb.gross)>0&&aN(nb.area)>aN(nb.gross)) e.area='임대면적은 연면적보다 클 수 없습니다';
   if(nb.dong.some(g=>!(numOf(g.up)>0)||String(g.down).trim()==='')) e.floors='지상 · 지하 층수를 넣으세요. 지하가 없으면 0';
   if(['pkUp','pkDown','pkMech'].some(k=>String(nb[k]).trim()==='')) e.park='주차면수 세 칸을 모두 넣으세요. 없으면 0';
-  if(String(nb.pkFee).trim()==='') e.pkFee='주차 월정액 단가를 넣으세요. 받지 않으면 0';
+  if(String(nb.pkFee).trim()==='') e.pkFee='주차 월정액을 넣으세요. 받지 않으면 0';
   if(!nb.bd) e.bill='청구일의 날짜를 고르세요'; if(!nb.dd) e.due='납부마감일의 날짜를 고르세요';
   if(nb.bd&&nb.dd&&dnum(dayRule(nbDue(),'2026-08'))<=dnum(dayRule(nbBill(),'2026-08'))) e.due='납부마감일은 청구일보다 뒤여야 합니다';
   nb.owners.forEach((o,i)=>{
@@ -1755,7 +1757,7 @@ function nbErrs(){const e={};
   if(numOf(nb.bmax)&&numOf(nb.bnow)>numOf(nb.bmax)) e.bnow='실제채권금액은 채권최고금액보다 클 수 없습니다';
   return e;}
 const nbMissing=()=>Object.values(nbErrs());
-const ERRLB={gross:'연면적',area:'임대면적',floors:'층수',park:'주차면수',pkFee:'주차 월정액 단가',name:'건물명',alias:'건물별칭',kind:'건물유형',addr:'건물주소',bill:'청구일',due:'납부마감일',share:'보유지분',rent:'임대료 납부 계좌',fee:'관리비 납부 계좌',mg:'계약기간',mgr:'건물관리자',sub:'종사업장번호',txb:'사업자등록번호',txm:'담당 이메일',bt:'연락처',bnow:'실제채권금액'};
+const ERRLB={gross:'연면적',area:'임대면적',floors:'층수',park:'주차면수',pkFee:'주차 월정액',name:'건물명',alias:'건물별칭',kind:'건물유형',addr:'건물주소',bill:'청구일',due:'납부마감일',share:'보유지분',rent:'임대료 납부 계좌',fee:'관리비 납부 계좌',mg:'계약기간',mgr:'건물관리자',sub:'종사업장번호',txb:'사업자등록번호',txm:'담당 이메일',bt:'연락처',bnow:'실제채권금액'};
 function nbSave(){
   nb.tried=true; const e=nbErrs();
   if(Object.keys(e).length){render(true);
@@ -1826,8 +1828,8 @@ function PRO2(){
           ${i?`<button class="btn sm" onclick="nb.dong.splice(${i},1);render(true)">삭제</button>`:''}`,i?0:1,i===nb.dong.length-1?'floors':'',i?'':BTIP.floors)).join('')
       +R('',`<button class="btn sm" onclick="nb.dong.push({n:'',up:'',down:''});render(true)">+ 동 추가</button>`)
       +R('주차면수',`${pk('pkUp','지상 자주식')}${pk('pkDown','지하 자주식')}${pk('pkMech','기계식')}<span class="c2" style="margin-left:6px">= 합계 <b style="color:var(--ink)">${nbPark().toLocaleString('ko-KR')}면</b></span>`,1,'park')
-      /* 주차 월정액 단가 — 차량 한 대의 한 달 주차비(부가세 별도). 관리비 정산의 주차비가 「월정액 차량 수 × 단가」로 미리 채워진다. 받지 않으면 0 */
-      +R('주차 월정액 단가',`<input type="text" inputmode="numeric" class="ws" value="${nb.pkFee}" oninput="nb.pkFee=this.value" style="text-align:right"><span class="c2" style="margin-left:6px">원</span>`,1,'pkFee')
+      /* 주차 월정액 — 차량 한 대의 한 달 주차비(부가세 별도). 관리비 정산의 주차비가 「월정액 차량 수 × 단가」로 미리 채워진다. 받지 않으면 0 */
+      +R('주차 월정액',`<input type="text" inputmode="numeric" class="ws" value="${nb.pkFee}" oninput="nb.pkFee=this.value" style="text-align:right"><span class="c2" style="margin-left:6px">원</span>`,1,'pkFee')
       +R('냉난방방식',`<div style="display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center">${BHVAC.map(v=>`<label class="ck"><input type="checkbox" ${nb.hvac.includes(v)?'checked':''}
           onchange="nb.hvac=this.checked?[...nb.hvac,'${v}']:nb.hvac.filter(x=>x!=='${v}');render(true)">${v}</label>`).join('')}${nb.hvac.includes('기타')?`<input type="text" class="wm" value="${nb.hvEtc||''}" placeholder="예: 지열 냉난방" onchange="nb.hvEtc=this.value">`:''}</div>`,0,'',BTIP.hvac));
   const owner=card('임대인 정보',
@@ -2233,7 +2235,7 @@ function beOpen(id,card){const b=BUILDINGS.find(x=>x.id===id);
     :card==='fac'?{list:[]}
     :{mg:!!b.mgmtEnd,had:!!b.mgmtEnd,ms:b.mgmtStart||'',me:b.mgmtEnd||'',mgrs:[...b.mgrs],fee:b.fee==='—'?'':b.fee||''};
   be={id,card,f,tried:false};DRAWER='bed';render(true);}
-const BE_LB={name:'건물명',alias:'건물별칭',kind:'건물유형',addr:'건물주소',gross:'연면적',area:'임대면적',floors:'층수',park:'주차면수',pkFee:'주차 월정액 단가',rent:'임대료 납부 계좌',fee:'관리비 납부 계좌',
+const BE_LB={name:'건물명',alias:'건물별칭',kind:'건물유형',addr:'건물주소',gross:'연면적',area:'임대면적',floors:'층수',park:'주차면수',pkFee:'주차 월정액',rent:'임대료 납부 계좌',fee:'관리비 납부 계좌',
   ob:'사업자등록번호',on:'이름 · 상호',ok:'사업자구분',oe:'이메일',ot:'연락처',os:'보유지분',fac:'공용시설',mg:'계약기간',mgr:'건물관리자',sub:'종사업장번호',txb:'사업자등록번호',txm:'담당 이메일',bt:'연락처',bnow:'실제채권금액'};
 function beErrs(){const b=BUILDINGS.find(x=>x.id===be.id), f=be.f, e={};
   if(be.card==='basic'){if(!f.name.trim()) e.name='건물명을 입력하세요'; if(!f.alias.trim()) e.alias='건물별칭을 입력하세요';
@@ -2247,7 +2249,7 @@ function beErrs(){const b=BUILDINGS.find(x=>x.id===be.id), f=be.f, e={};
       return u.fl>0?u.fl>numOf(g.up):-u.fl>numOf(g.down);}).map(u=>`${u.dong||unitDong(u)||''} ${flName(u.fl)}`.trim());
     if(cut.length&&!e.floors) e.floors=`${[...new Set(cut)].join(' · ')}에 유닛이 있습니다`;
     if(['up','down','mech'].some(k=>String(f[k]).trim()==='')) e.park='주차면수 세 칸을 모두 넣으세요. 없으면 0';
-    if(String(f.pkFee).trim()==='') e.pkFee='주차 월정액 단가를 넣으세요. 받지 않으면 0';}
+    if(String(f.pkFee).trim()==='') e.pkFee='주차 월정액을 넣으세요. 받지 않으면 0';}
   if(be.card==='acct'){if(!f.rb.trim()||!f.ra.trim()||!f.an.trim()) e.rent='임대료 납부 계좌의 은행 · 계좌번호 · 예금주를 넣으세요'; else if(!acctOk(f.ra)) e.rent='계좌번호는 숫자와 하이픈(-)만 넣으세요';
     if(!f.same){if(!f.fb.trim()||!f.fa.trim()||!f.fn.trim()) e.fee='관리비 납부 계좌의 은행 · 계좌번호 · 예금주를 넣으세요'; else if(!acctOk(f.fa)) e.fee='계좌번호는 숫자와 하이픈(-)만 넣으세요';}}
   if(be.card==='owner') f.owners.forEach((o,i)=>{
@@ -2290,7 +2292,7 @@ function beSave(){be.tried=true; if(beMissing().length){render(true);return;}
 function beHTML(){
   if(DRAWER!=='bed'||!be) return '';
   const b=BUILDINGS.find(x=>x.id===be.id), f=be.f, E=be.tried?beErrs():{};
-  const RK={'건물명':'name','건물별칭':'alias','건물유형':'kind','건물주소':'addr','연면적':'gross','임대면적':'area','주차면수':'park','주차 월정액 단가':'pkFee','임대료 납부 계좌':'rent','관리비 납부 계좌':'fee','공용시설':'fac','계약기간':'mg','건물관리자':'mgr','종사업장번호':'sub','사업자등록번호':'txb','담당 이메일':'txm','연락처':'bt','실제채권금액':'bnow'};
+  const RK={'건물명':'name','건물별칭':'alias','건물유형':'kind','건물주소':'addr','연면적':'gross','임대면적':'area','주차면수':'park','주차 월정액':'pkFee','임대료 납부 계좌':'rent','관리비 납부 계좌':'fee','공용시설':'fac','계약기간':'mg','건물관리자':'mgr','종사업장번호':'sub','사업자등록번호':'txb','담당 이메일':'txm','연락처':'bt','실제채권금액':'bnow'};
   const R=(k,body,req,tip,ek)=>{ek=ek||RK[k]; return `<div class="fr${ek&&E[ek]?' err':''}"><label class="fk">${k}${req?' <b style="color:var(--danger)">*</b>':''}</label>${body}</div>${ek&&E[ek]?`<div class="ferr">${E[ek]}</div>`:''}`;};
   const cm=v=>{const n=parseFloat(String(v).replace(/,/g,'')); return String(v).trim()===''||isNaN(n)?v:n.toLocaleString('ko-KR',{maximumFractionDigits:2});};   /* 세 자리 쉼표(C-04) */
   const T=(k,ph,cls)=>`<input type="text" class="${cls||'wl'}" value="${f[k]==null?'':f[k]}" placeholder="${ph||''}" oninput="be.f.${k}=this.value">`;
@@ -2312,7 +2314,7 @@ function beHTML(){
         ${i?`<button class="btn sm" onclick="be.f.dong.splice(${i},1);render(true)">삭제</button>`:''}`,i?0:1,'',i===f.dong.length-1?'floors':'')).join('')
     +R('',`<button class="btn sm" onclick="be.f.dong.push({n:'',up:'',down:''});render(true)">+ 동 추가</button>`)
     +R('주차면수',`<div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;flex:1;min-width:0">${[['지상 자주식','up'],['지하 자주식','down'],['기계식','mech']].map(([t,k])=>`<span style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap">${U(t)}<input type="text" inputmode="numeric" value="${f[k]}" oninput="be.f.${k}=this.value" onchange="render(true)" style="flex:none;width:64px;text-align:right"></span>`).join('')}<span style="white-space:nowrap">${U(`= 합계 ${(numOf(f.up)+numOf(f.down)+numOf(f.mech)).toLocaleString('ko-KR')}면`)}</span></div>`,1)
-    +R('주차 월정액 단가',`<input type="text" inputmode="numeric" class="ws" value="${f.pkFee}" oninput="be.f.pkFee=this.value" style="text-align:right">${U('원')}`,1)
+    +R('주차 월정액',`<input type="text" inputmode="numeric" class="ws" value="${cm(f.pkFee)}" oninput="be.f.pkFee=this.value" style="text-align:right">${U('원')}`,1)
     +R('냉난방방식',`<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center">${BHVAC.map(v=>`<label class="ck"><input type="checkbox" ${f.hvac.includes(v)?'checked':''}
         onchange="be.f.hvac=this.checked?[...be.f.hvac,'${v}']:be.f.hvac.filter(x=>x!=='${v}');render(true)">${v}</label>`).join('')}${f.hvac.includes('기타')?`<input type="text" class="wm" value="${f.etc||''}" placeholder="예: 지열 냉난방" oninput="be.f.etc=this.value">`:''}</div>`,0);
   /* 임대인 — 이미 있는 임대인은 이름 · 번호를 여기서 고치지 않는다(임대인 상세에서). 지분만 고친다. 새로 추가하는 임대인은 등록 화면과 같은 칸 */
@@ -2381,7 +2383,7 @@ function t요약(b){
       ${b.dong?b.dong.map((g,i)=>`<dt>${i?'':'층수'}</dt><dd>${g.n?`${g.n} `:''}지상 ${g.up}층 · 지하 ${g.down}층</dd>`).join('')
         :`<dt>층수</dt><dd>지상 ${b.up}층 · 지하 ${b.down}층</dd>`}
       <dt>주차면수</dt><dd>${[b.park,b.pk.up,b.pk.down,b.pk.mech].map(n=>n.toLocaleString('ko-KR')).reduce((a,n,i)=>a+(i?` · ${['','지상 자주식','지하 자주식','기계식'][i]} ${n}면`:`${n}면`),'')}</dd>
-      <dt>주차 월정액 단가</dt><dd>${won(b.pkFee||0)}</dd>
+      <dt>주차 월정액</dt><dd>${won(b.pkFee||0)}</dd>
       <dt>냉난방방식</dt><dd>${b.hvac.length?b.hvac.join(' · '):'—'}</dd>
     </dl></div></div>
     <div class="card"><div class="ct">임대인 정보
@@ -3125,20 +3127,22 @@ function setDirect(code,no,v){
 /* 직접 입력 항목 — 안분하지 않고 계약별 금액을 담당자가 넣는다 → 4.1.3 */
 function stDirect(m,R){
   const rows=R.rows, tot=directSum(m.code);
+  /* 주차비 — 계약마다 월정액 대상 차량 수를 보여 준다. 청구 금액 = 차량 수 × 건물의 주차 월정액(고치면 직접 입력) */
+  const pkI=m.code==='parking', pkN=r=>{const c=CTRS.find(x=>x.b===SB&&x.no===r.no&&x.st==='진행중'); return c?vehOf(ckey(c)).filter(v=>v.fee==='월정액').length:0;};
   return `
   <div class="card"><div class="ct">금액 입력
-    <span class="sub">${m.name} · 안분하지 않는다 · 공급가액 합계 <b>${won(tot)}</b>${
+    <span class="sub">${pkI?`주차 월정액 <b>${won(BLD.pkFee||0)}</b> · `:''}공급가액 합계 <b>${won(tot)}</b>${
       m.tax?` · 부가세 ${won(BILL[m.code].vat||0)}`:''}</span>
     <span class="ca">${exBtn(m)}</span></div>
     <div class="tw"><table>
-      <thead><tr><th>계약고유이름</th><th class="n">청구 금액</th><th>비고</th></tr></thead>
+      <thead><tr><th>계약고유이름</th>${pkI?'<th class="n">월정액 대상 차량</th>':''}<th class="n">청구 금액</th><th>비고</th></tr></thead>
       <tbody>${rows.map(r=>`<tr>
-        <td>${cnameST(r,m)}</td>
+        <td>${cnameST(r,m)}</td>${pkI?`<td class="n">${r.st==='사용중'&&pkN(r)?pkN(r)+'대':'<span style="color:var(--faint)">—</span>'}</td>`:''}
         <td class="n">${r.dman&&r.dauto!==r.direct&&m.code==='parking'?'<span class="bd ac" style="margin-right:6px">직접 입력</span>':''}<input class="inp lg" type="text" value="${r.direct||r.dman?num(r.direct):''}"
             placeholder="0" ${r.st!=='사용중'?'disabled':''}
             onchange="setDirect('${m.code}','${r.no}',this.value)"></td>
         <td class="c2">${r.st!=='사용중'?'계약 없음 · 입력할 수 없다':''}</td></tr>`).join('')}
-        <tr class="sumr"><td>합계</td><td class="n">${won(tot)}</td><td></td></tr>
+        <tr class="sumr"><td>합계</td>${pkI?`<td class="n">${rows.reduce((a,r)=>a+(r.st==='사용중'?pkN(r):0),0)}대</td>`:''}<td class="n">${won(tot)}</td><td></td></tr>
       </tbody></table></div>
   </div>`;
 }
@@ -3270,18 +3274,18 @@ function stResult(m,R){
       <thead><tr><th>계약고유이름</th>
         ${R.charge&&isMetered(m.code)?'<th class="n">(조정 후)개별 사용량</th>':''}
         ${m.unit?'<th class="n">(조정 후)공용 사용량</th><th class="n">총 사용량</th>':''}
-        <th class="n">부담 비율</th><th class="n">청구 금액</th><th class="c">더보기</th></tr></thead>
+        ${isDirect(m.code)?'':'<th class="n">부담 비율</th>'}<th class="n">청구 금액</th><th class="c">더보기</th></tr></thead>
       <tbody>
         ${R.rows.filter(r=>r.st==='사용중').map(r=>row4(r,m)).join('')}
         ${R.rows.filter(r=>r.st!=='사용중').map(r=>row4(r,m)).join('')}
         ${R.cut?`<tr><td>임대인 부담</td>
-          ${R.charge&&isMetered(m.code)?'<td></td>':''}${m.unit?'<td></td><td></td>':''}<td></td>
+          ${R.charge&&isMetered(m.code)?'<td></td>':''}${m.unit?'<td></td><td></td>':''}${isDirect(m.code)?'':'<td></td>'}
           <td class="n"><b>${won(R.cut)}</b></td><td></td></tr>`:''}
         <tr class="sumr"><td>합계</td>
           ${R.charge&&isMetered(m.code)?`<td class="n">${fx(R.sumUse)}</td>`:''}
           ${m.unit?`<td class="n">${fx(R.common)}</td>
             <td class="n">${fx(R.rows.reduce((a,r)=>a+r.tot,0))}</td>`:''}
-          <td class="n">100.0%</td>
+          ${isDirect(m.code)?'':'<td class="n">100.0%</td>'}
           <td class="n">${won(R.bill+R.vac)}</td><td></td></tr>
       </tbody></table></div>
   </div>
@@ -3302,9 +3306,9 @@ function row4(r,m,cls){
     ${showM?`<td class="n">${r.hasM?fx(r.use):'—'}</td>`:''}
     ${m.unit?`<td class="n">${r.common?fx(r.common):'<span style="color:var(--faint)">—</span>'}</td>
       <td class="n"><b>${fx(r.tot)}</b></td>`:''}
-    <td class="n">${(r.ratio*100).toFixed(2)}%</td>
+    ${isDirect(m.code)?'':`<td class="n">${(r.ratio*100).toFixed(2)}%</td>`}
     <td class="n"><b>${won(r.amt)}</b>${r.pro?`<span class="lock" title="${r.pro.why}">일할 ${daysIn(r.pro.af,r.pro.at)}/${daysIn(BILL[m.code].from,BILL[m.code].to)}</span>`:''}${r.rnd?`<span class="lock">절사 +${r.rnd}원</span>`:''}</td>
-    <td class="c">${r.st==='사용중'?`<button class="btn sm" onclick="prcOpen('${m.code}','${r.no}')">일할 계산</button>`:''}</td></tr>`;   /* 이 표에서 할 일은 일할 계산 하나다. ⋮에 넣지 않고 버튼으로 드러낸다. 직접 입력 항목(주차비 · 회의실 등)에도 같은 버튼을 둔다 */
+    <td class="c">${r.st==='사용중'&&(!isDirect(m.code)||r.amt>0||r.pro)?`<button class="btn sm" onclick="prcOpen('${m.code}','${r.no}')">일할 계산</button>`:''}</td></tr>`;   /* 이 표에서 할 일은 일할 계산 하나다. ⋮에 넣지 않고 버튼으로 드러낸다. 직접 입력 항목(주차비 · 회의실 등)에도 같은 버튼을 둔다 */
 }
 
 /* ═══ PAY-12 청구 현황 — 「청구 관리」 메뉴를 누르면 열린다. 달을 고르고 건물마다 그 달이 어디까지 왔는지(정산 → 발행 → 수납) 보고 마감한다.
