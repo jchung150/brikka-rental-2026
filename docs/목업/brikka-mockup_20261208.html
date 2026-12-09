@@ -1514,12 +1514,8 @@ function drawerHTML(){
       <div class="s">2026년 8월 · ${BLD.name}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
-      <div class="c2" style="margin:-4px 0 12px;white-space:normal">반복주기가 <b>매월</b>인 항목은 새 회차를 열면 이미 올라와 있습니다.
-        여기서는 가끔 오는 고지서(정화조청소비, 교통유발부담금 등)가 도착했을 때 추가합니다.</div>
       ${rest.length? rest.map(card).join('')
         : '<div class="empty"><div class="t">추가할 항목이 없습니다</div>모든 항목이 이미 선택되어 있습니다.</div>'}
-      ${rest.length?`<div class="hint" style="margin-top:16px">
-        배분 설정은 <b>건물 관리 › 청구항목 탭(PRO-3)</b>에서 정합니다.</div>`:''}
       <div class="fg" style="margin-top:22px"><div class="fl">이번 달만 추가${tipI('여러 임차인이 한 번 나눠 내는 비용을 이 달 정산에만 넣습니다. 예: 외벽 보수비를 임대면적대로 나눔. 청구항목 탭에는 남지 않습니다. 한 임차인에게만 받는 돈은 계약 상세 › 청구 추가에서 넣습니다')}</div>
         <div class="fr"><span class="fk">항목명</span><input class="inp wl" value="${d1.name}" oninput="d1.name=this.value"></div>
         ${(()=>{const nm=d1.name.trim(), e=!nm?(d1.tried?'항목명을 입력하세요':''):MASTER.some(x=>x.name===nm)?'이미 있는 항목명입니다. 다른 이름을 넣으세요':'';return e?`<div class="ferr" style="color:var(--danger);margin:-4px 0 8px">${e}</div>`:'';})()}
@@ -2988,7 +2984,6 @@ function PAY10_0(){
   return `
   ${pay10Head(sel)}
   ${body}
-  <div class="hint">저장하지 않은 입력이 있을 때 다른 메뉴로 가거나 뒤로 가기 · 새로 고침 · 탭 닫기를 하면 떠나기 전에 묻습니다(목업에는 만들지 않음).</div>
   <div style="display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:14px 0;border-top:1px solid var(--line);margin-top:6px">
     <span class="c2" style="margin-right:auto">${sv?`${m.name} 저장됨 · ${sv}`:f.c==='ok'?`저장하면 탭에 ✓가 붙습니다`:isDirect(m.code)&&f.t==='미입력'?`이번 달에 쓴 계약이 없으면 이번 회차 제외를 누르세요.`:`${m.name} 입력이 끝나지 않았습니다 — ${f.t}`}</span>
     <button class="btn pri" ${f.c==='ok'&&!sv?'':'disabled'} onclick="saveItem('${m.code}')">${sv?'저장됨':'저장하기'}</button></div>`;
@@ -3041,10 +3036,7 @@ function stBillOne(m){
           :'<span class="bd mu">면세</span>'}</div></label>
       <label class="ftot"><span>소계</span><div class="iw"><b class="big">${won(billTotal(m))}</b></div></label>
     </div></div>
-  </div>
-  <div class="hint">
-    ${m.src} ${m.doc}의 금액을 그대로 옮겨 적으세요. 이 금액을 아래에서 유닛별로 나눕니다.<br>
-    배분 기준${isMetered(m.code)?'과 계량기 설정':''}은 <b>건물 관리 › 청구항목</b>에서 바꿉니다.</div>`;
+  </div>`;
 }
 
 /* ── 2단계 · 검침 ── */
@@ -3109,14 +3101,7 @@ function stRead(m,R){
       </tbody></table></div>
   </div>
   ${useOver(m,R)?`<div class="fnd"><span class="h">개별 사용량 합계가 고지서 총사용량보다 큽니다</span>
-    개별 사용량 합계 ${fx(R.sumUse,2)} ${U} · 고지서 총사용량 ${fx(b.use||0)} ${U}. 검침값이나 고지서 총사용량을 고치세요. 고치기 전에는 저장할 수 없습니다.</div>`:''}
-  <div class="hint">
-    각 유닛의 <b>당월 검침값</b>만 넣으세요. 개별 사용량은 자동으로 계산됩니다.
-    자동 계산과 다르면 <b>개별 사용량</b>을 고치세요(계량기 교체 · 새 계량기). 고친 칸에는 <b>직접 입력</b> 딱지가 붙고, 칸을 비우면 자동 계산으로 돌아갑니다.<br>
-    아직 검침하지 못한 유닛은 비워 두세요. 그 유닛은 공용분만 부담합니다.
-    직전 검침값이 없거나(첫 검침) 당월이 직전보다 작으면 자동으로 계산할 수 없어 사용량을 넣어야 저장됩니다.<br>
-    <b>계량기 배율</b>은 계량기가 실제 사용량보다 작게 표시될 때 씁니다.
-    표시가 실제의 1/30이면 <b>30</b>을 넣습니다. 보통은 <b>1</b>입니다.</div>`;
+    개별 사용량 합계 ${fx(R.sumUse,2)} ${U} · 고지서 총사용량 ${fx(b.use||0)} ${U}. 검침값이나 고지서 총사용량을 고치세요. 고치기 전에는 저장할 수 없습니다.</div>`:''}`;
 }
 
 /* ── 3단계 · 조정 ── */
@@ -3149,11 +3134,7 @@ function stDirect(m,R){
         <td class="c2">${r.st!=='사용중'?'계약 없음 · 입력할 수 없다':''}</td></tr>`).join('')}
         <tr class="sumr"><td>합계</td><td class="n">${won(tot)}</td><td></td></tr>
       </tbody></table></div>
-  </div>
-  <div class="hint">
-    계약별로 청구할 금액을 직접 넣으세요. 나누지 않고 <b>넣은 그대로 청구</b>됩니다.<br>
-    넣은 금액의 합이 이 항목의 공급가액이 됩니다.${m.tax?' 부가세 10%는 자동으로 붙습니다.':''}
-    산출 근거는 <b>${m.src} ${m.doc}</b>에 남기세요.</div>`;
+  </div>`;
 }
 function stAdj(m,R){
   if(R.direct) return stDirect(m,R);
@@ -3180,8 +3161,7 @@ function stAdj(m,R){
   const dSum=rows.reduce((a,r)=>a+dOf(r),0);
   return `
   <div class="card"><div class="ct">조정
-    <span class="sub">${amtMode?`고지서 금액 <b>${won(TOT)}</b>`
-       :`공용 사용량 합계 <b>${fx(R.common)} ${U}</b>`} · ${st.basis} 비율</span></div>
+    <span class="sub">${st.basis} 비율</span></div>
     <div class="tw"><table>
       <thead><tr><th>계약고유이름</th>
         ${showUse2?`<th class="n">개별 사용량</th>`:''}
@@ -3211,13 +3191,7 @@ function stAdj(m,R){
   ${R.over?`<div class="fnd"><span class="h">배율이 너무 큽니다</span>
     배율을 지정한 유닛의 몫이 ${amtMode?'고지서 금액':'공용 사용량 합계'}를 넘습니다.
     지정한 배수대로 배분할 수 없어 <b>전 유닛 비례 배분</b>으로 물러섰습니다.
-    배율을 낮추세요.</div>`:''}
-  <div class="hint">
-    <b>배율</b>을 올리면 그 유닛이 ${amtMode?'금액을':'공용분을'} 더 부담하고,
-    나머지 유닛이 그만큼 덜 부담합니다. <b>넣은 배수만큼 정확히</b> 늘어납니다.<br>
-    ${amtMode?'고지서 금액은':'공용 사용량 합계는'} 배율을 어떻게 바꿔도 변하지 않습니다.
-    증감 합계가 늘 <b>0</b>인 것으로 확인할 수 있습니다.<br>
-    <b>0</b>을 넣으면 그 유닛은 부담하지 않습니다. 공실을 뺄 때 씁니다.</div>`;
+    배율을 낮추세요.</div>`:''}`;
 }
 
 /* ── 4단계 · 산출 결과 ── */
@@ -3260,8 +3234,7 @@ function prcHTML(){
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
       <div class="fg"><div class="fl">고지서 부과 기간</div>${D('from','부과 시작일')}${D('to','부과 종료일')}${V('부과 일수',`<b>${pd}일</b>`)}</div>
-      <div class="fg"><div class="fl">이 계약이 쓴 기간</div>${D('af','적용 시작일')}${D('at','적용 종료일')}${V('적용 일수',`<b>${ad}일</b>`)}
-        <div class="c2" style="margin:0;white-space:normal">기산일·계약 종료일로 미리 채웠습니다. 양 끝 날짜를 모두 셉니다.</div></div>
+      <div class="fg"><div class="fl">이 계약이 쓴 기간</div>${D('af','적용 시작일')}${D('at','적용 종료일')}${V('적용 일수',`<b>${ad}일</b>`)}</div>
       <div class="fg"><div class="fl">금액</div>
         ${V('원래 금액',won(prc.base))}
         ${V('계산값',`${won(v)} <span class="c2">몫 × ${ad} ÷ ${pd}, 원 미만 버림</span>`)}
@@ -3281,13 +3254,10 @@ function stResult(m,R){
   const b=BILL[m.code];
   return `
   ${(()=>{const rf=resolve(m.code).ref;return rf&&rf!==m.code
-    ?(()=>{const f=itemFlag(M(rf));return `<div class="${f.c==='ok'?'hint':'fnd'}" style="margin:-4px 0 10px">${
-        f.c==='ok'?'':`<span class="h">${M(rf).name}을 먼저 끝내세요</span>`}
-       이 항목은 따로 검침하지 않고 <b>${M(rf).name}</b>과 같은 비율로 나눕니다.
-       비율을 바꾸려면 ${M(rf).name}의 조정에서 바꾸세요.${
-        f.c==='ok'?'':` 지금 ${M(rf).name}이 <b>${f.t}</b> 상태라 이 금액도 확정되지 않습니다.`}</div>`})():''})()}
+    ?(()=>{const f=itemFlag(M(rf));return f.c==='ok'?'':`<div class="fnd" style="margin:-4px 0 10px"><span class="h">${M(rf).name}을 먼저 끝내세요</span>
+       이 항목은 ${M(rf).name}과 같은 비율로 나눕니다. 지금 ${M(rf).name}이 <b>${f.t}</b> 상태라 이 금액도 확정되지 않습니다.</div>`})():''})()}
   <div class="card"><div class="ct">산출 결과
-    <span class="sub">${m.name} · ${resolve(m.code).basis} 비율 배분${
+    <span class="sub">${isDirect(m.code)?'직접 입력':resolve(m.code).basis+' 비율 배분'}${
       (resolve(m.code).ref&&resolve(m.code).ref!==m.code)?` · ${M(resolve(m.code).ref).name} 배분 적용`:''}</span></div>
     <div class="tw"><table>
       <thead><tr><th>계약고유이름</th>
@@ -3316,17 +3286,6 @@ function stResult(m,R){
     <span style="color:var(--muted)">고지서 <b>${won(R.total)}</b></span>
     ${R.diff?`<span style="margin-left:auto;font-weight:700;color:var(--warn)">차액 ${num(R.diff)}원</span>`:''}
   </div>
-  <div class="hint">${(()=>{
-    const rf=resolve(m.code).ref, dir=isDirect(m.code);
-    if(rf&&rf!==m.code) return `
-      고지서 금액을 그 비율대로 나눈 결과입니다.`;
-    if(dir) return `금액 입력에서 넣은 금액이 그대로 청구됩니다.`;
-    if(!m.unit) return `
-      고지서 금액을 <b>${resolve(m.code).basis} 비율</b>로 나눈 결과입니다.`;
-    return `
-      <b>총 사용량</b>(개별 + 공용) 비율대로 고지서 금액을 나눈 결과입니다.
-      계약이 없는 유닛의 금액은 청구하지 않고 건축주가 부담합니다.`;
-  })()}</div>
   `;
 }
 function row4(r,m,cls){
