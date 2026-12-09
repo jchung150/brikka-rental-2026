@@ -894,7 +894,11 @@ let SAVED={elec:'08-09 17:40',water:'08-07 15:10',fund:'08-09 17:41',tv:'08-09 1
 /* 조사 — 받침이 있으면 「을」, 없으면 「를」 */
 const josaEun=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c%28?'은':'는';};
 const josaEul=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c%28?'을':'를';};
-function saveItem(code){SAVED[code]='08-10 11:30';render(true);}
+/* 미검침 유닛이 있어도 저장할 수 있다(그 유닛은 공용분만 부담). 저장 전에 한 번 더 묻는다 — 실제 화면은 확인 창, 목업은 버튼 자리에서 */
+let askSave=null;
+const onlyUnread=m=>/^미검침 /.test(itemFlag(m).t);
+function saveItem(code){ if(onlyUnread(M(code))&&askSave!==code){askSave=code;render(true);return;}
+  askSave=null;SAVED[code]='08-10 11:30';render(true);}
 /* 정산 확정 · 확정 해제 — 실제 화면은 확인 창으로 묻는다(브라우저 기본 창을 쓰지 않는다). 목업은 팝업을 만들지 않아 버튼 자리에서 묻는다.
    확정하면 입력이 잠긴다. 청구서를 발행하기 전에는 확정 해제로 다시 고칠 수 있다. 해제해도 넣은 값은 남는다 */
 let ask10=null;
@@ -2979,8 +2983,9 @@ function PAY10_0(){
   ${pay10Head(sel)}
   ${body}
   <div style="display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:14px 0;border-top:1px solid var(--line);margin-top:6px">
-    <span class="c2" style="margin-right:auto">${sv?`${m.name} 저장됨 · ${sv}`:f.c==='ok'?`저장하면 탭에 ✓가 붙습니다`:isDirect(m.code)&&f.t==='미입력'?`이번 달에 쓴 계약이 없으면 이번 회차 제외를 누르세요.`:`${m.name} 입력이 끝나지 않았습니다 — ${f.t}`}</span>
-    <button class="btn pri" ${f.c==='ok'&&!sv?'':'disabled'} onclick="saveItem('${m.code}')">${sv?'저장됨':'저장하기'}</button></div>`;
+    <span class="c2" style="margin-right:auto">${sv?`${m.name} 저장됨 · ${sv}`:f.c==='ok'||onlyUnread(m)?`저장하면 탭에 ✓가 붙습니다`:isDirect(m.code)&&f.t==='미입력'?`이번 달에 쓴 계약이 없으면 이번 회차 제외를 누르세요.`:`${m.name} 입력이 끝나지 않았습니다 — ${f.t}`}</span>
+    ${askSave===m.code&&!sv?`<span class="c2" style="margin:0">아직 검침값을 넣지 않은 유닛이 있습니다. 저장할까요?</span><button class="btn" onclick="askSave=null;render(true)">취소</button>`:''}
+    <button class="btn pri" ${(f.c==='ok'||onlyUnread(m))&&!sv?'':'disabled'} onclick="saveItem('${m.code}')">${sv?'저장됨':'저장하기'}</button></div>`;
 }
 function pay10Head(sel){
   return `
@@ -3190,7 +3195,7 @@ function stAdj(m,R){
 
 /* ── 4단계 · 산출 결과 ── */
 /* ═══ 일할 계산기 — 고지서 부과 기간 중 일부만 쓴 계약(입주·퇴거)의 몫을 줄인다 → PAY-10 · 4.1.9
-   일수는 양 끝을 모두 센다. 원 미만은 버린다. 계산값은 담당자가 고칠 수 있다. 줄어든 몫은 공실·미청구분(건물주 부담)으로 간다 ═══ */
+   일수는 양 끝을 모두 센다. 원 미만은 버린다. 계산값은 담당자가 고칠 수 있다. 줄어든 몫은 공실·미청구분(임대인 부담)으로 간다 ═══ */
 let prc=null;
 function prcOpen(code,no){
   const m=M(code), b=BILL[code], R=calc(m), r=R.rows.find(x=>x.no===no), ov=(b.pr||{})[no];
@@ -3227,7 +3232,8 @@ function prcHTML(){
     <div class="dh"><div><div class="t">${m.name} 일할 계산</div><div class="s">${cname(BLD.alias,prc.no,prc.ten)}</div></div>
       <button class="x" onclick="closeDrawer()">✕</button></div>
     <div class="db">
-      <div class="fg"><div class="fl">고지서 부과 기간</div>${D('from','부과 시작일')}${D('to','부과 종료일')}${V('부과 일수',`<b>${pd}일</b>`)}</div>
+      <div class="fg"><div class="fl">${isDirect(prc.code)?'부과 기간':'고지서 부과 기간'}</div>${V('부과 기간',pd?`${prc.from} ~ ${prc.to}`:'—')}${V('부과 일수',`<b>${pd}일</b>`)}</div>
+      ${pd?'':'<div class="fnd wa3" style="margin:0 0 8px"><span class="h">부과 기간이 없습니다</span>고지서 입력에서 부과 기간을 먼저 넣으세요.</div>'}
       <div class="fg"><div class="fl">이 계약이 쓴 기간</div>${D('af','적용 시작일')}${D('at','적용 종료일')}${V('적용 일수',`<b>${ad}일</b>`)}</div>
       <div class="fg"><div class="fl">금액</div>
         ${V('원래 금액',won(prc.base))}
@@ -3533,7 +3539,7 @@ function mvHTML(){
 /* ═══ REP-1 월 마감 보고서 — 건물 × 한 달. 그 건물 임대인 전원에게 한 통(공동소유도 건물 전체 기준, 지분 표시 없음).
    마감한 달만 보낸다(숫자가 바뀌지 않게). 미리보기는 언제나. PDF만. 담당자가 쓰는 「이달의 메모」를 싣는다 → 명세변경_261126 42 ═══ */
 let frb={b:'b1',ym:'2026-07'};
-const REP_MEMO={'b1|2026-07':'본관 3층 화장실 누수 — 7/14 배관 교체 완료. 비용 1,320,000원은 건물주 부담으로 따로 청구드립니다.\n8월 중 엘리베이터 정기검사 예정(8/21).',
+const REP_MEMO={'b1|2026-07':'본관 3층 화장실 누수 — 7/14 배관 교체 완료. 비용 1,320,000원은 임대인 부담으로 따로 청구드립니다.\n8월 중 엘리베이터 정기검사 예정(8/21).',
   'b1|2026-06':'6/18 정기 소방점검 — 지적 사항 없음.'};
 const repKey=(b,ym)=>b+'|'+ym;
 const setFrb=(k,v)=>{frb[k]=v;render();};
@@ -4301,7 +4307,7 @@ const CITEM={
    rate는 연체이자율(연 %)이다. 계약마다 다르며 없으면 8%다 → CTR-2
    계약은 유닛마다 따로 둔다. (주)아이씨비 본관701호·본관801호는 계약서가 한 장이지만 한 층만 해지할 수 있어야 하므로
    계약 2건이다. 실제 청구서는 한 장이다 → 임차인 「청구서 한 장으로 받기」 PAY-1 · USER-7
-   본관B101호은 건물주가 직접 쓰는 공간이라 비운영중이다. 산출 금액은 건축주가 부담한다 → 3.2 */
+   본관B101호은 임대인이 직접 쓰는 공간이라 비운영중이다. 산출 금액은 임대인이 부담한다 → 3.2 */
 /* 계약 식별 — 기존 계약은 건물+유닛. 같은 유닛에 다음 계약을 미리 등록하면 시작일을 붙여 구분한다 */
 const ckey=c=>c.key||c.b+c.no;
 /* 청구 건 번호 — 카리나빌딩은 유닛번호 그대로, 다른 건물은 건물을 붙인다(뉴진스하우스도 본관801호가 있다) */
