@@ -1075,7 +1075,7 @@ function openCS(code){
   DRAWER='chargeset'; render();
 }
 /* 임시 — 아직 없는 첫 청구항목을 사용량+임대면적 · 유닛 탭 계량기로 채운다. 저장은 직접 누른다 */
-function csDemo(){const m=MASTER.find(x=>!x.fixed&&!x.oneoff&&!BLD.charge.some(c=>c.it===x.name)); if(!m){say('추가할 청구항목이 없습니다');return;}
+function csDemo(){const m=MASTER.find(x=>!x.fixed&&!BLD.charge.some(c=>c.it===x.name)); if(!m){say('추가할 청구항목이 없습니다');return;}
   loadCS(m.code); cs.doc='고지서'; cs.by=m.src||'관리사무소'; cs.basis='사용량+임대면적'; cs.ref=null; cs.useMeter=true;
   const mt=(meterOf(BLD)[m.code]||[]); cs.meters=mt.length?[...mt]:UNITS.map(u=>u.no); render();}
 function csNew(){
@@ -1174,15 +1174,7 @@ function csApply(){
 function openDrawer(k){DRAWER=k;dPick=[];render();}
 function closeDrawer(){DRAWER=null;cs=null;render();}
 function dToggle(c){dPick.includes(c)?dPick=dPick.filter(x=>x!==c):dPick.push(c);render();}
-/* 「이번 달만 추가」는 패널에서 뺐다(관리비 정산은 건물 관리비 탭에 등록된 항목만 다룬다). 아래 d1 · d1Apply는 쓰지 않는다 */
-let d1={name:'',basis:'임대면적',bill:'세금계산서',tried:false};
-function d1Apply(){const nm=d1.name.trim(); d1.tried=true;
-  if(!nm||MASTER.some(x=>x.name===nm)){render();return;}
-  const code='o'+Date.now().toString(36);
-  MASTER.push({code,name:nm,bill:d1.bill,unit:null,cycle:'이번만',tax:isTax(d1.bill),src:'직접 입력',doc:'내역서',custom:true,oneoff:true,pr:PR_MAX});
-  BSET[code]={basis:d1.basis,doc:'내역서',by:'',pr:PR_MAX,ref:null}; METER[code]=[];
-  BILL[code]={on:true,date:'',use:null,supply:0,vat:0,read:null,adj:{}};
-  d1={name:'',basis:'임대면적',bill:'세금계산서',tried:false}; DRAWER=null; dPick=[]; render(); say(`${nm}${josaEul(nm)} 이번 달 정산에 넣었습니다`);}
+/* 관리비 정산은 건물 관리비 탭에 등록된 청구항목만 다룬다. 이 달에만 만드는 항목은 없다 */
 function dApply(){dPick.forEach(c=>{BILL[c].on=true;});DRAWER=null;dPick=[];render();}
 /* 저장 전 항목은 바로 뺀다. 저장한 항목은 한 번 더 묻는다(실제 화면은 확인 창, 목업은 버튼 자리에서) */
 let askDel=null;
