@@ -3229,6 +3229,11 @@ function prcOpen(code,no){
   const c=CTRS.find(x=>x.b===SB&&x.no===no&&x.st==='진행중');
   const from=itemFrom(c,m.name), end=ctrEnd(c);
   const af=ov?ov.af:(b.from&&dnum(from)>dnum(b.from)?from:b.from||''), at=ov?ov.at:(b.to&&end&&dnum(end)<dnum(b.to)?end:b.to||'');
+  /* 고지서가 없는 직접 입력 항목은 부과 기간이 그 달 1일 ~ 말일이다 */
+  if(!b.from&&isDirect(code)){const ym=PAST_CTX||f10ym,[y,mo]=ym.split('-').map(Number),ld=new Date(Date.UTC(y,mo,0)).getUTCDate();
+    const mf=ym+'-01', mt=ym+'-'+String(ld).padStart(2,'0');
+    prc={code,no,ten:r.ten,from:mf,to:mt,af:ov?ov.af:(dnum(from)>dnum(mf)?from:mf),at:ov?ov.at:(end&&dnum(end)<dnum(mt)?end:mt),base:r.orig!=null?r.orig:r.amt,amt:ov&&ov.amt!=null?String(ov.amt):'',why:ov?ov.why:'',had:!!ov};
+    DRAWER='prc';render(true);return;}
   prc={code,no,ten:r.ten,from:b.from||'',to:b.to||'',af,at,base:r.orig!=null?r.orig:r.amt,amt:ov&&ov.amt!=null?String(ov.amt):'',why:ov?ov.why:'',had:!!ov};
   DRAWER='prc';render(true);}
 /* 계산값 — 정산 엔진에 이 기간을 넣어 본 값. 절사 잔차까지 다시 나눈 결과다 */
@@ -3333,7 +3338,7 @@ function row4(r,m,cls){
       <td class="n"><b>${fx(r.tot)}</b></td>`:''}
     <td class="n">${(r.ratio*100).toFixed(2)}%</td>
     <td class="n"><b>${won(r.amt)}</b>${r.pro?`<span class="lock" title="${r.pro.why}">일할 ${daysIn(r.pro.af,r.pro.at)}/${daysIn(BILL[m.code].from,BILL[m.code].to)}</span>`:''}${r.rnd?`<span class="lock">절사 +${r.rnd}원</span>`:''}</td>
-    <td class="c">${r.st==='사용중'&&!isDirect(m.code)?moreCell([{t:'일할 계산',go:`prcOpen('${m.code}','${r.no}')`}]):''}</td></tr>`;
+    <td class="c">${r.st==='사용중'?`<button class="btn sm" onclick="prcOpen('${m.code}','${r.no}')">일할 계산</button>`:''}</td></tr>`;   /* 이 표에서 할 일은 일할 계산 하나다. ⋮에 넣지 않고 버튼으로 드러낸다. 직접 입력 항목(주차비 · 회의실 등)에도 같은 버튼을 둔다 */
 }
 
 /* ═══ PAY-12 청구 현황 — 「청구 관리」 메뉴를 누르면 열린다. 달을 고르고 건물마다 그 달이 어디까지 왔는지(정산 → 발행 → 수납) 보고 마감한다.
