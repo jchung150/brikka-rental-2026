@@ -3061,8 +3061,8 @@ function setUseD(code,no,v){SAVED[code]=null;const b=BILL[code],n=parseFloat(Str
   b.useD=b.useD||{}; if(Number.isFinite(n)&&n>=0) b.useD[no]=Math.round(n*100)/100; else delete b.useD[no]; render(true);}
 function setReadDate(code,v){SAVED[code]=null;const b=BILL[code];b.readDate=v;b.readDates={};render(true);}
 function setReadDateUnit(code,no,v){SAVED[code]=null;const b=BILL[code];(b.readDates=b.readDates||{})[no]=v;render(true);}
-/* 계량기가 있는 유닛만 나열한다(전기 · 수도 · 가스 모두 같다). 숫자를 넣는 표라 잠긴 줄을 두지 않는다.
-   계량기가 없는 유닛의 몫은 조정 · 산출 결과 표에 전 유닛이 나온다. 계량기 수는 합계 줄에 적는다 */
+/* 전 유닛을 나열한다. 계량기가 없는 유닛은 줄은 보이되 입력이 잠긴다(「계량기 없음」).
+   관리비 정산의 모든 표가 전 유닛을 보여 주므로 이 표만 줄이지 않는다. 계량기 수는 합계 줄에 적는다 */
 function stRead(m,R){
   const b=BILL[m.code], st=resolve(m.code), U=m.unit||'';
   const rows=R.rows;
@@ -3079,7 +3079,7 @@ function stRead(m,R){
       <thead><tr><th>계약고유이름</th><th>검침일</th>
         <th class="n">직전 검침값</th><th class="n">당월 검침값</th>
         <th class="n">개별 사용량</th><th class="c">계량기 배율</th><th class="n">증감</th></tr></thead>
-      <tbody>${mtr.map(r=>r.hasM?`<tr>
+      <tbody>${rows.map(r=>r.hasM?`<tr>
         <td>${cnameST(r,m)}</td>
         <td><input class="inp d" type="date" value="${readDateOf(m.code,r.no)}"
             onchange="setReadDateUnit('${m.code}','${r.no}',this.value)"></td>
