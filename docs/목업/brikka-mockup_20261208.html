@@ -1044,7 +1044,7 @@ const BILLDOC=[
  {k:'일반내역서', t:'비과세', d:'세금계산서·계산서 대상이 아니다. 전력기금·TV수신료 등'},
 ];
 const isTax=b=>b==='세금계산서';
-const CYCLES=['매월','격월','분기','반기','연1회'];   /* 청구항목은 정기적인 것만. 한 번만 받는 돈은 비정기 청구(한 계약) 또는 관리비 정산의 「이번 달만 추가」(여럿이 나눔) */
+const CYCLES=['매월','격월','분기','반기','연1회'];   /* 청구항목은 정기적인 것만. 한 번만 받는 돈은 비정기 청구(계약 상세). 여럿이 한 번 나눠 내는 비용은 청구항목으로 등록해 정산에 올리고 끝나면 미사용으로 돌린다 */
 function loadCS(code){
   const m=M(code), b=BSET[code]||{};
   const row=BLD.charge.find(c=>c.it===m.name);
@@ -1170,7 +1170,7 @@ function csApply(){
 function openDrawer(k){DRAWER=k;dPick=[];render();}
 function closeDrawer(){DRAWER=null;cs=null;render();}
 function dToggle(c){dPick.includes(c)?dPick=dPick.filter(x=>x!==c):dPick.push(c);render();}
-/* 이번 달만 추가 — 여러 임차인이 한 번 나눠 내는 비용(예: 외벽 보수비). 이 달 정산에만 들어가고 청구항목 탭 목록에는 남지 않는다 */
+/* 「이번 달만 추가」는 패널에서 뺐다(관리비 정산은 건물 관리비 탭에 등록된 항목만 다룬다). 아래 d1 · d1Apply는 쓰지 않는다 */
 let d1={name:'',basis:'임대면적',bill:'세금계산서',tried:false};
 function d1Apply(){const nm=d1.name.trim(); d1.tried=true;
   if(!nm||MASTER.some(x=>x.name===nm)){render();return;}
@@ -1516,12 +1516,6 @@ function drawerHTML(){
     <div class="db">
       ${rest.length? rest.map(card).join('')
         : '<div class="empty"><div class="t">추가할 항목이 없습니다</div>모든 항목이 이미 선택되어 있습니다.</div>'}
-      <div class="fg" style="margin-top:22px"><div class="fl">이번 달만 추가${tipI('여러 임차인이 한 번 나눠 내는 비용을 이 달 정산에만 넣습니다. 예: 외벽 보수비를 임대면적대로 나눔. 청구항목 탭에는 남지 않습니다. 한 임차인에게만 받는 돈은 계약 상세 › 청구 추가에서 넣습니다')}</div>
-        <div class="fr"><span class="fk">항목명</span><input class="inp wl" value="${d1.name}" oninput="d1.name=this.value"></div>
-        ${(()=>{const nm=d1.name.trim(), e=!nm?(d1.tried?'항목명을 입력하세요':''):MASTER.some(x=>x.name===nm)?'이미 있는 항목명입니다. 다른 이름을 넣으세요':'';return e?`<div class="ferr" style="color:var(--danger);margin:-4px 0 8px">${e}</div>`:'';})()}
-        <div class="fr"><span class="fk">발행 문서</span><select onchange="d1.bill=this.value">${['세금계산서','계산서','일반내역서'].map(v=>`<option ${d1.bill===v?'selected':''}>${v}</option>`).join('')}</select></div>
-        <div class="fr"><span class="fk">배분 기준</span><select onchange="d1.basis=this.value">${['임대면적','직접 입력'].map(v=>`<option ${d1.basis===v?'selected':''}>${v}</option>`).join('')}</select></div>
-        <div style="display:flex;justify-content:flex-end"><button class="btn" onclick="d1Apply()">이번 달만 추가</button></div></div>
     </div>
     <div class="df">
       <button class="btn" onclick="closeDrawer()">취소</button>
