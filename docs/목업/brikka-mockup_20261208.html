@@ -4665,8 +4665,8 @@ function PAY1(){
   ${overs.length?`<div class="fnd"><span class="h">과납이 있는 계약 ${overs.length}건 · ${won(overSum)}</span>
     청구서에 <b>별도 안내</b>로 표기됩니다. <b>청구 합계와 세금계산서에는 넣지 않습니다.</b>
     과납은 발행할 때 이 청구에 먼저 배분해, 임차인이 낼 돈만 줄어듭니다.</div>`:''}
-  ${!rows.length?`<div class="tbl"><div class="empty"><div class="t">발행할 청구서가 없습니다</div>
-     진행중인 계약이 없거나 조건에 맞는 건이 없습니다.</div></div>`
+  ${!rows.length?`<div class="tbl"><div class="empty"><div class="t">이 달에 발행할 청구서가 없습니다</div>
+     청구일 뒤에 시작한 계약은 다음 달 청구서에 함께 실립니다.</div></div>`
   :`<div class="tbl schl">
       <div class="schr iss hd"><div>${wait.length?`<span class="cb ${nSel===wait.length?'on':''}" title="발행 대기 전체 선택" onclick="pickAll(${nSel===wait.length?'false':'true'})"></span>`:'<span class="cb dis"></span>'}${rows.length?allTog(anyOpen,`gAll(${anyOpen?'false':'true'})`):'<span style="display:inline-block;width:20px"></span>'}계약고유이름 · 청구항목</div><div>발행 문서</div>
         <div class="n">미납·과납액</div>
@@ -7523,7 +7523,9 @@ function invDoc(d){
   const c=CTRS.find(x=>ckey(x)===d.k), b=BUILDINGS.find(x=>x.id===c.b)||BUILDINGS[0], tx=BTAX[b.id]||{};
   const L=d.lines.filter(l=>l.amt!=null), sum=L.reduce((a,l)=>a+l.amt,0), sup=L.reduce((a,l)=>a+(l.sup||0),0), vat=L.reduce((a,l)=>a+(l.vat||0),0);
   const carry=d.carry||0, over=Math.min(d.over||0,sum+carry), pay=sum+carry-over;
-  const rent=Math.min(pay,L.filter(l=>l.n==='임대료').reduce((a,l)=>a+l.amt,0)), two=b.feeAcct&&b.feeAcct!==b.acct;
+  /* 계좌별 금액 — 임대료 계좌에는 이번 달 임대료 + 이월 미납액 가운데 임대료였던 몫, 관리비 계좌에는 그 밖의 금액.
+     이월 미납액을 한 계좌로 몰지 않는다(임대료와 관리비가 섞이지 않게) */
+  const rent=Math.min(pay,L.filter(l=>l.n==='임대료').reduce((a,l)=>a+l.amt,0)+Math.min(carry,d.carryRent||0)), two=b.feeAcct&&b.feeAcct!==b.acct;
   const th='padding:7px 8px;border-bottom:1px solid var(--ink);font-size:11.5px;font-weight:600;text-align:left', td='padding:7px 8px;border-bottom:1px solid var(--line);font-size:12.5px', r='text-align:right';
   const kv=(k,v)=>`<div style="display:flex;gap:10px;padding:2px 0"><span style="width:76px;flex:none;color:var(--muted);font-size:12px">${k}</span><span style="font-size:12.5px">${v}</span></div>`;
   return `<div style="border:1px solid var(--line);border-radius:var(--r-sm);padding:22px 24px;background:var(--bg)">
@@ -7549,12 +7551,17 @@ function invDoc(d){
   </div>`;}
 /* 정기 청구서 한 장 — 청구서 발행 화면과 같은 계산(ISSUE)을 그 달 · 그 건물로 돌린다. 지난 달은 그 달의 입력값으로 */
 /* 발행한 청구서는 발행한 날의 이월 미납액(그 전날까지 들어온 돈 기준)을 싣는다 — 그 뒤 입금으로 바뀌지 않는다 */
+/* 이월 미납액 가운데 임대료였던 몫 — 받은 돈은 배분 우선순위대로 임대료부터 채우므로, 달마다 「임대료 청구액 − 그 달에 받은 돈」(0보다 작으면 0)을 더한다 */
+const carryRentOnBill=(k,ym,d)=>[...new Set(BILLS.filter(i=>i.k===k&&i.ym<ym&&!i.fee&&!i.adhoc).map(i=>i.ym))].reduce((a,m)=>{
+  const it=BILLS.filter(i=>i.k===k&&i.ym===m&&!i.fee&&!i.adhoc), bill=it.reduce((x,i)=>x+i.amt,0), rentB=it.filter(i=>i.n==='임대료').reduce((x,i)=>x+i.amt,0);
+  const left=Math.max(0,ymLeftAt(k,m,d)); return a+Math.min(left,Math.max(0,rentB-(bill-left)));},0);
 const carryOnBill=(k,ym,bill)=>[...new Set(BILLS.filter(i=>i.k===k&&i.ym<ym&&!i.fee&&!i.adhoc).map(i=>i.ym))].reduce((a,m)=>a+Math.max(0,ymLeftAt(k,m,dayBefore(bill))),0);
 function invRegDocs(ym,bid,keys){return withMonth(ym,()=>{const kb=f1.b; f1.b=bid; try{
   return ISSUE().filter(c=>!keys||keys.includes(c.k)).map(c=>({label:cname((BUILDINGS.find(x=>x.id===bid)||{}).alias,c.no,c.ten),
     html:invDoc({k:c.k,title:c.term?'청구서 (마지막)':'청구서',sub:`${ym.replace('-','년 ').replace(/년 0/,'년 ')}월분`,bill:(ISS[c.k]||{}).at||billOn(ym,bid),due:dueStr(ym,bid),
       lines:c.inc.map(l=>({n:l.n,note:l.est||l.fee?l.src:'',doc:l.bill,sup:l.supply,vat:l.vat,amt:l.amt})),
-      carry:c.st==='발행 완료'&&/^b[12]/.test(c.k)?carryOnBill(c.k,ym,(ISS[c.k]||{}).at||billOn(ym,bid)):c.due?c.due.amt:0,over:c.over||0})}));
+      carry:c.st==='발행 완료'&&/^b[12]/.test(c.k)?carryOnBill(c.k,ym,(ISS[c.k]||{}).at||billOn(ym,bid)):c.due?c.due.amt:0,
+      carryRent:/^b[12]/.test(c.k)?carryRentOnBill(c.k,ym,c.st==='발행 완료'?dayBefore((ISS[c.k]||{}).at||billOn(ym,bid)):TODAY_S):0,over:c.over||0})}));
   }finally{f1.b=kb;}});}
 /* 청구서 발행 화면의 미리보기 — 고른 계약(없으면 목록 전체)의 청구서. 발행 전이면 지금 체크한 항목대로 */
 function pv1Open(keys){const ym=f1.ym||'2026-08', bid=f1.b;
