@@ -1183,7 +1183,7 @@ function dApply(){dPick.forEach(c=>{BILL[c].on=true;});DRAWER=null;dPick=[];rend
 /* 저장 전 항목은 바로 뺀다. 저장한 항목은 한 번 더 묻는다(실제 화면은 확인 창, 목업은 버튼 자리에서) */
 let askDel=null;
 function delItem(code){ if(SAVED[code]&&askDel!==code){askDel=code;render(true);return;}
-  askDel=null;SAVED[code]=null;BILL[code].on=false;render();}
+  askDel=null;SAVED[code]=null;BILL[code].on=false;render();say(`${M(code).name}${josaEul(M(code).name)} 이번 회차에서 제외했습니다`);}
 const exBtn=m=>askDel===m.code
   ?`<span class="c2" style="margin:0 8px 0 0">저장한 ${m.name} 입력이 이번 회차에서 빠집니다. 제외할까요?</span><button class="btn ex sm" onclick="delItem('${m.code}')">이번 회차 제외</button> <button class="btn sm" onclick="askDel=null;render(true)">취소</button>`
   :`<button class="btn ex sm" onclick="delItem('${m.code}')">이번 회차 제외</button>`;
@@ -2972,7 +2972,7 @@ function PAY10_0(){
     <button class="btn pri" onclick="openDrawer('additem')">+ 청구항목 추가</button></div></div>`;
   const m=sel.find(x=>x.code===pCode)||sel[0];
   const body=itemSecs(m).map(([t,h],i)=>`
-      <div class="isec">${h}</div>`).join('');   /* 번호 제목(1 고지서 · 2 검침 입력 …)은 두지 않는다. 카드 제목과 겹친다 */
+      <div class="isec">${h.replace('<div class="ct">',`<div class="ct"><span class="isn" style="margin-right:8px">${i+1}</span>`)}</div>`).join('');   /* 따로 둔 번호 제목(1 고지서 · 2 검침 입력 …)은 카드 제목과 겹쳐 두지 않는다. 번호는 카드 제목 앞에 붙여 위에서 아래로 한 과정임을 보인다 */
   const f=itemFlag(m), sv=SAVED[m.code];
   if(PAST_CTX){const c=(MC.b1||{})[PAST_CTX], ymL=PAST_CTX.replace('-','년 ').replace(/년 0/,'년 ')+'월';
     return `${pay10Head(sel)}
@@ -3062,8 +3062,8 @@ function setUseD(code,no,v){SAVED[code]=null;const b=BILL[code],n=parseFloat(Str
   b.useD=b.useD||{}; if(Number.isFinite(n)&&n>=0) b.useD[no]=Math.round(n*100)/100; else delete b.useD[no]; render(true);}
 function setReadDate(code,v){SAVED[code]=null;const b=BILL[code];b.readDate=v;b.readDates={};render(true);}
 function setReadDateUnit(code,no,v){SAVED[code]=null;const b=BILL[code];(b.readDates=b.readDates||{})[no]=v;render(true);}
-/* 전 유닛을 나열한다. 계량기가 없는 유닛은 행은 보이되 입력이 잠긴다.
-   어느 유닛에 계량기가 있는지가 화면에서 그대로 읽히도록 한다. */
+/* 계량기가 있는 유닛만 나열한다(전기 · 수도 · 가스 모두 같다). 숫자를 넣는 표라 잠긴 줄을 두지 않는다.
+   계량기가 없는 유닛의 몫은 조정 · 산출 결과 표에 전 유닛이 나온다. 계량기 수는 합계 줄에 적는다 */
 function stRead(m,R){
   const b=BILL[m.code], st=resolve(m.code), U=m.unit||'';
   const rows=R.rows;
@@ -3080,7 +3080,7 @@ function stRead(m,R){
       <thead><tr><th>계약고유이름</th><th>검침일</th>
         <th class="n">직전 검침값</th><th class="n">당월 검침값</th>
         <th class="n">개별 사용량</th><th class="c">계량기 배율</th><th class="n">증감</th></tr></thead>
-      <tbody>${rows.map(r=>r.hasM?`<tr>
+      <tbody>${mtr.map(r=>r.hasM?`<tr>
         <td>${cnameST(r,m)}</td>
         <td><input class="inp d" type="date" value="${readDateOf(m.code,r.no)}"
             onchange="setReadDateUnit('${m.code}','${r.no}',this.value)"></td>
@@ -3102,7 +3102,7 @@ function stRead(m,R){
         <td class="n"><input class="inp" type="text" value=""
             placeholder="계량기 없음" disabled></td>
         <td class="n">${dash}</td><td class="c">${dash}</td><td class="n">${dash}</td></tr>`).join('')}
-        <tr class="sumr"><td colspan="4">개별 사용량 합계</td>
+        <tr class="sumr"><td colspan="4">개별 사용량 합계 (계량기 ${mtr.length}개)</td>
           <td class="n">${fx(mtr.reduce((a,r)=>a+r.use,0),2)} ${U}</td><td></td>
           <td class="n">${(v=>v>0.005?`<span class="dlt up">+${fx(v,2)}</span>`:'—')
             (mtr.reduce((a,r)=>a+(r.use-r.raw),0))}</td></tr>
