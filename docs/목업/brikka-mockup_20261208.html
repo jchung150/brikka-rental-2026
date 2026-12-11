@@ -898,7 +898,11 @@ const josaEul=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c%28?'을
 let askSave=null;
 const onlyUnread=m=>/^미검침 /.test(itemFlag(m).t);
 function saveItem(code){ if(onlyUnread(M(code))&&askSave!==code){askSave=code;render(true);return;}
-  askSave=null;SAVED[code]='08-10 11:30';render(true);}
+  askSave=null;
+  /* 직접 입력 항목은 저장할 때의 자동 값을 그 금액으로 굳힌다. 뒤에 주차 월정액 · 차량이 바뀌어도 저장한 금액은 그대로다 */
+  if(isDirect(code)){const b=BILL[code]; b.direct=b.direct||{}; b.frz=b.frz||{};
+    UNITS.forEach(u=>{const a=autoDirect(code,u.no); if(a&&!(u.no in b.direct)){b.direct[u.no]=a;b.frz[u.no]=1;}});}
+  SAVED[code]='08-10 11:30';render(true);}
 /* 정산 확정 · 확정 해제 — 실제 화면은 확인 창으로 묻는다(브라우저 기본 창을 쓰지 않는다). 목업은 팝업을 만들지 않아 버튼 자리에서 묻는다.
    확정하면 입력이 잠긴다. 청구서를 발행하기 전에는 확정 해제로 다시 고칠 수 있다. 해제해도 넣은 값은 남는다 */
 let ask10=null;
@@ -1232,7 +1236,8 @@ function setBill(code,key,v){
 }
 const isDirect=code=>resolve(code).basis==='직접 입력';
 /* 주차비 자동 계산 — 그 계약의 월정액 차량 수 × 건물의 주차 월정액(건물 제원, 부가세 별도)가 미리 채워진다.
-   담당자가 고치면 그 값(직접 입력)을 쓰고, 칸을 비우면 자동 계산으로 돌아간다. 차량마다 금액을 두지 않는다. 다른 직접 입력 항목은 자동 값이 없다(0) */
+   담당자가 고치면 그 값을 쓰고 칸 옆에 「원래대로」 버튼이 생긴다(누르면 자동 계산으로). 차량마다 금액을 두지 않는다. 다른 직접 입력 항목은 자동 값이 없다(0).
+   저장한 금액은 그 뒤에 주차 월정액이나 차량이 바뀌어도 그대로다(저장할 때 그 금액으로 굳힌다). 새 단가를 쓰려면 「원래대로」를 누르고 다시 저장한다 */
 const pkAuto=no=>{const c=CTRS.find(x=>x.b===SB&&x.no===no&&x.st==='진행중'); return c?vehOf(ckey(c)).filter(v=>v.fee==='월정액').length*(BLD.pkFee||0):0;};
 const autoDirect=(code,no)=>code==='parking'?pkAuto(no):0;
 const dirValB=(B,code,no)=>{const d=(B[code]&&B[code].direct)||{}; return no in d?(+d[no]||0):autoDirect(code,no);};
@@ -1293,7 +1298,7 @@ function ratios(m,raw){
     const r=reading(m.code,u.no);
     /* 당월 검침값이 없으면 사용량은 0이다. null − 전월값이 음수가 되는 것을 막는다 */
     const typed=!!r&&r[1]!=null;
-    /* 개별 사용량은 「당월 − 직전」으로 자동 계산하되 담당자가 늘 고칠 수 있다(직접 입력). 비우면 자동 계산으로 돌아간다.
+    /* 개별 사용량은 「당월 − 직전」으로 자동 계산하되 담당자가 늘 고칠 수 있다. 고친 칸 옆에는 「원래대로」 버튼이 생기고 누르면 자동 계산으로 돌아간다.
        첫 검침(직전 값 없음) · 계량기 교체 · 새 계량기를 같은 방법으로 처리한다. 새 계량기 숫자가 옛 직전 값보다 크면 화면이 교체를 알아챌 수 없어서 늘 열어 둔다.
        직전 값이 없거나 당월이 직전보다 작으면 자동 계산을 못 하므로 사용량을 넣어야 저장된다. 직접 넣은 사용량에는 계량기 배율을 곱하지 않는다 */
     const needU=typed&&(r[0]==null||r[1]<r[0]), ud=typed?(b.useD||{})[u.no]:null;
@@ -3058,7 +3063,8 @@ const TODAY_ISO=TODAY.toISOString().slice(0,10);
 /* 검침일은 유닛별로 다를 수 있다. 기본값은 당일이며 일괄 적용으로 한 번에 맞춘다. */
 const readDateOf=(code,no)=>{const b=BILL[code];return (b.readDates&&b.readDates[no])||b.readDate||TODAY_ISO;};
 function setUseD(code,no,v){SAVED[code]=null;const b=BILL[code],n=parseFloat(String(v).replace(/[,\s]/g,''));
-  b.useD=b.useD||{}; if(Number.isFinite(n)&&n>=0) b.useD[no]=Math.round(n*100)/100; else delete b.useD[no]; render(true);}
+  b.useD=b.useD||{}; if(Number.isFinite(n)&&n>=0) b.useD[no]=Math.round(n*100)/100; render(true);}   /* 비우면 바뀌지 않는다. 자동 계산으로 돌아가려면 「원래대로」 */
+function resetUseD(code,no){SAVED[code]=null;const b=BILL[code]; if(b.useD) delete b.useD[no]; render(true);}
 function setReadDate(code,v){SAVED[code]=null;const b=BILL[code];b.readDate=v;b.readDates={};render(true);}
 function setReadDateUnit(code,no,v){SAVED[code]=null;const b=BILL[code];(b.readDates=b.readDates||{})[no]=v;render(true);}
 /* 전 유닛을 나열한다. 계량기가 없는 유닛은 줄은 보이되 입력이 잠긴다(「계량기 없음」).
@@ -3087,7 +3093,7 @@ function stRead(m,R){
         <td class="n"><input class="inp" type="number" value="${r.cm!=null?r.cm:''}" placeholder="미입력"
             onchange="setRead('${m.code}','${r.no}',this.value)"></td>
         <td class="n">${!r.typed?dash
-          :`${r.ud!=null?'<span class="bd ac" style="margin-right:6px">직접 입력</span>':''}<input class="inp" type="number" min="0" value="${r.ud!=null?r.ud:r.needU?'':Math.round(r.use*100)/100}" placeholder="사용량" aria-label="${r.no} 개별 사용량"
+          :`${r.ud!=null?`<button class="btn sm" style="margin-right:6px" onclick="resetUseD('${m.code}','${r.no}')">원래대로</button>`:''}<input class="inp" type="number" min="0" value="${r.ud!=null?r.ud:r.needU?'':Math.round(r.use*100)/100}" placeholder="사용량" aria-label="${r.no} 개별 사용량"
               onchange="setUseD('${m.code}','${r.no}',this.value)"> <span class="u">${U}</span>${
              r.needU&&r.ud==null?`<div class="ferr" style="margin:4px 0 0">${r.rev?'당월이 직전보다 작습니다. ':'직전 검침값이 없습니다. '}사용량을 넣으세요.</div>`:''}`}</td>
         <td class="c"><input class="inp w" type="number" step="0.1" min="0" value="${r.ct}"
@@ -3118,12 +3124,17 @@ function setDirect(code,no,v){
   SAVED[code]=null;
   const b=BILL[code]; (b.direct=b.direct||{});
   const n=Math.max(0,Math.round(parseFloat(String(v).replace(/[,\s]/g,''))||0));
-  /* 비우면 자동 계산으로 돌아간다. 0을 넣으면 0원(직접 입력). 자동 값과 같은 금액을 넣으면 자동으로 본다 */
-  if(String(v).trim()===''||(n===autoDirect(code,no)&&(n||code==='parking'))) delete b.direct[no]; else if(n||autoDirect(code,no)) b.direct[no]=n; else delete b.direct[no];
+  /* 자동 값이 있는 칸(주차비)을 비우거나 0을 넣으면 0원(이번 달 청구 없음)이다. 자동 계산으로 돌아가려면 칸 옆의 「원래대로」를 누른다(resetDirect).
+     자동 값과 같은 금액을 넣으면 자동으로 본다. 자동 값이 없는 항목(회의실 등)은 비우면 빈칸이다 */
+  const au=autoDirect(code,no), blank=String(v).trim()==='';
+  if(!blank&&n===au&&!(b.frz&&b.frz[no])) delete b.direct[no]; else if(n||au) b.direct[no]=n; else delete b.direct[no];
   /* 입력 금액이 공급가액이다. 과세 항목이면 부가세를 자동으로 다시 계산한다 */
   if(M(code).tax&&!b.vatManual) b.vat=Math.floor(directSum(code)*0.1);   /* 원 미만 절사 → 확인요청 답변 확인 3 */
   render(true);
 }
+/* 원래대로 — 고친 금액을 버리고 지금의 자동 계산값(차량 수 × 주차 월정액)으로 돌아간다 */
+function resetDirect(code,no){SAVED[code]=null;const b=BILL[code]; if(b.direct) delete b.direct[no]; if(b.frz) delete b.frz[no];
+  if(M(code).tax&&!b.vatManual) b.vat=Math.floor(directSum(code)*0.1); render(true);}
 /* 직접 입력 항목 — 안분하지 않고 계약별 금액을 담당자가 넣는다 → 4.1.3 */
 function stDirect(m,R){
   const rows=R.rows, tot=directSum(m.code);
@@ -3138,7 +3149,7 @@ function stDirect(m,R){
       <thead><tr><th>계약고유이름</th>${pkI?'<th class="n">월정액 대상 차량</th>':''}<th class="n">청구 금액</th><th>비고</th></tr></thead>
       <tbody>${rows.map(r=>`<tr>
         <td>${cnameST(r,m)}</td>${pkI?`<td class="n">${r.st==='사용중'&&pkN(r)?pkN(r)+'대':'<span style="color:var(--faint)">—</span>'}</td>`:''}
-        <td class="n">${r.dman&&r.dauto!==r.direct&&m.code==='parking'?'<span class="bd ac" style="margin-right:6px">직접 입력</span>':''}<input class="inp lg" type="text" value="${r.direct||r.dman?num(r.direct):''}"
+        <td class="n">${r.dman&&r.dauto!==r.direct&&m.code==='parking'?`<button class="btn sm" style="margin-right:6px" onclick="resetDirect('${m.code}','${r.no}')">원래대로</button>`:''}<input class="inp lg" type="text" value="${r.direct||r.dman?num(r.direct):''}"
             placeholder="0" ${r.st!=='사용중'?'disabled':''}
             onchange="setDirect('${m.code}','${r.no}',this.value)"></td>
         <td class="c2">${r.st!=='사용중'?'계약 없음 · 입력할 수 없다':''}</td></tr>`).join('')}
