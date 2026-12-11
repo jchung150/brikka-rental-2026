@@ -3339,7 +3339,7 @@ function PAY12(){
     </tr>`;}).join('');
   const T=D.reduce((a,x)=>{a.n+=x.N.n;a.N+=x.N.N;a.bill+=x.N.bill||0;a.paid+=x.N.paid||0;a.due+=Math.max(0,x.due||0);
     a.done+=x.set==='확정'?1:0;a.closed+=x.S.k==='마감'?1:0;return a;},{n:0,N:0,bill:0,paid:0,due:0,done:0,closed:0});
-  const rate=T.bill?Math.round(T.paid/T.bill*100):0;
+  const rate=T.bill?(T.paid/T.bill*100).toFixed(1)+'%':'—';   /* 소수 한 자리. 청구액이 없는 달은 — */
   return `
   <div class="ph"><h1>청구 현황</h1><span class="sid">PAY-12</span></div>
   <div class="fbar">
@@ -3348,9 +3348,9 @@ function PAY12(){
   </div>
   <div class="two" style="grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
     ${[['청구 금액',won(T.bill),`${T.n}건 발행`],
-       ['수납 금액',won(T.paid),`수납률 ${rate}%`],
+       ['수납 금액',won(T.paid),`수납률 ${rate}`],
        ['이 달 청구분 미납액',won(T.due),`마감 ${T.closed} / ${BUILDINGS.length}개 건물`],
-       ['정산 미확정',`${BUILDINGS.length-T.done}개 건물`,'청구 발행 불가']]
+       ['정산 미확정',`${BUILDINGS.length-T.done}개 건물`,T.done<BUILDINGS.length?'청구 발행 불가':'']]
       .map(([k,v,d],i)=>`<div class="card" style="margin:0"><div class="cc" style="padding:14px 16px">
         <div style="font-size:11.5px;color:var(--muted)">${k}</div>
         <div style="font-size:17px;font-weight:700;margin:3px 0 1px;${i===2&&T.due>0?'color:var(--warn)':''}${i===3&&T.done<BUILDINGS.length?'color:var(--warn)':''}">${v}</div>
