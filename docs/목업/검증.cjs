@@ -140,15 +140,15 @@ for (const b of ['b2']) run('PRO-3 ' + b, "tab3='요약';PRO3('" + b + "')");
     && kt && kt.lines.some(l => l.n === '전기요금' && l.amt > 0) && kt.lines.some(l => l.n === '수도요금' && l.amt > 0);
   if (!ok) fail = 1;
   console.log('② 관리비 정산 건물 전환 · 뉴진스하우스 옥상 중계기 3대(전기 · 수도 배율 1.0)  ' + (ok ? 'OK' : '✗')); }
-/* 계산 오류 2건 고침 — ① 사용량이 없는 항목(정화조청소비)은 임대면적으로 나눈다(한 유닛에 몰리지 않음) ② 주차비는 월정액 차량 수 × 건물 단가(50,000)로 자동 계산(본관801호만 직접 입력 71,000) — 6 · 7월 공급가액 371,000 · 부가세 37,100, 입금도 그 청구에 맞춤 */
+/* 계산 오류 2건 고침 — ① 사용량이 없는 항목(정화조청소비)은 임대면적으로 나눈다(한 유닛에 몰리지 않음) ② 주차비는 월정액 차량 수 × 건물 단가(50,000)로 자동 계산 — 6 · 7월 공급가액 350,000 · 부가세 35,000, 입금도 그 청구에 맞춤 */
 { const FX = new Function(stub + bare + '; seedJuly(); return {BILL,BILL_M,calc,M,ctrPay};')();
   FX.BILL.septic.on = true; FX.BILL.septic.supply = 550000; FX.BILL.septic.vat = 0; const R = FX.calc(FX.M('septic'));
   const area = R.diff === 0 && R.rows.filter(r => r.amt > 0).length === 14 && Math.max(...R.rows.map(r => r.amt)) < 60000;
-  const vat = FX.BILL_M['2026-06'].parking.vat === 37100 && FX.BILL_M['2026-07'].parking.vat === 37100
+  const vat = FX.BILL_M['2026-06'].parking.vat === 35000 && FX.BILL_M['2026-07'].parking.vat === 35000
     && ['b1본관801호', 'b1본관401호', 'b1본관701호'].every(k => ['2026-06', '2026-07'].every(m => { const p = FX.ctrPay(k, m); return p.st === '완납' && p.paid === p.bill; }))
-    && FX.ctrPay('b1본관801호', '2026-06').bill === 13702266 && FX.ctrPay('b1본관401호', '2026-06').bill === 16464322 && FX.ctrPay('b1본관701호', '2026-06').bill === 14704331;
+    && FX.ctrPay('b1본관801호', '2026-06').bill === 13679166 && FX.ctrPay('b1본관401호', '2026-06').bill === 16464322 && FX.ctrPay('b1본관701호', '2026-06').bill === 14704331;
   const ok = area && vat; if (!ok) fail = 1;
-  console.log('② 계산 오류 고침 — 정화조청소비 550,000원을 14개 유닛에 임대면적으로(차액 0) · 주차비 자동 계산(차량 수 × 단가) 6 · 7월 부가세 37,100 · 아이씨비 · 케이큐 청구와 입금이 맞음(완납)  ' + (ok ? 'OK' : '✗ ' + JSON.stringify({area, vat}))); }
+  console.log('② 계산 오류 고침 — 정화조청소비 550,000원을 14개 유닛에 임대면적으로(차액 0) · 주차비 자동 계산(차량 수 × 단가) 6 · 7월 부가세 35,000 · 아이씨비 · 케이큐 청구와 입금이 맞음(완납)  ' + (ok ? 'OK' : '✗ ' + JSON.stringify({area, vat}))); }
 /* 월 마감 보고서(REP-1) — 건물 상세 › 보고서 탭: 달 목록 → 줄을 누르면 패널(보고서 · 메모 · PDF · 메일 보내기) · 건물 × 한 달 · 마감한 달만 보냄 → 명세변경_261126 42 */
 { const RP = new Function(stub + bare + '; seedJuly(); const tabH=b=>{tab3=\'보고서\';return PRO3(b);}; f12=\'2026-07\'; MORE.length=0; PAY12(); const sc=MORE.flat().filter(i=>i.t===\'월 마감 보고서\'); return {MORE,tabH,rpOpen,rpMemo,repPanels,repData,repSend,mailRows,mcChecks,REPS,MENU,sc,set frb(v){frb=v;}};')();
   const list = RP.tabH('b1'); const lst = /<th>청구년월<\/th>/.test(list) && /<th>마감<\/th>/.test(list) && />발송 일자<\/th>/.test(list) && !/<th>(이달의 메모|임대인에게)<\/th>|보내기 전/.test(list) && /<th class="c">더보기<\/th>/.test(list) && /rpOpen\('2026-07'\)/.test(list) && /rpOpen\('2026-08'\)/.test(list) && !/월 마감 보고서<\/div>/.test(list) && !/마감<\/span> <span/.test(list) && /08-06/.test(list);
