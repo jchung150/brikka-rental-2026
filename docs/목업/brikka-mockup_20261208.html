@@ -3066,7 +3066,6 @@ const TODAY_ISO=TODAY.toISOString().slice(0,10);
 const readDateOf=(code,no)=>{const b=BILL[code];return (b.readDates&&b.readDates[no])||b.readDate||TODAY_ISO;};
 function setUseD(code,no,v){SAVED[code]=null;const b=BILL[code],n=parseFloat(String(v).replace(/[,\s]/g,''));
   b.useD=b.useD||{}; if(Number.isFinite(n)&&n>=0) b.useD[no]=Math.round(n*100)/100; render(true);}   /* 비우면 바뀌지 않는다. 자동 계산으로 돌아가려면 「자동 계산」 버튼 */
-function resetUseDAll(code){SAVED[code]=null;BILL[code].useD={};render(true);}
 function resetUseD(code,no){SAVED[code]=null;const b=BILL[code]; if(b.useD) delete b.useD[no]; render(true);}
 function setReadDate(code,v){SAVED[code]=null;const b=BILL[code];b.readDate=v;b.readDates={};render(true);}
 function setReadDateUnit(code,no,v){SAVED[code]=null;const b=BILL[code];(b.readDates=b.readDates||{})[no]=v;render(true);}
@@ -3081,7 +3080,7 @@ function stRead(m,R){
   const dash='<span style="color:var(--faint)">—</span>';
   return `
   <div class="card"><div class="ct">검침 입력${todo?` <span class="bd wa">미입력 ${todo}개</span>`:''}
-    <span class="ca"><button class="btn sm" style="margin-right:10px" ${rows.some(r=>r.ud!=null)?'':'disabled'} onclick="resetUseDAll('${m.code}')">모두 자동 계산</button>
+    <span class="ca">
       <span style="font-size:12px;color:var(--muted);margin-right:6px">검침일 일괄 적용</span>
       <input class="inp d" type="date" value="${b.readDate||TODAY_ISO}" onchange="setReadDate('${m.code}',this.value)"></span></div>
     <div class="tw"><table>
@@ -3138,9 +3137,6 @@ function setDirect(code,no,v){
 /* 자동 계산 — 고친 금액을 버리고 지금의 자동 계산값(차량 수 × 주차 월정액)으로 돌아간다 */
 function resetDirect(code,no){SAVED[code]=null;const b=BILL[code]; if(b.direct) delete b.direct[no]; if(b.frz) delete b.frz[no];
   if(M(code).tax&&!b.vatManual) b.vat=Math.floor(directSum(code)*0.1); render(true);}
-/* 모두 자동 계산 — 카드 제목 줄에 늘 있다. 고친 줄이 없으면 흐리게 잠긴다(자리가 바뀌지 않게). 주차 월정액을 바꾼 뒤 저장한 금액을 한 번에 새 단가로 다시 계산할 때 쓴다 */
-function resetDirectAll(code){SAVED[code]=null;const b=BILL[code]; b.direct={}; b.frz={};
-  if(M(code).tax&&!b.vatManual) b.vat=Math.floor(directSum(code)*0.1); render(true);}
 /* 직접 입력 항목 — 안분하지 않고 계약별 금액을 담당자가 넣는다 → 4.1.3 */
 function stDirect(m,R){
   const rows=R.rows, tot=directSum(m.code);
@@ -3150,7 +3146,7 @@ function stDirect(m,R){
   <div class="card"><div class="ct">금액 입력
     <span class="sub">${pkI?`주차 월정액 <b>${won(BLD.pkFee||0)}</b> · `:''}공급가액 합계 <b>${won(tot)}</b>${
       m.tax?` · 부가세 ${won(BILL[m.code].vat||0)}`:''}</span>
-    <span class="ca">${pkI?`<button class="btn sm" style="margin-right:6px" ${rows.some(r=>r.dman&&r.dauto!==r.direct)?'':'disabled'} onclick="resetDirectAll('${m.code}')">모두 자동 계산</button>`:''}${exBtn(m)}</span></div>
+    <span class="ca">${exBtn(m)}</span></div>
     <div class="tw"><table>
       <thead><tr><th>계약고유이름</th>${pkI?'<th class="n">월정액 대상 차량</th>':''}<th class="n">청구 금액</th><th>비고</th></tr></thead>
       <tbody>${rows.map(r=>`<tr>
