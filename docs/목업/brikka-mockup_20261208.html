@@ -1231,7 +1231,12 @@ function setWhy(code,no,v){
 function setBill(code,key,v){
   SAVED[code]=null;
   const b=BILL[code];
-  if(key==='date'||key==='from'||key==='to'){b[key]=v;render();return;}
+  if(key==='date'){b[key]=v;render();return;}
+  /* 부과 기간 — 다른 항목을 따라가는 항목(전력기금 · TV수신료 → 전기요금)은 그 항목의 부과 기간이 자동으로 채워진다.
+     따라가는 항목에서 손으로 다르게 고친 기간은 그대로 둔다 */
+  if(key==='from'||key==='to'){const of=b.from||'', ot=b.to||''; b[key]=v;
+    Object.keys(BILL).forEach(c=>{const d=BILL[c]; if(c!==code&&d&&d.on&&!d.fixed&&resolve(c)&&resolve(c).ref===code&&(d.from||'')===of&&(d.to||'')===ot){d.from=b.from;d.to=b.to;}});
+    render();return;}
   const n=Math.max(0,Math.round(parseFloat(String(v).replace(/[,\s]/g,''))||0));
   b[key]=n;
   if(key==='supply'&&M(code).tax&&!b.vatManual) b.vat=Math.round(n*0.1);   /* 고지서 부가세 자동 계산은 원 미만 반올림(한전 고지서와 같다). 손으로 고칠 수 있다 */
@@ -1239,7 +1244,13 @@ function setBill(code,key,v){
   render(true);
 }
 /* 고지서 부가세를 자동 계산값으로 되돌린다. 그 뒤로는 공급가액을 고치면 부가세도 따라 바뀐다 */
-function resetVat(code){SAVED[code]=null;const b=BILL[code]; b.vatManual=false; b.vat=Math.round((b.supply||0)*0.1); render(true);}
+const perRef=code=>{const r=resolve(code)&&resolve(code).ref, x=r&&BILL[r]; return x&&x.on&&x.from&&x.to?x:null;};
+const perMan=code=>{const x=perRef(code), b=BILL[code]; return !!x&&((b.from||'')!==x.from||(b.to||'')!==x.to);};
+const vatMan=code=>M(code).tax&&(BILL[code].vat||0)!==Math.round((BILL[code].supply||0)*0.1);
+/* 고지서 입력의 「자동 계산」 — 부가세는 공급가액의 10%로, 부과 기간은 따라가는 항목의 기간으로 되돌린다 */
+function resetVat(code){SAVED[code]=null;const b=BILL[code], x=perRef(code);
+  if(M(code).tax){b.vatManual=false; b.vat=Math.round((b.supply||0)*0.1);}
+  if(x){b.from=x.from;b.to=x.to;} render(true);}
 const isDirect=code=>resolve(code).basis==='직접 입력';
 /* 주차비 자동 계산 — 그 계약의 월정액 차량 수 × 건물의 주차 월정액(건물 제원, 부가세 별도)가 미리 채워진다.
    담당자가 고치면 그 값을 쓰고 카드 제목 줄의 「자동 계산」을 누르면 모든 줄이 자동 계산값으로 돌아간다. 차량마다 금액을 두지 않는다. 다른 직접 입력 항목은 자동 값이 없다(0).
@@ -3032,15 +3043,17 @@ function pay10Head(sel){
 }
 /* 항목 하나의 고지서 입력 */
 function stBillOne(m){
-  const b=BILL[m.code], st=resolve(m.code);
+  const b=BILL[m.code], st=resolve(m.code), px=perRef(m.code);
+  if(px&&!b.from&&!b.to){b.from=px.from;b.to=px.to;}   /* 새로 넣은 항목은 따라가는 항목의 부과 기간으로 시작한다 */
+  const pm=perMan(m.code)?' man':'';
   return `
   <div class="card"><div class="ct">고지서 입력
     <span class="sub">${m.src} ${m.doc} · ${m.cycle} · ${m.bill}</span>
-    <span class="ca">${m.tax?`<button class="btn sm" style="margin-right:6px" ${(b.vat||0)!==Math.round((b.supply||0)*0.1)?'':'disabled'} onclick="resetVat('${m.code}')">자동 계산</button>`:''}${exBtn(m)}</span></div>
+    <span class="ca">${m.tax||px?`<button class="btn sm" style="margin-right:6px" ${vatMan(m.code)||pm?'':'disabled'} onclick="resetVat('${m.code}')">자동 계산</button>`:''}${exBtn(m)}</span></div>
     <div class="cc"><div class="frow">
       <label><span>부과 기간</span>
-        <div class="iw"><input class="inp d" type="date" value="${b.from||''}" onchange="setBill('${m.code}','from',this.value)">
-          <i>~</i><input class="inp d" type="date" value="${b.to||''}" onchange="setBill('${m.code}','to',this.value)"></div>${
+        <div class="iw"><input class="inp d${pm}" type="date" value="${b.from||''}" onchange="setBill('${m.code}','from',this.value)">
+          <i>~</i><input class="inp d${pm}" type="date" value="${b.to||''}" onchange="setBill('${m.code}','to',this.value)"></div>${
           periodBad(m.code)?'<div class="ferr" style="margin:4px 0 0">부과 시작일이 종료일보다 늦습니다.</div>':''}</label>
       ${m.unit?`<label><span>고지서 총사용량</span>
         <div class="iw"><input class="inp" type="number" value="${b.use||0}"
