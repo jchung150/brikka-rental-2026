@@ -3332,7 +3332,7 @@ function PAY12(){
       <td class="st n" onclick="go('pay-1')">${N.n?`${N.n} / ${N.N}건`:`<span style="color:var(--faint)">0 / ${N.N}건</span>`}</td>
       <td class="n">${N.bill?won(N.bill):dash}</td>
       <td class="st n" onclick="go('pay-6')">${N.bill?won(N.paid):dash}</td>
-      <td class="n">${due>0?`<span style="color:var(--warn)">${won(due)}</span>`:N.bill?'<span class="bd ok">완납</span>':dash}</td>
+      <td class="${due>0?'st ':''}n" ${due>0?`onclick="f2.b='${b.id}';go('pay-2')"`:''}>${due>0?`<span style="color:var(--warn)">${won(due)}</span>`:N.bill?'<span class="bd ok">완납</span>':dash}</td>
       <td class="c">${S.k==='마감'?'<span class="bd ok">마감</span>':S.k==='진행 중'?'<span class="bd mu">진행 중</span>':'<span class="bd wa">열림</span>'}</td>
       <td class="c2">${S.k==='마감'?`${S.c.at} · ${S.c.by}`:''}</td>
       <td class="c">${act}</td>
@@ -3362,13 +3362,7 @@ function PAY12(){
     <tbody>${rows}
       <tr class="sumr"><td>합계</td><td class="c">${T.done} / ${BUILDINGS.length}</td><td class="n">${T.n} / ${T.N}건</td><td class="n">${won(T.bill)}</td>
         <td class="n">${won(T.paid)}</td><td class="n">${won(T.due)}</td><td class="c">${T.closed} / ${BUILDINGS.length}</td><td></td><td></td></tr>
-    </tbody></table></div></div>
-  <div class="hint">
-    달을 고르면 건물마다 그 달이 어디까지 왔는지(정산 → 청구서 발행 → 수납 → 마감) 보입니다. 정산 · 청구서 · 수납액 칸을 누르면 그 화면으로 갑니다.<br>
-    <b>월 마감</b>은 그 달의 장부를 잠그는 일입니다. 마감한 달의 청구·수납은 고칠 수 없고, 정정은 이번 달의 청구 추가·청구 감액으로 합니다. 확정한 정산은 마감을 취소해도 고치지 않습니다.<br>
-    <b>미납이 남아 있어도 마감합니다.</b> 미납은 사라지지 않고 다음 달로 넘어가 미납 관리에 계속 보입니다.<br>
-    청구서를 발행하기 전인 달은 마감할 수 없습니다. 마감 취소는 슈퍼관리자만 할 수 있고 사유를 남깁니다.
-    마감·마감 취소 기록은 변경 이력에 남습니다.</div>`;
+    </tbody></table></div></div>`;
 }
 
 /* ═══ NTF-6 발송 내역 — 시스템이 보낸 메일을 보내던 그대로 남긴다(제목 · 본문 · 첨부 · 받는 주소). 지우지 않는다.
