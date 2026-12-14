@@ -1354,6 +1354,10 @@ function ratios(m,raw){
    세금계산서를 만들 수 없다. 잔차도 각각 최대 몫 유닛에 더한다. */
 /* 기간 일수 — 양 끝을 모두 센다 → 4.2.1 */
 function daysIn(a,b){return a&&b?Math.max(0,dnum(b)-dnum(a)+1):0;}
+/* 해지일이 청구일 앞이라 해지 처리할 때 마지막 청구서를 바로 발행한 계약 — 그 청구서에는 정산 항목을 싣지 않는다(퇴거 예상분만).
+   이번 회차 정산의 그 유닛 몫은 임차인에게 청구하지 않으므로 공실 · 미청구(임대인 부담)로 센다. 계약고유이름 옆에 `미청구` */
+const termNoBill=no=>{ if(PAST_CTX) return false; const c=CTRS.find(x=>x.b===SB&&x.no===no&&x.st==='진행중'); if(!c) return false;
+  const o=termIn(ckey(c),SETTLE.ym); return !!o&&dnum(o)<dnum(billOn(SETTLE.ym,c.b));};
 function calc(m,raw){
   const base=ratios(m,raw), b=BILL[m.code];
   const sup=isDirect(m.code)?directSum(m.code):(b.supply||0);
@@ -1368,6 +1372,7 @@ function calc(m,raw){
     if(o.fix){o.vat=es+ev?Math.floor(ov.amt*ev/(es+ev)):0;o.supply=ov.amt-o.vat;}
     else{o.supply=Math.floor(es*f);o.vat=Math.floor(ev*f);}
     o.cutS=o.fix?es-o.supply:es*(1-f); o.cutV=o.fix?ev-o.vat:ev*(1-f);
+    o.nob=r.st==='사용중'&&termNoBill(r.no);
     return o;});
   const cutS=Math.floor(rows.reduce((a,r)=>a+(r.pro?r.cutS:0),0)), cutV=Math.floor(rows.reduce((a,r)=>a+(r.pro?r.cutV:0),0));
   /* 남는 원 단위 — 일할이 있어도 없어도 부담 비율이 가장 큰 계약에 붙여 고지서 금액에 맞춘다 → 4.1.8
@@ -1385,12 +1390,12 @@ function calc(m,raw){
     if(top&&rest){top.vat+=rest; top.rnd=rest;}
     rows.forEach(r=>{r.amt=r.supply+r.vat; if(r.pro) r.orig=r.full;});
     const s2=rows.reduce((a,r)=>a+r.supply,0), v2=rows.reduce((a,r)=>a+r.vat,0), sm=f=>rows.filter(f).reduce((a,r)=>a+r.amt,0);
-    return {...base,rows,bill:sm(r=>r.st==='사용중'),vac:sm(r=>r.st!=='사용중'),cut:0,total:s2+v2,supply:s2,vatTotal:v2,diff:0,rem:top?top.rnd:0};
+    return {...base,rows,bill:sm(r=>r.st==='사용중'&&!r.nob),vac:sm(r=>r.st!=='사용중'||r.nob),cut:0,total:s2+v2,supply:s2,vatTotal:v2,diff:0,rem:top?top.rnd:0};
   }
   rows.forEach(r=>{r.amt=r.supply+r.vat; if(r.pro) r.orig=r.full;});
   const cut=cutS+cutV+(k<0?rs+rv:0);
   const sum=f=>rows.filter(f).reduce((a,r)=>a+r.amt,0);
-  const bill=sum(r=>r.st==='사용중'), vc=sum(r=>r.st!=='사용중')+cut;
+  const bill=sum(r=>r.st==='사용중'&&!r.nob), vc=sum(r=>r.st!=='사용중'||r.nob)+cut;
   const total=sup+vat;
   return {...base,rows,bill,vac:vc,cut,total,supply:sup,vatTotal:vat,
           diff:total-(bill+vc),rem:(k>=0?rows[k].rnd:0)};
@@ -1580,6 +1585,7 @@ const cnameHTML=(alias,no,ten)=>
 /* 첫 회차 · 마지막 회차 — 그 항목의 기산일이 이 회차 부과 기간 안이면 첫 회차, 계약 종료일 · 해지일이 부과 기간 안이면 마지막 회차.
    날짜가 부과 기간 첫날 · 마지막 날이어도 붙인다. 알리기만 하고 금액은 바꾸지 않는다(줄이려면 일할 계산) */
 const roundBd=(r,m)=>{ if(!m||r.st!=='사용중') return '';
+  if(termNoBill(r.no)) return ' <span class="bd mu">미청구</span>';
   const c=CTRS.find(x=>x.b===SB&&x.no===r.no&&x.st==='진행중'); if(!c) return '';
   /* 해지일이 있으면 해지일을 본다. 재계약으로 이어지는 계약(끝나는 기존 계약 · 이어지는 연장 계약)에는 붙이지 않는다 */
   const b=BILL[m.code]||{}, ym=PAST_CTX||f10ym, f=b.from||ym+'-01', t=b.to||ym+'-31', s=c.prev?'':itemFrom(c,m.name), e=c.next?'':(TERMS[ckey(c)]||{}).out||ctrEnd(c);
@@ -3313,8 +3319,8 @@ function stResult(m,R){
         ${m.unit?'<th class="n">(조정 후)공용 사용량</th><th class="n">총 사용량</th>':''}
         ${isDirect(m.code)?'':'<th class="n">부담 비율</th>'}<th class="n">청구 금액</th><th class="c"></th></tr></thead>
       <tbody>
-        ${R.rows.filter(r=>r.st==='사용중').map(r=>row4(r,m)).join('')}
-        ${R.rows.filter(r=>r.st!=='사용중').map(r=>row4(r,m)).join('')}
+        ${R.rows.filter(r=>r.st==='사용중'&&!r.nob).map(r=>row4(r,m)).join('')}
+        ${R.rows.filter(r=>r.st!=='사용중'||r.nob).map(r=>row4(r,m)).join('')}
         ${R.cut?`<tr><td>임대인 부담</td>
           ${R.charge&&isMetered(m.code)?'<td></td>':''}${m.unit?'<td></td><td></td>':''}${isDirect(m.code)?'':'<td></td>'}
           <td class="n"><b>${won(R.cut)}</b></td><td></td></tr>`:''}
@@ -3345,7 +3351,7 @@ function row4(r,m,cls){
       <td class="n"><b>${fx(r.tot)}</b></td>`:''}
     ${isDirect(m.code)?'':`<td class="n">${(r.ratio*100).toFixed(2)}%</td>`}
     <td class="n"><b>${won(r.amt)}</b>${r.pro?`<span class="lock" title="${r.pro.why}">일할 ${daysIn(r.pro.af,r.pro.at)}/${daysIn(BILL[m.code].from,BILL[m.code].to)}</span>`:''}${r.rnd?`<span class="lock">절사 +${r.rnd}원</span>`:''}</td>
-    <td class="c">${r.st==='사용중'&&(!isDirect(m.code)||r.amt>0||r.pro)?`<button class="btn sm" onclick="prcOpen('${m.code}','${r.no}')">일할 계산</button>`:''}</td></tr>`;   /* 이 표에서 할 일은 일할 계산 하나다. ⋮에 넣지 않고 버튼으로 드러낸다. 직접 입력 항목(주차비 · 회의실 등)에도 같은 버튼을 둔다 */
+    <td class="c">${r.st==='사용중'&&!r.nob&&(!isDirect(m.code)||r.amt>0||r.pro)?`<button class="btn sm" onclick="prcOpen('${m.code}','${r.no}')">일할 계산</button>`:''}</td></tr>`;   /* 이 표에서 할 일은 일할 계산 하나다. ⋮에 넣지 않고 버튼으로 드러낸다. 직접 입력 항목(주차비 · 회의실 등)에도 같은 버튼을 둔다 */
 }
 
 /* ═══ PAY-12 청구 현황 — 「청구 관리」 메뉴를 누르면 열린다. 달을 고르고 건물마다 그 달이 어디까지 왔는지(정산 → 발행 → 수납) 보고 마감한다.
