@@ -1375,6 +1375,18 @@ function calc(m,raw){
   const rs=sup-rows.reduce((a,r)=>a+r.supply,0)-cutS, rv=vat-rows.reduce((a,r)=>a+r.vat,0)-cutV;
   let k=-1,best=-1; rows.forEach((r,i)=>{if(!r.fix&&r.ratio>best){best=r.ratio;k=i;}});
   if(k>=0){rows[k].supply+=rs; rows[k].vat+=rv; rows[k].rnd=rs+rv;}
+  /* 직접 입력 항목은 고지서가 없다 — 일할로 줄인 몫은 어디에도 두지 않는다(임대인 부담 줄 없음). 합계가 줄고,
+     부가세는 줄어든 공급가액 합계로 다시 계산해 금액 비율로 나눈다(남는 원 단위는 금액이 가장 큰 계약). 금액을 직접 고친 줄은 그 금액을 지킨다 */
+  if(base.direct&&rows.some(r=>r.pro)){
+    if(k>=0){rows[k].supply-=rs; rows[k].vat-=rv; rows[k].rnd=0;}
+    const fr=rows.filter(r=>!r.fix), sn=fr.reduce((a,r)=>a+r.supply,0), vn=sup?Math.floor(vat*sn/sup):0;
+    fr.forEach(r=>{r.vat=sn?Math.floor(vn*r.supply/sn):0;});
+    const top=fr.slice().sort((a,b)=>b.supply-a.supply)[0], rest=vn-fr.reduce((a,r)=>a+r.vat,0);
+    if(top&&rest){top.vat+=rest; top.rnd=rest;}
+    rows.forEach(r=>{r.amt=r.supply+r.vat; if(r.pro) r.orig=r.full;});
+    const s2=rows.reduce((a,r)=>a+r.supply,0), v2=rows.reduce((a,r)=>a+r.vat,0), sm=f=>rows.filter(f).reduce((a,r)=>a+r.amt,0);
+    return {...base,rows,bill:sm(r=>r.st==='사용중'),vac:sm(r=>r.st!=='사용중'),cut:0,total:s2+v2,supply:s2,vatTotal:v2,diff:0,rem:top?top.rnd:0};
+  }
   rows.forEach(r=>{r.amt=r.supply+r.vat; if(r.pro) r.orig=r.full;});
   const cut=cutS+cutV+(k<0?rs+rv:0);
   const sum=f=>rows.filter(f).reduce((a,r)=>a+r.amt,0);
@@ -3020,7 +3032,9 @@ function pay10Head(sel){
       if(ask10) return `<span class="c2" style="margin:0 8px 0 0">${ask10==='fix'?'8월분 정산을 확정할까요? 확정하면 입력을 고칠 수 없습니다.':'확정을 해제할까요? 넣은 값은 남고 다시 고칠 수 있습니다.'}</span>
         <button class="btn pri" onclick="fix10(${ask10==='fix'})">${ask10==='fix'?'정산 확정':'확정 해제'}</button><button class="btn" onclick="ask10=null;render()">취소</button>`;
       if(fixed) return P.inv?'':`<button class="btn" onclick="ask10='free';render()">확정 해제</button>`;
-      return `<button class="btn pri" ${un.length?'disabled':''} onclick="ask10='fix';render()">정산 확정</button>`;})()}</div>
+      /* 계약 시작일이 지난 준비중 계약 — 정산에 넣지 않으므로(그 유닛은 공실) 확정하기 전에 알린다. 막지는 않는다 */
+      const rdy=CTRS.filter(c=>c.b===f10b&&c.st==='준비중'&&c.start&&c.start<=TODAY_ISO).length;
+      return `${rdy?`<span class="c2" style="margin:0 8px 0 0;color:var(--warn)">계약 시작일이 지난 준비중 계약이 ${rdy}건 있습니다. 이대로 확정하면 그 유닛은 공실로 계산됩니다.</span>`:''}<button class="btn pri" ${un.length?'disabled':''} onclick="ask10='fix';render()">정산 확정</button>`;})()}</div>
   </div>
   ${!sel?'':`<div class="itab">
     ${(sel||[]).map(x=>{const f0=itemFlag(x), f=f0.c==='ok'&&!SAVED[x.code]&&!PAST_CTX?{t:'',c:'plain'}:f0, on=x.code===((sel.some(y=>y.code===pCode)&&pCode)||sel[0].code);return `
@@ -3224,7 +3238,8 @@ function stAdj(m,R){
 
 /* ── 4단계 · 산출 결과 ── */
 /* ═══ 일할 계산기 — 고지서 부과 기간 중 일부만 쓴 계약(입주·퇴거)의 몫을 줄인다 → PAY-10 · 4.1.9
-   일수는 양 끝을 모두 센다. 원 미만은 버린다. 계산값은 담당자가 고칠 수 있다. 줄어든 몫은 공실·미청구분(임대인 부담)으로 간다 ═══ */
+   일수는 양 끝을 모두 센다. 원 미만은 버린다. 계산값은 담당자가 고칠 수 있다. 줄어든 몫은 공실·미청구분(임대인 부담)으로 간다.
+   고지서가 없는 직접 입력 항목은 줄어든 몫을 어디에도 두지 않는다(합계가 줄어든다) ═══ */
 let prc=null;
 function prcOpen(code,no){
   const m=M(code), b=BILL[code], R=calc(m), r=R.rows.find(x=>x.no===no), ov=(b.pr||{})[no];
