@@ -4549,7 +4549,7 @@ function ISSUE0(){
         if(!x[1]) return null;
         const sup=adjSup(c,x[0],x[1],ym), v=isTax(bd)?adjVat(c,x[0],x[1],ym):0, fx=tOut&&((TERMS[ckey(c)]||{}).fix||{})[x[0]], pr=tOut&&proOf(sup+v,isTax(bd),tOut);
         /* 해지 처리에서 담당자가 넣은 해지 달 금액 */
-        if(fx) return {n:x[0],bill:bd,src:`임대차계약서 · 해지 처리 금액${pr?` (${pr.d}/${pr.n}일)`:''}`,supply:fx.sup,vat:fx.vat,amt:fx.sup+fx.vat,st:'약정',stc:'mu',pro:pr||null};
+        if(fx) return {n:x[0],bill:bd,...(pr?{memo:`일할 ${pr.d}/${pr.n}일 · 일할 전 ${won(sup+v)}`}:{}),src:`임대차계약서 · 해지 처리 금액${pr?` (${pr.d}/${pr.n}일)`:''}`,supply:fx.sup,vat:fx.vat,amt:fx.sup+fx.vat,st:'약정',stc:'mu',pro:pr||null};
         if(pr) return {n:x[0],bill:bd,memo:`일할 ${pr.d}/${pr.n}일 · 일할 전 ${won(sup+v)}`,src:`임대차계약서 · 해지 일할 ${pr.d}/${pr.n}일`,supply:pr.sup,vat:pr.vat,amt:pr.amt,st:'약정',stc:'mu',pro:pr};
         return {n:x[0],bill:bd,src:'임대차계약서',supply:sup,vat:v,amt:sup+v,st:'약정',stc:'mu'};
       }
