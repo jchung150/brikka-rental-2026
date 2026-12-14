@@ -1,5 +1,5 @@
-<!-- BRIKKA 관리자 백오피스 목업 · 2026.12.11판 · 작업 중(미완성). 기준은 기능정의서 v1.5 + docs/명세변경 -->
-<title>BRIKKA 백오피스 · 목업 2026.12.11 (작업 중)</title>
+<!-- BRIKKA 관리자 백오피스 목업 · 2026.12.13판 · 작업 중(미완성). 기준은 기능정의서 v1.5 + docs/명세변경 -->
+<title>BRIKKA 백오피스 · 목업 2026.12.13 (작업 중)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{
@@ -624,7 +624,7 @@ tr.mrow{cursor:pointer}tr.mrow td{white-space:nowrap}
   <div class="main">
     <header class="top">
       <div class="sp"></div>
-      <div class="ver" title="목업 버전 — 아직 완성본이 아니다. 기능정의서가 정본">목업 2026.12.11판 · 작업 중</div>
+      <div class="ver" title="목업 버전 — 아직 완성본이 아니다. 기능정의서가 정본">목업 2026.12.13판 · 작업 중</div>
       <div class="today" title="오늘 — 목업의 기준 시점">2026년 8월 10일(월)</div>
     </header>
     <div class="wrap" id="view"></div>
@@ -1577,11 +1577,12 @@ const cnameHTML=(alias,no,ten)=>
 /* 유닛상태 표기 규칙
    목록·관리 화면(정렬·필터 대상)은 칼럼, 계산·작업 화면은 계약고유이름 뒤 칩.
    기본값 「사용중」은 표시하지 않는다. 칩이 없으면 사용중, 있으면 예외다. */
-/* 첫 회차 · 마지막 회차 — 그 계약의 이 청구항목 정산이 처음이면(기산일이 이 회차 부과 기간 안) 첫 회차, 계약 종료일 · 해지일이 부과 기간 안이면 마지막 회차.
+/* 첫 회차 · 마지막 회차 — 그 항목의 기산일이 이 회차 부과 기간 안이면 첫 회차, 계약 종료일 · 해지일이 부과 기간 안이면 마지막 회차.
    날짜가 부과 기간 첫날 · 마지막 날이어도 붙인다. 알리기만 하고 금액은 바꾸지 않는다(줄이려면 일할 계산) */
 const roundBd=(r,m)=>{ if(!m||r.st!=='사용중') return '';
   const c=CTRS.find(x=>x.b===SB&&x.no===r.no&&x.st==='진행중'); if(!c) return '';
-  const b=BILL[m.code]||{}, ym=PAST_CTX||f10ym, f=b.from||ym+'-01', t=b.to||ym+'-31', s=itemFrom(c,m.name), e=ctrEnd(c);
+  /* 해지일이 있으면 해지일을 본다. 재계약으로 이어지는 계약(끝나는 기존 계약 · 이어지는 연장 계약)에는 붙이지 않는다 */
+  const b=BILL[m.code]||{}, ym=PAST_CTX||f10ym, f=b.from||ym+'-01', t=b.to||ym+'-31', s=c.prev?'':itemFrom(c,m.name), e=c.next?'':(TERMS[ckey(c)]||{}).out||ctrEnd(c);
   const inP=d=>d&&dnum(d)>=dnum(f)&&dnum(d)<=dnum(t);
   return (inP(s)?' <span class="bd ac">첫 회차</span>':'')+(inP(e)?' <span class="bd wa">마지막 회차</span>':'');};
 const cnameST=(r,m)=>cnameHTML(BLD.alias,r.no,r.ten)
@@ -3033,7 +3034,7 @@ function pay10Head(sel){
         <button class="btn pri" onclick="fix10(${ask10==='fix'})">${ask10==='fix'?'정산 확정':'확정 해제'}</button><button class="btn" onclick="ask10=null;render()">취소</button>`;
       if(fixed) return P.inv?'':`<button class="btn" onclick="ask10='free';render()">확정 해제</button>`;
       /* 계약 시작일이 지난 준비중 계약 — 정산에 넣지 않으므로(그 유닛은 공실) 확정하기 전에 알린다. 막지는 않는다 */
-      const rdy=CTRS.filter(c=>c.b===f10b&&c.st==='준비중'&&c.start&&c.start<=TODAY_ISO).length;
+      const rdy=CTRS.filter(c=>c.b===f10b&&c.st==='준비중'&&c.base&&c.base<=TODAY_ISO).length;
       return `${rdy?`<span class="c2" style="margin:0 8px 0 0;color:var(--warn)">계약 시작일이 지난 준비중 계약이 ${rdy}건 있습니다. 이대로 확정하면 그 유닛은 공실로 계산됩니다.</span>`:''}<button class="btn pri" ${un.length?'disabled':''} onclick="ask10='fix';render()">정산 확정</button>`;})()}</div>
   </div>
   ${!sel?'':`<div class="itab">
@@ -3307,7 +3308,7 @@ function stResult(m,R){
       <thead><tr><th>계약고유이름</th>
         ${R.charge&&isMetered(m.code)?'<th class="n">(조정 후)개별 사용량</th>':''}
         ${m.unit?'<th class="n">(조정 후)공용 사용량</th><th class="n">총 사용량</th>':''}
-        ${isDirect(m.code)?'':'<th class="n">부담 비율</th>'}<th class="n">청구 금액</th><th class="c">더보기</th></tr></thead>
+        ${isDirect(m.code)?'':'<th class="n">부담 비율</th>'}<th class="n">청구 금액</th><th class="c"></th></tr></thead>
       <tbody>
         ${R.rows.filter(r=>r.st==='사용중').map(r=>row4(r,m)).join('')}
         ${R.rows.filter(r=>r.st!=='사용중').map(r=>row4(r,m)).join('')}
@@ -4454,7 +4455,7 @@ const feeTo1=k=>termIn(k,SETTLE.ym)||dayBefore(TODAY_S);
 /* 발행한 정기 청구서를 원장의 청구 건으로 남긴다(카리나빌딩) — 넣은 항목만. 청구 감액 · 보증금 상계가 이 청구 건을 쓴다 */
 function regBills(c,to){const ym=SETTLE.ym, out=[];
   c.inc.forEach(l=>{if(!l.amt) return; const n=l.fee?'연체료':l.n;
-    const b={id:`${ym}|${noId(c)}|${n}`,ym,k:c.k,no:c.no,n,amt:l.amt,date:TODAY_S,sq:++paySeq,...(l.fee?{fee:true,reg:true,feeTo:to}:{sup:l.supply,vat:l.vat})};
+    const b={id:`${ym}|${noId(c)}|${n}${l.back?'@'+l.per:''}`,ym,k:c.k,no:c.no,n,...(l.per?{per:l.per}:{}),amt:l.amt,date:TODAY_S,sq:++paySeq,...(l.fee?{fee:true,reg:true,feeTo:to}:{sup:l.supply,vat:l.vat})};
     BILLS.push(b); out.push(b);});
   return out;}
 /* 해지 — 해지일이 그 회차(청구년월) 안이면 고정액을 1일 ~ 해지일로 일할한다. 부가세 포함 금액 × 일수 ÷ 그 달 일수(원 미만 절사) → 4.2.3 */
@@ -4520,7 +4521,9 @@ function cancelHTML(){
 /* 청구서에 넣을 항목 — 이번 회차 청구서에만, 계약마다 고른다. 기본은 모두 넣는다.
    약정(임대료 · 고정관리비)은 뺄 수 없다. 뺀 항목은 계산은 그대로 하고 청구하지 않는다(임대인 부담 · 감면) */
 const OFF1={};
-const lid=l=>l.n;
+const lid=l=>l.n+(l.back?'@'+l.per:'');
+/* 청구서 줄 이름 — 기간이 붙은 줄은 「임대료 (07.27~07.31)」 */
+const lnm=l=>l.n+(l.per?` (${l.per})`:'');
 function lineTog(k,id,e){if(e) e.stopPropagation(); const o=OFF1[k]||(OFF1[k]={});
   if(o[id]) delete o[id]; else o[id]=1; if(!Object.keys(o).length) delete OFF1[k]; render(true);}
 /* 정산 항목은 그 건물의 정산 자료로 계산한다 */
@@ -4528,7 +4531,7 @@ function ISSUE(){return withB(SD[f1.b]?f1.b:SB,ISSUE0);}
 function ISSUE0(){
   /* 지난 회차는 정산 확정 · 발행 완료다. 이번 회차는 계약마다 발행했는지 본다 */
   const P=PAST_CTX?{inv:1,settle:'확정'}:PROG[f1.b]||{}, fixed=P.settle==='확정';
-  const all=CTRS.filter(c=>c.b===f1.b&&c.st==='진행중');
+  const all=CTRS.filter(c=>c.b===f1.b&&c.st==='진행중'&&!(PAST_CTX&&c.base&&c.base.slice(0,7)>PAST_CTX));
   return all.map(c=>{
     /* 해지일이 이번 회차 안이면 고정액은 해지일까지 일할. 해지일이 청구일 앞이면 해지 처리 때 바로 발행한 마지막 청구서라 정산 항목을 싣지 않는다 → 4.2.3 · 확인요청 답변 질문 2 */
     const tOut=PAST_CTX?'':termIn(ckey(c),SETTLE.ym), tNow=tOut&&dnum(tOut)<dnum(billOn(SETTLE.ym));
@@ -4571,6 +4574,23 @@ function ISSUE0(){
     const lines=items.map(x=>lineOf(x,c.units||c.no)).filter(Boolean)
 ;   /* 비정기 청구는 정기 청구서에 싣지 않는다 */
     const k=ckey(c);
+    /* 청구일 뒤에 시작한 계약 — 첫 달(지난달)에는 청구서가 없었다. 그 달의 임대료 · 고정관리비 일할분을 이번 회차 청구서에 기간을 붙인 줄로 싣는다.
+       지난 기간 줄이 있는 청구서는 이번 달 줄에도 기간을 붙인다: 약정은 그 달 1일 ~ 말일, 정산 항목은 고지서 부과 기간(직접 입력 항목은 그 달 1일 ~ 말일),
+       일할 계산을 적용한 줄은 적용 기간. 재계약으로 이어지는 계약은 해당하지 않는다(그달 청구서는 한 장).
+       지난달의 확정된 정산 몫도 같은 방식으로 싣는다(「전기요금 (11.15~12.14)」) — 목업 자료에는 그런 계약이 없어 약정 줄만 만든다 */
+    const pv=ymPrev(SETTLE.ym), bk=!PAST_CTX&&!c.prev&&!tOut&&c.base&&c.base.slice(0,7)===pv&&dnum(c.base)>dnum(billOn(pv,c.b));
+    if(bk){
+      const md=d=>d.slice(5).replace('-','.'), eo=ym=>ym+'-'+String(mDays(ym)).padStart(2,'0'), pe=eo(pv), ce=eo(SETTLE.ym), u0=Array.isArray(c.units)?c.units[0]:c.no;
+      lines.forEach(l=>{ if(l.st==='약정'){l.per=`${md(SETTLE.ym+'-01')}~${md(ce)}`;return;}
+        const b=BILL[codeOf(l.n)]||{}, ov=(b.pr||{})[u0]; l.per=`${md(ov?ov.af:b.from||SETTLE.ym+'-01')}~${md(ov?ov.at:b.to||ce)}`;});
+      const past=[];
+      c.it.filter(x=>itemCalc(x[0])==='고정액'&&x[1]).forEach(x=>{
+        const fr=itemFrom(c,x[0]); if(fr.slice(0,7)>pv) return;
+        const bd=itemDoc(c,x[0]), tx=isTax(bd), sup0=adjSup(c,x[0],x[1],pv), tot=sup0+(tx?adjVat(c,x[0],x[1],pv):0), d=daysIn(fr,pe), n=mDays(pv);
+        const a=Math.floor(tot*d/n), sp=tx?Math.floor(a*10/11):a;
+        past.push({n:x[0],per:`${md(fr)}~${md(pe)}`,back:true,bill:bd,src:`임대차계약서 · 일할 ${d}/${n}일`,supply:sp,vat:a-sp,amt:a,st:'약정',stc:'mu'});});
+      lines.unshift(...past);
+    }
     /* 해지 달 정기 청구서(아직 발행 전)에 퇴거 예상분도 싣는다 — 해지일이 청구일 앞이면 저장할 때 바로, 뒤면 청구일에 나간다. 해지 때 청구서는 한 장이다 → 28
        이미 발행한 뒤 해지(after)는 해지 청구서로 따로 나가므로 TERMS.est가 비어 있다 */
     if(tOut) ((TERMS[k]||{}).est||[]).forEach(e=>lines.push({n:e.n,bill:e.doc,src:`해지 처리 · 퇴거 예상분${e.from?` (${e.from.slice(5)}~${e.to.slice(5)})`:''}`,
@@ -4642,7 +4662,7 @@ function PAY1(){
     <div class="schr iss sub"${l.off?' style="opacity:.5"':''}>
       <div class="nm">${l.lock||!can
         ?`<span class="cb ${l.off?'':'on'} dis" title="${l.lock?'계약 약정액이라 뺄 수 없습니다':'발행한 청구서입니다'}"></span>`
-        :`<span class="cb ${l.off?'':'on'}" title="청구서에 넣기 · 빼기" onclick="lineTog('${c.k}','${l.id}',event)"></span>`}${l.n}</div>
+        :`<span class="cb ${l.off?'':'on'}" title="청구서에 넣기 · 빼기" onclick="lineTog('${c.k}','${l.id}',event)"></span>`}${lnm(l)}</div>
       <div class="c2">${l.bill} <span style="opacity:.7">${
         isTax(l.bill)?'과세':l.bill==='계산서'?'면세':'비과세'}</span></div>
       <div class="c2" style="text-align:left">${l.src}</div>
@@ -6959,7 +6979,7 @@ function pvTermOpen(){const k=tm.k, out=tm.out, c=CTRS.find(x=>ckey(x)===k), mod
   const reg=()=>{const R=withTerm(k,out,()=>{const t=TERMS[k]; t.est=mode==='after'?[]:E; if(tm.fee!=null&&tm.fee!=='') t.fee=numOf(tm.fee); if(tm.off['연체료']) (OFF1[k]=OFF1[k]||{})['연체료']=1;
       try{return ISSUE().find(x=>x.k===k);}finally{if(tm.off['연체료']&&OFF1[k]) delete OFF1[k]['연체료'];}},FX);
     return invDoc({k,title:mode==='now'?'청구서 (마지막)':'청구서',sub:yL,bill:mode==='now'?TODAY_S:billOn(ym,c.b),due:dueStr(ym,c.b),
-      lines:R.inc.map(l=>({n:l.n,note:l.est||l.fee?l.src:'',doc:l.bill,sup:l.supply,vat:l.vat,amt:l.amt})),carry:R.due?R.due.amt:0,over:R.over||0});};
+      lines:R.inc.map(l=>({n:lnm(l),rent:l.n==='임대료',note:l.est||l.fee?l.src:'',doc:l.bill,sup:l.supply,vat:l.vat,amt:l.amt})),carry:R.due?R.due.amt:0,over:R.over||0});};
   const fA=mode==='after'&&!tm.off['연체료']?termFeeAmt(k,out,termFee(k,out).add):0;
   const termDoc=()=>invDoc({k,title:'해지 청구서',sub:`${ad.replace('-','년 ').replace(/년 0/,'년 ')}월분 · 해지 처리`,bill:TODAY_S,due:dueStr(ad,c.b),
     lines:[...est,...(fA?[{n:'연체료',note:`${d8(out).slice(5)}까지 · 연 ${rateOf(k)}%`,doc:'일반내역서',sup:fA,vat:0,amt:fA}]:[])]});
@@ -7530,7 +7550,7 @@ function invDoc(d){
   const carry=d.carry||0, over=Math.min(d.over||0,sum+carry), pay=sum+carry-over;
   /* 계좌별 금액 — 임대료 계좌에는 이번 달 임대료 + 이월 미납액 가운데 임대료였던 몫, 관리비 계좌에는 그 밖의 금액.
      이월 미납액을 한 계좌로 몰지 않는다(임대료와 관리비가 섞이지 않게) */
-  const rent=Math.min(pay,L.filter(l=>l.n==='임대료').reduce((a,l)=>a+l.amt,0)+Math.min(carry,d.carryRent||0)), two=b.feeAcct&&b.feeAcct!==b.acct;
+  const rent=Math.min(pay,L.filter(l=>l.rent||l.n==='임대료').reduce((a,l)=>a+l.amt,0)+Math.min(carry,d.carryRent||0)), two=b.feeAcct&&b.feeAcct!==b.acct;
   const th='padding:7px 8px;border-bottom:1px solid var(--ink);font-size:11.5px;font-weight:600;text-align:left', td='padding:7px 8px;border-bottom:1px solid var(--line);font-size:12.5px', r='text-align:right';
   const kv=(k,v)=>`<div style="display:flex;gap:10px;padding:2px 0"><span style="width:76px;flex:none;color:var(--muted);font-size:12px">${k}</span><span style="font-size:12.5px">${v}</span></div>`;
   return `<div style="border:1px solid var(--line);border-radius:var(--r-sm);padding:22px 24px;background:var(--bg)">
@@ -7556,15 +7576,17 @@ function invDoc(d){
   </div>`;}
 /* 정기 청구서 한 장 — 청구서 발행 화면과 같은 계산(ISSUE)을 그 달 · 그 건물로 돌린다. 지난 달은 그 달의 입력값으로 */
 /* 발행한 청구서는 발행한 날의 이월 미납액(그 전날까지 들어온 돈 기준)을 싣는다 — 그 뒤 입금으로 바뀌지 않는다 */
-/* 이월 미납액 가운데 임대료였던 몫 — 받은 돈은 배분 우선순위대로 임대료부터 채우므로, 달마다 「임대료 청구액 − 그 달에 받은 돈」(0보다 작으면 0)을 더한다 */
+/* 이월 미납액 가운데 임대료였던 몫 — 실제 배분대로 센다. 임대료 청구 건에 실제로 남은 미납액이고(과납 자동 배분은 우선순위가 낮은 항목부터 채우므로 식으로 짐작하지 않는다),
+   마감한 뒤 이월 미납액에 들어온 돈은 항목을 가리지 않으므로 그 달 몫 안에서 임대료부터 줄인 것으로 본다 */
 const carryRentOnBill=(k,ym,d)=>[...new Set(BILLS.filter(i=>i.k===k&&i.ym<ym&&!i.fee&&!i.adhoc).map(i=>i.ym))].reduce((a,m)=>{
-  const it=BILLS.filter(i=>i.k===k&&i.ym===m&&!i.fee&&!i.adhoc), bill=it.reduce((x,i)=>x+i.amt,0), rentB=it.filter(i=>i.n==='임대료').reduce((x,i)=>x+i.amt,0);
-  const left=Math.max(0,ymLeftAt(k,m,d)); return a+Math.min(left,Math.max(0,rentB-(bill-left)));},0);
+  const it=BILLS.filter(i=>i.k===k&&i.ym===m&&!i.fee&&!i.adhoc), upTo=e=>dnum(e.date)<=dnum(d), sm=l=>l.filter(upTo).reduce((x,e)=>x+e.amt,0);
+  const rentLeft=it.filter(i=>i.n==='임대료').reduce((x,i)=>x+i.amt-sm(PAYEV[i.id]||[])-sm(CUTS.filter(c=>c.id===i.id)),0);
+  const left=Math.max(0,ymLeftAt(k,m,d)); return a+Math.min(left,Math.max(0,rentLeft-sm(carryEv(k)[m]||[])));},0);
 const carryOnBill=(k,ym,bill)=>[...new Set(BILLS.filter(i=>i.k===k&&i.ym<ym&&!i.fee&&!i.adhoc).map(i=>i.ym))].reduce((a,m)=>a+Math.max(0,ymLeftAt(k,m,dayBefore(bill))),0);
 function invRegDocs(ym,bid,keys){return withMonth(ym,()=>{const kb=f1.b; f1.b=bid; try{
   return ISSUE().filter(c=>!keys||keys.includes(c.k)).map(c=>({label:cname((BUILDINGS.find(x=>x.id===bid)||{}).alias,c.no,c.ten),
     html:invDoc({k:c.k,title:c.term?'청구서 (마지막)':'청구서',sub:`${ym.replace('-','년 ').replace(/년 0/,'년 ')}월분`,bill:(ISS[c.k]||{}).at||billOn(ym,bid),due:dueStr(ym,bid),
-      lines:c.inc.map(l=>({n:l.n,note:l.est||l.fee?l.src:'',doc:l.bill,sup:l.supply,vat:l.vat,amt:l.amt})),
+      lines:c.inc.map(l=>({n:lnm(l),rent:l.n==='임대료',note:l.est||l.fee?l.src:'',doc:l.bill,sup:l.supply,vat:l.vat,amt:l.amt})),
       carry:c.st==='발행 완료'&&/^b[12]/.test(c.k)?carryOnBill(c.k,ym,(ISS[c.k]||{}).at||billOn(ym,bid)):c.due?c.due.amt:0,
       carryRent:/^b[12]/.test(c.k)?carryRentOnBill(c.k,ym,c.st==='발행 완료'?dayBefore((ISS[c.k]||{}).at||billOn(ym,bid)):TODAY_S):0,over:c.over||0})}));
   }finally{f1.b=kb;}});}
